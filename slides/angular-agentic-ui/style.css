@@ -226,18 +226,6 @@ button.flight-button:hover { background: #45136c; }
 .story-illustration > * { grid-area: 1 / 1; }
 .slidev-layout .story-caption { margin-top: 13px; font-size: 17px; color: var(--muted); }
 .slidev-layout .code-box.flight-schema { font-size: 16px; }
-.next-session-panel {
-  display: grid;
-  align-content: center;
-  min-height: 420px;
-  border-top: 6px solid transparent;
-  border-image: var(--brand) 1;
-}
-.next-session-panel h1 { max-width: 830px; font-size: 49px; margin: 10px 0 15px; }
-.next-session-panel .subtitle { max-width: 760px; font-size: 22px; }
-.next-session-panel .flow-strip { margin-top: 22px; }
-.next-session-panel .flow-strip li { min-height: 104px; }
-.next-session-panel .flow-strip strong { font-size: 22px; }
 
 .response-examples { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 23px; }
 .response-example { display: grid; gap: 11px; align-content: start; }

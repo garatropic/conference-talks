@@ -28,3 +28,17 @@ export const flightSearchResponse = z.discriminatedUnion('kind', [
     }),
   }),
 ])
+
+export const seatMapResponse = z.object({
+  kind: z.literal('component'),
+  instruction: z.object({
+    component: z.literal('SeatMapCard'),
+    message: z.string(),
+    props: z.object({
+      flightId: z.string(),
+      rows: z.number().int().positive(),
+      seatsPerRow: z.number().int().min(1).max(6),
+      occupied: z.array(z.string()),
+    }),
+  }),
+})

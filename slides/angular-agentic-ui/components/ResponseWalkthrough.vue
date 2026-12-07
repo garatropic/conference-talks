@@ -1,14 +1,11 @@
 <script setup lang="ts">
-import { onSlideLeave, useIsSlideActive, useSlideContext } from '@slidev/client'
-import { computed, nextTick, ref, watch } from 'vue'
+import { computed } from 'vue'
+import { useSlidePlayback } from '../composables/useSlidePlayback'
 import { dateAnswer, request, search, selectedFlight } from '../fixtures/scenario'
 import seatMapReply from '../fixtures/seat-map.json'
 import FlightCard from './FlightCard.vue'
 import SeatMap from './SeatMap.vue'
 
-const { $clicks, $nav, $page, $renderContext } = useSlideContext()
-const active = useIsSlideActive()
-const playing = ref(false)
 const cardName = search.instruction.component
 const seatReply = seatMapReply.instruction
 
@@ -27,32 +24,8 @@ const frames = [
 ] as const
 
 const last = frames.length - 1
-const index = computed(() => Math.min($clicks.value, last))
+const { index, playing, showControls, togglePlayback, stepForward, stepBack } = useSlidePlayback(last)
 const frame = computed(() => frames[index.value])
-
-watch([playing, index, active], ([running, current, visible], _previous, onCleanup) => {
-  if (!running) return
-  if (!visible || current === last) {
-    playing.value = false
-    return
-  }
-  const timer = setTimeout(() => void $nav.value.next(), current === 0 ? 750 : 2300)
-  onCleanup(() => clearTimeout(timer))
-})
-
-onSlideLeave(() => { playing.value = false })
-
-async function togglePlayback() {
-  if (playing.value) {
-    playing.value = false
-    return
-  }
-  if (index.value === last) {
-    await $nav.value.go($page.value)
-    await nextTick()
-  }
-  playing.value = active.value && index.value < last
-}
 </script>
 
 <template>
@@ -96,8 +69,9 @@ async function togglePlayback() {
         </Transition>
       </div>
     </div>
-    <footer v-if="$renderContext === 'slide' || $renderContext === 'presenter'" class="walkthrough-controls">
-      <button class="flight-button" type="button" @click.stop="togglePlayback" @keydown.space.stop @keydown.enter.stop>
+    <footer v-if="showControls" class="walkthrough-controls">
+      <button class="flight-button" type="button" @click.stop="togglePlayback" @keydown.space.stop @keydown.enter.stop
+        @keydown.right.stop.prevent="stepForward" @keydown.left.stop.prevent="stepBack">
         {{ playing ? 'Pause animation' : index === last ? 'Replay animation' : 'Play animation' }}
       </button>
       <span>Or advance with →</span>

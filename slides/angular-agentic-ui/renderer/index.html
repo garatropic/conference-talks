@@ -3,12 +3,28 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Flight comparison · Angular A2UI rehearsal</title>
+    <title>Flight rendering demo · Agentic UI with Angular</title>
     <base href="./">
     <link rel="icon" href="data:,">
     <style>
-      html { color: #20132f; background: #fffafd; font-family: Arial, Helvetica, sans-serif; }
+      html {
+        --ink: #20132f;
+        --muted: #574762;
+        --accent: #68189c;
+        --wash: #f5edff;
+        --line: #dfd3e8;
+        color: var(--ink);
+        background: #fffafd;
+        font-family: Arial, Helvetica, sans-serif;
+      }
       body { margin: 0; border-top: 8px solid transparent; border-image: linear-gradient(100deg, #f00635, #ef20a0, #7702ff) 1; }
+      button { border: 1px solid transparent; border-radius: 7px; background: var(--accent); color: white; font: inherit; font-weight: 700; padding: 8px 11px; cursor: pointer; }
+      button.secondary { background: var(--wash); color: var(--accent); border-color: var(--line); }
+      button:disabled { cursor: wait; }
+      a:focus-visible, button:focus-visible, pre:focus-visible { outline: 3px solid #7702ff; outline-offset: 3px; }
+      .demo-options { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+      .message { background: white; border: 1px solid var(--line); border-radius: 14px; margin: 0; padding: 16px; }
+      .visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
     </style>
   </head>
   <body><flight-rehearsal></flight-rehearsal></body>

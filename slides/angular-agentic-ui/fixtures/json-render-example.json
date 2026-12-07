@@ -5,7 +5,8 @@
       "type": "FlightComparison",
       "props": {
         "route": "Nairobi → Mombasa",
-        "date": "2026-12-18"
+        "date": "2026-12-18",
+        "budget": 8000
       },
       "children": [
         "early",
@@ -25,10 +26,7 @@
       },
       "on": {
         "press": {
-          "action": "view_seats",
-          "params": {
-            "flightId": "JM-204"
-          }
+          "action": "view_seats"
         }
       }
     },
@@ -44,10 +42,7 @@
       },
       "on": {
         "press": {
-          "action": "view_seats",
-          "params": {
-            "flightId": "KQ-312"
-          }
+          "action": "view_seats"
         }
       }
     }

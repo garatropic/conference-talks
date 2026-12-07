@@ -369,15 +369,11 @@ Session 2 opens with the same fixture and comparison card in its recap.
 -->
 
 ---
+clicks: 2
+---
 
-<section class="next-session-panel" aria-label="Next session">
-  <p class="label">Next · Session 2 of 4</p>
-  <h1>Dynamically rendering structured payloads as Angular components</h1>
-  <p class="subtitle">We’ll load the saved reply, find the component in the app’s catalog, and pass the flight data to its Angular inputs.</p>
-  <FlowStrip :steps="['Saved JSON', 'Component lookup', 'Angular card']"
-    :details="['flight-search.json', 'Match the component name', 'Render the two fares']" :active="1" />
-</section>
+<SessionOutro :part="1" title="Dynamically rendering structured payloads as Angular components" />
 
 <!--
-53–60. Introduce Session 2 and leave this slide visible for Q&A. We’ll start with flight-search.json, check the reply at runtime, look up the approved component, and pass in the component inputs. The next deck also shows what to display when a reply names an unknown component.
+53–60. Play the animation or advance with the right arrow. Start from the checked reply, read the registry match, and show the rendered comparison. Introduce Session 2 and leave the card visible for Q&A.
 -->

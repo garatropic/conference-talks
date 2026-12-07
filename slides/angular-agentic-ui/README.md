@@ -21,16 +21,16 @@ npm run dev -- session-3.md --port 3043
 npm run dev -- session-4.md --port 3044
 ~~~
 
-Share the 16:9 audience window and keep `/presenter` private. The notes include minute markers, click cues, and chat questions. Rehearse at 720p with captions visible. Sessions 2–4 open with a recap and bring back the last session’s flight comparison or seat map. Keep the click-step PDF open if screen sharing or the browser stalls.
+Share the 16:9 audience window and keep `/presenter` private. The notes include minute markers, click cues, and chat questions. Rehearse at 720p with captions visible. Sessions 2–4 open with a recap and bring back the last session’s flight comparison or seat map. Use **Play animation** on each outro, or advance with the right arrow to narrate the handoff. Keep the click-step PDF open if screen sharing or the browser stalls.
 
 ### Practice and demo checkpoints
 
 - **Session 1.** Use the [clarification reply](fixtures/ask-date.json) and [comparison reply](fixtures/flight-search.json). On the comparison, select **View seats** to see the follow-up reply. On **From a prompt to a seat map**, choose **Play animation** or advance with the right arrow. In the catalog teaser, watch the JSON and catalog highlight change as you select a flight. In the on-slide lab, check `6800`, `KSh 6,800`, and `8400`. It checks the teaching schema with Zod and compares the price against the original budget.
 - **Session 2.** Start with the same comparison reply. In the on-slide lab, use `FlightTimeline` to show the fallback, then `FlightComparisonCard` to restore the card. The code walkthrough refers to the [pinned Angular flight prototype](https://github.com/mainawycliffe/ng-a2ui/tree/bdb1b09253e6f9906b22bbaf78d8a07d6d6b4593).
 - **Session 3.** Press **View seats** on the 10:40 option, then try a stale ID and a network failure. **Try again** reuses the chosen flight. The date-field scene illustrates editing and submission. The pinned prototype’s flight search uses chat for the date.
-- **Session 4.** Use the same flight ID in the [A2UI v1.0 message stream](fixtures/a2ui-v1.jsonl), [outbound action examples](fixtures/a2ui-actions.json), and [json-render React spec](fixtures/json-render-example.json). The Slidev controls replay saved data locally. The separate Angular rehearsal renders A2UI messages with the official renderer.
+- **Session 4.** Use the same flight ID in the [A2UI v1.0 message stream](fixtures/a2ui-v1.jsonl), [outbound action examples](fixtures/a2ui-actions.json), and [json-render spec](fixtures/json-render-example.json). The Slidev controls replay saved data locally. Open the two renderer views in the Angular demo to compare their actions.
 
-### Angular A2UI rehearsal
+### Angular demo
 
 ~~~sh
 cd renderer
@@ -38,7 +38,11 @@ npm ci
 npm run dev -- --port 3050
 ~~~
 
-Open [the Angular rehearsal](http://localhost:3050/). Click **View seats** for Kenya Airways and read the generated action beside the seat map. The Basic Catalog shows availability as readable rows. The Slidev illustration shows the same seats spatially. This standalone rehearsal uses `@a2ui/angular` 0.14.0, `@a2ui/web_core` 0.15.0, and a local fixture lookup in place of a backend.
+Open the demo and try **View seats** for either flight. Each view shows the outgoing action and the reply that updates the screen. All three run on saved responses and use the same simulated fares and seats.
+
+- [Dynamic components](http://localhost:3050/#dynamic) uses Zod and `NgComponentOutlet` to handle a flight reply, a text clarification, and an unknown component.
+- [json-render](http://localhost:3050/#json-render) maps registered Angular components to the saved spec with Garatropic’s [`@ng-json-render/core`](https://github.com/garatropic/ng-json-render) 1.0.1 and `@json-render/core` 0.19.0. A flight row emits its ID and the spec binds the event to `view_seats`.
+- [A2UI](http://localhost:3050/#a2ui) uses `@a2ui/angular` 0.14.0 and `@a2ui/web_core` 0.15.0 with v1.0 messages. The Basic Catalog lists availability by row.
 
 ### Export a PDF with the intermediate reveals
 

@@ -119,7 +119,7 @@ Source: https://a2ui.org/guides/client-integration/
 <FlightReplay protocol />
 
 <!--
-29–37. Use the saved-message illustration in this deck. Click View seats on KQ-312 and follow the same ID and outcome. Compare the trace with Session 3. Then open the separate Angular rehearsal at localhost:3050 and demonstrate the same click with the pinned A2UI renderer. Its Basic Catalog representation lists available seats by row. Both examples use the same saved flight data.
+29–37. Use the saved-message illustration in this deck. Click View seats on KQ-312 and follow the same ID and outcome. Compare the trace with Session 3. Then open the Angular demo at localhost:3050/#a2ui and demonstrate the same click with the pinned A2UI renderer. Its Basic Catalog representation lists available seats by row. Both examples use the same saved flight data.
 -->
 
 ---
@@ -137,26 +137,25 @@ Source: https://a2ui.org/guides/client-integration/
 }</code></pre>
   </div>
   <div v-click="1" class="stack">
-    <span class="label">json-render · React example excerpt</span>
+    <span class="label">json-render · Angular example excerpt</span>
     <pre class="code-box"><code>"on": {
   "press": {
-    "action": "view_seats",
-    "params": {
-      "flightId": "KQ-312"
-    }
+    "action": "view_seats"
   }
 }</code></pre>
+    <p>The flight row supplies KQ-312 when it emits press.</p>
   </div>
 </div>
 
 <p v-click="1" class="source-label">Each example defines its own catalog and action handling.</p>
 
 <!--
-37–45. Start with the A2UI action. [Click 1] Reveal the React json-render illustration. Both name an action and pass the same data. Each renderer expects its own format. Ask in chat when a single Angular app would benefit from a shared protocol and what work an additional client brings.
+37–45. Start with the A2UI action. [Click 1] Reveal the json-render binding used by our Angular demo. The registered flight row supplies the flight ID as the event payload. Open the json-render view in the demo and compare the outbound action with A2UI. Ask in chat when the team would benefit from a shared protocol.
 
 Sources: https://a2ui.org/guides/client-integration/
 https://json-render.dev/docs/registry
 https://json-render.dev/docs/catalog
+https://github.com/garatropic/ng-json-render#actions
 -->
 
 ---
@@ -179,16 +178,12 @@ https://json-render.dev/docs/catalog
 -->
 
 ---
+clicks: 3
+---
 
-# The same flight, from request to seats
-
-<FlowStrip :steps="['Reply', 'Render', 'Select', 'Update']"
-  :details="['Check the data', 'Show the two fares', 'Send the chosen ID', 'Show seats for that flight']"
-  :active="3" animate />
-
-<p v-click="3" class="source-label">Asha chose the 10:40 departure and reached the seat map for KQ-312.</p>
+<SessionOutro :part="4" title="From the first prompt to the seat map" />
 
 <!--
-51–53. Close the story. [Clicks 1–3] Return to the four steps and ask attendees which boundary they would inspect first if the viewed seats didn’t match the selected flight. The same flight ID lets them trace it.
-53–60. Q&A. Share the local deck links or exports and saved examples.
+51–53. Play the complete story and keep the flight ID visible through the final action and reply. Ask attendees to try the early flight and trace its ID from the click to the seat map.
+53–60. Q&A. Share the slide links and saved examples.
 -->

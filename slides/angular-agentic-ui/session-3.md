@@ -164,19 +164,12 @@ Source: https://github.com/mainawycliffe/ng-a2ui/blob/bdb1b09253e6f9906b22bbaf78
 -->
 
 ---
+clicks: 2
+---
 
-# Asha’s seat map
-
-<div class="scene-grid reversed">
-  <SeatMap />
-  <div class="stack">
-    <h2>KQ-312</h2>
-    <p class="subtitle">10:40 departure</p>
-    <p>Next session · The same search and selection through A2UI.</p>
-  </div>
-</div>
+<SessionOutro :part="3" title="Exploring JSON Render, A2UI, safety guardrails, and production readiness" />
 
 <!--
-45–53. Practice: ask learners to swap the selected flight ID, predict the seat map, and explain the difference if the server receives an ID outside the current results.
-53–60. Q&A. Leave this state available for the next session’s opening.
+45–53. Play the two representations of the same choice. Start with the workshop event, then replay View seats through A2UI. Follow the ID in the outbound message and show the update to the flights surface. Invite people to predict which checks stay the same.
+53–60. Q&A. Leave the seat map visible for the recap in Session 4.
 -->

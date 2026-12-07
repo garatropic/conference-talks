@@ -163,18 +163,16 @@ Source: https://angular.dev/guide/components/programmatic-rendering
 <ComponentLab />
 
 <!--
-36–45. Pause for chat. Press Check for FlightTimeline or [Click 1] reveal the fallback. The workshop schema can reject an unknown name while parsing. The app can also receive an otherwise supported name that its current renderer cannot mount. In either case give the traveller a readable recovery path. Restore FlightComparisonCard and press Check again.
+36–45. Pause for chat. Press Check for FlightTimeline or [Click 1] reveal the fallback. The workshop schema can reject an unknown name while parsing. The app can also receive an otherwise supported name that its current renderer cannot mount. In either case give the traveller a readable recovery path. Restore FlightComparisonCard and press Check again. In the separate Angular demo at localhost:3050/#dynamic, switch between Flight reply, Text reply, and Unknown component to see the same paths using Angular.
 -->
 
 ---
+clicks: 2
+---
 
-# The traveller can compare the flights
-
-<FlightCard />
-
-<p class="source-label">Next session · What should happen when Asha presses View seats?</p>
+<SessionOutro :part="2" title="Capturing user interactions and feeding state back into the AI loop" />
 
 <!--
-45–53. Ask learners to use the saved fixture to pick which fields are shown in the compare card and why. Preview the button as the next behaviour. The illustration parallels the rendering flow and the action gets wired in Session 3.
-53–60. Q&A. Leave this frame visible.
+45–53. Ask which fields helped Asha choose. Then play the animation and follow KQ-312 from the click to the returned seat map. The next session shows how the app listens to the event, checks the selection, and handles a failed request.
+53–60. Q&A. Leave this view visible.
 -->
