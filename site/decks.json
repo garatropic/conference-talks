@@ -20,5 +20,41 @@
     "subtitle": "TypeScript workshop with LangGraph.js and skein-js",
     "event": "DevFest Lusaka 2026",
     "cover": "cover.png"
+  },
+  {
+    "slug": "angular-agentic-ui-01",
+    "source": "angular-agentic-ui/slides.md",
+    "title": "Generative UI fundamentals & generating structured AI responses",
+    "subtitle": "Session 1 of 4",
+    "event": "Agentic UI with Angular",
+    "cover": "cover-01.jpg",
+    "pdf": "angular-agentic-ui-01.pdf"
+  },
+  {
+    "slug": "angular-agentic-ui-02",
+    "source": "angular-agentic-ui/session-2.md",
+    "title": "Dynamically rendering structured payloads as Angular components",
+    "subtitle": "Session 2 of 4",
+    "event": "Agentic UI with Angular",
+    "cover": "cover-02.jpg",
+    "pdf": "angular-agentic-ui-02.pdf"
+  },
+  {
+    "slug": "angular-agentic-ui-03",
+    "source": "angular-agentic-ui/session-3.md",
+    "title": "Capturing user interactions and feeding state back into the AI loop",
+    "subtitle": "Session 3 of 4",
+    "event": "Agentic UI with Angular",
+    "cover": "cover-03.jpg",
+    "pdf": "angular-agentic-ui-03.pdf"
+  },
+  {
+    "slug": "angular-agentic-ui-04",
+    "source": "angular-agentic-ui/session-4.md",
+    "title": "Exploring JSON Render, A2UI, safety guardrails, and production readiness",
+    "subtitle": "Session 4 of 4",
+    "event": "Agentic UI with Angular",
+    "cover": "cover-04.jpg",
+    "pdf": "angular-agentic-ui-04.pdf"
   }
 ]

@@ -1,0 +1,26 @@
+[
+  {
+    "version": "1.0",
+    "action": {
+      "name": "view_seats",
+      "surfaceId": "flights",
+      "sourceComponentId": "early_btn",
+      "timestamp": "2026-12-08T08:00:00.000Z",
+      "context": {
+        "flightId": "JM-204"
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "action": {
+      "name": "view_seats",
+      "surfaceId": "flights",
+      "sourceComponentId": "late_btn",
+      "timestamp": "2026-12-08T08:00:00.000Z",
+      "context": {
+        "flightId": "KQ-312"
+      }
+    }
+  }
+]

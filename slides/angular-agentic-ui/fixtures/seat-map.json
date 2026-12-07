@@ -1,0 +1,13 @@
+{
+  "kind": "component",
+  "instruction": {
+    "component": "SeatMapCard",
+    "message": "Here’s the seat map for the 10:40 departure.",
+    "props": {
+      "flightId": "KQ-312",
+      "rows": 12,
+      "seatsPerRow": 6,
+      "occupied": ["2B", "3A", "5C", "8A", "10A", "10E", "11C", "12B", "12D"]
+    }
+  }
+}

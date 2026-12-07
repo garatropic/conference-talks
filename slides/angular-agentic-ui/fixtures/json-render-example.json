@@ -1,0 +1,55 @@
+{
+  "root": "comparison",
+  "elements": {
+    "comparison": {
+      "type": "FlightComparison",
+      "props": {
+        "route": "Nairobi → Mombasa",
+        "date": "2026-12-18"
+      },
+      "children": [
+        "early",
+        "late"
+      ]
+    },
+    "early": {
+      "type": "FlightRow",
+      "props": {
+        "id": "JM-204",
+        "airline": "Jambojet",
+        "price": 6800,
+        "departureTime": "08:10 AM",
+        "arrivalTime": "09:15 AM",
+        "durationMinutes": 65,
+        "recommended": true
+      },
+      "on": {
+        "press": {
+          "action": "view_seats",
+          "params": {
+            "flightId": "JM-204"
+          }
+        }
+      }
+    },
+    "late": {
+      "type": "FlightRow",
+      "props": {
+        "id": "KQ-312",
+        "airline": "Kenya Airways",
+        "price": 7850,
+        "departureTime": "10:40 AM",
+        "arrivalTime": "11:40 AM",
+        "durationMinutes": 60
+      },
+      "on": {
+        "press": {
+          "action": "view_seats",
+          "params": {
+            "flightId": "KQ-312"
+          }
+        }
+      }
+    }
+  }
+}

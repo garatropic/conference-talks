@@ -1,0 +1,112 @@
+{
+  "JM-204": {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "flights",
+      "components": [
+        {
+          "id": "root",
+          "component": "Card",
+          "child": "seat_map"
+        },
+        {
+          "id": "seat_map",
+          "component": "Column",
+          "children": [
+            "seat_title",
+            "seat_subtitle",
+            "row_10",
+            "row_11",
+            "row_12",
+            "demo_label"
+          ]
+        },
+        {
+          "id": "seat_title",
+          "component": "Text",
+          "text": "Seat map for JM-204"
+        },
+        {
+          "id": "seat_subtitle",
+          "component": "Text",
+          "text": "08:10 departure · Jambojet"
+        },
+        {
+          "id": "row_10",
+          "component": "Text",
+          "text": "Row 10 · Available: 10A, 10C, 10D, 10E"
+        },
+        {
+          "id": "row_11",
+          "component": "Text",
+          "text": "Row 11 · Available: 11A, 11B, 11D, 11E, 11F"
+        },
+        {
+          "id": "row_12",
+          "component": "Text",
+          "text": "Row 12 · Available: 12B, 12C, 12E, 12F"
+        },
+        {
+          "id": "demo_label",
+          "component": "Text",
+          "text": "Sample availability · Rows 10–12"
+        }
+      ]
+    }
+  },
+  "KQ-312": {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "flights",
+      "components": [
+        {
+          "id": "root",
+          "component": "Card",
+          "child": "seat_map"
+        },
+        {
+          "id": "seat_map",
+          "component": "Column",
+          "children": [
+            "seat_title",
+            "seat_subtitle",
+            "row_10",
+            "row_11",
+            "row_12",
+            "demo_label"
+          ]
+        },
+        {
+          "id": "seat_title",
+          "component": "Text",
+          "text": "Seat map for KQ-312"
+        },
+        {
+          "id": "seat_subtitle",
+          "component": "Text",
+          "text": "10:40 departure · Kenya Airways"
+        },
+        {
+          "id": "row_10",
+          "component": "Text",
+          "text": "Row 10 · Available: 10B, 10C, 10D, 10F"
+        },
+        {
+          "id": "row_11",
+          "component": "Text",
+          "text": "Row 11 · Available: 11A, 11B, 11D, 11E, 11F"
+        },
+        {
+          "id": "row_12",
+          "component": "Text",
+          "text": "Row 12 · Available: 12A, 12C, 12E, 12F"
+        },
+        {
+          "id": "demo_label",
+          "component": "Text",
+          "text": "Sample availability · Rows 10–12"
+        }
+      ]
+    }
+  }
+}

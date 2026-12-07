@@ -1,0 +1,13 @@
+{
+  "kind": "component",
+  "instruction": {
+    "component": "SeatMapCard",
+    "message": "Here’s the seat map for the 08:10 departure.",
+    "props": {
+      "flightId": "JM-204",
+      "rows": 12,
+      "seatsPerRow": 6,
+      "occupied": ["2A", "3B", "5C", "8B", "10B", "10F", "11C", "12A", "12D"]
+    }
+  }
+}

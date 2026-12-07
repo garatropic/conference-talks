@@ -1,7 +1,7 @@
 import { execFileSync } from 'node:child_process'
 import { existsSync } from 'node:fs'
 import { copyFile, mkdir, readFile, writeFile } from 'node:fs/promises'
-import { join, resolve } from 'node:path'
+import { basename, dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import tailwindcss from '@tailwindcss/vite'
 import vue from '@vitejs/plugin-vue'
@@ -10,12 +10,18 @@ import { parse } from 'yaml'
 
 const repository = fileURLToPath(new URL('../', import.meta.url))
 const site = join(repository, 'site')
+const slides = join(repository, 'slides')
 const output = resolve(process.argv[2] ?? join(site, 'dist'))
 const base = (process.env.PAGES_BASE_PATH ?? '').replace(/\/$/, '')
 const decks = JSON.parse(await readFile(join(site, 'decks.json'), 'utf8'))
 
-async function readPublishedDeck({ slug, title, subtitle, event, cover, pdf }) {
-  const source = await readFile(join(repository, 'slides', slug, 'slides.md'), 'utf8')
+function deckEntry({ slug, source = `${slug}/slides.md` }) {
+  return join(slides, source)
+}
+
+async function readPublishedDeck(deck) {
+  const { slug, title, subtitle, event, cover, pdf } = deck
+  const source = await readFile(deckEntry(deck), 'utf8')
   const headmatter = source.match(/^---[ \t]*\r?\n([\s\S]*?)\r?\n---[ \t]*(?:\r?\n|$)/)?.[1]
   const { author, date } = parse(headmatter ?? '') ?? {}
   return {
@@ -40,15 +46,17 @@ if (new Set(slugs).size !== decks.length || slugs.some(slug => !/^[a-z0-9]+(?:-[
 
 // Build into a fresh directory so removed decks cannot linger in the next deployment.
 await mkdir(output)
-for (const { slug, cover, pdf } of decks) {
-  const workingDirectory = join(repository, 'slides', slug)
+for (const deck of decks) {
+  const { slug, cover, pdf } = deck
+  const entry = deckEntry(deck)
+  const workingDirectory = dirname(entry)
   const deckOutput = join(output, slug)
   const npmOptions = { cwd: workingDirectory, stdio: 'inherit' }
   if (!existsSync(join(workingDirectory, 'node_modules', '.bin', 'slidev'))) {
     execFileSync('npm', ['ci'], npmOptions)
   }
   execFileSync('npm', [
-    'run', 'build', '--', '--without-notes', '--router-mode', 'hash',
+    'run', 'build', '--', basename(entry), '--without-notes', '--router-mode', 'hash',
     '--base', `${base}/${slug}/`, '--out', deckOutput,
   ], npmOptions)
   if (cover && !existsSync(join(deckOutput, cover))) {

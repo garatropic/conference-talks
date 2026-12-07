@@ -1,0 +1,39 @@
+{
+  "$schema": "./node_modules/@angular/cli/lib/config/schema.json",
+  "version": 1,
+  "cli": { "analytics": false },
+  "projects": {
+    "flight-rehearsal": {
+      "projectType": "application",
+      "root": "",
+      "sourceRoot": "",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "browser": "main.ts",
+            "index": "index.html",
+            "tsConfig": "tsconfig.json",
+            "outputPath": "dist",
+            "assets": [
+              {
+                "glob": "a2ui-v1.jsonl",
+                "input": "../fixtures",
+                "output": "fixtures"
+              },
+              {
+                "glob": "a2ui-seat-updates.json",
+                "input": "../fixtures",
+                "output": "fixtures"
+              }
+            ]
+          }
+        },
+        "serve": {
+          "builder": "@angular/build:dev-server",
+          "options": { "buildTarget": "flight-rehearsal:build" }
+        }
+      }
+    }
+  }
+}

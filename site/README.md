@@ -16,9 +16,11 @@ Run `npm run slides:dev` and open [the local homepage](http://localhost:3000/). 
 
 The workspace lists all local decks, including drafts. To set a thumbnail, export the first slide to `public/cover.png` inside its deck and set `seoMeta.ogImage` to `cover.png` in the deck frontmatter. Add a `date` in `YYYY-MM-DD` format when you have one to display.
 
+[Agentic UI with Angular](../slides/angular-agentic-ui/README.md) has four separate Slidev entries, saved demo responses, and click-step PDFs.
+
 ## Published slide library
 
-[Published slides](https://decks.mainawycliffe.dev/) are built from the entries in [decks.json](decks.json). To add a deck, put its Slidev project in `slides/<slug>/` and add an entry there. Set `cover` to a path inside that deck’s public directory. Set `pdf` to the filename of an export in `output/pdf/`. Both fields are optional.
+[Published slides](https://decks.mainawycliffe.dev/) are built from the entries in [decks.json](decks.json). Each entry uses `slides/<slug>/slides.md` by default. For a project with multiple decks, give each deck its own URL slug and set `source` to its entry file relative to `slides/`. Set `cover` to a path inside the project’s public directory and `pdf` to the filename of an export in `output/pdf/`. Both fields are optional.
 
 The public homepage uses the same searchable gallery as the local workspace. Its categories come from the events in `decks.json`. Decks with a PDF entry have a download link on their card.
 

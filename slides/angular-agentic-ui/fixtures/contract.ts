@@ -1,0 +1,30 @@
+import { z } from 'zod'
+
+const flight = z.object({
+  id: z.string(),
+  airline: z.string(),
+  price: z.number(),
+  departureTime: z.string(),
+  arrivalTime: z.string(),
+  durationMinutes: z.number(),
+  recommended: z.boolean().optional(),
+})
+
+// The workshop uses the text and flight comparison branches of the pinned demo schema.
+export const flightSearchResponse = z.discriminatedUnion('kind', [
+  z.object({ kind: z.literal('text'), text: z.string() }),
+  z.object({
+    kind: z.literal('component'),
+    instruction: z.object({
+      component: z.literal('FlightComparisonCard'),
+      message: z.string(),
+      props: z.object({
+        origin: z.string(),
+        destination: z.string(),
+        date: z.string(),
+        highlightUnder: z.number().optional(),
+        flights: z.array(flight).min(2).max(5),
+      }),
+    }),
+  }),
+])

@@ -1,0 +1,14 @@
+{
+  "name": "angular-agentic-ui-slides",
+  "private": true,
+  "scripts": {
+    "dev": "slidev",
+    "build": "slidev build",
+    "export": "slidev export"
+  },
+  "devDependencies": {
+    "@slidev/cli": "53.0.0",
+    "@slidev/theme-default": "0.25.0",
+    "zod": "4.6.7"
+  }
+}
