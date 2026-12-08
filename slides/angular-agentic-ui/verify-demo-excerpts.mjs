@@ -21,13 +21,20 @@ function tokens(source) {
 }
 
 const whitespace = source => source.replace(/\s+/g, ' ').trim()
-const excerpts = /<!-- demo-source: ([\w./-]+) -->\s*```(ts|html)[^\n]*\n([\s\S]*?)\n```/g
+const excerpts = /<!-- demo-source: ([\w./-]+) -->\s*```(ts|html|json)[^\n]*\n([\s\S]*?)\n```/g
 for (const part of [2, 3, 4]) {
   const slides = await readFile(new URL(`session-${part}.md`, import.meta.url), 'utf8')
   const matches = [...slides.matchAll(excerpts)]
-  assert.equal(matches.length, [...slides.matchAll(/^```(?:ts|html)\b/gm)].length, `Session ${part} has a code excerpt without a source`)
+  assert.equal(matches.filter(([, , language]) => language !== 'json').length, [...slides.matchAll(/^```(?:ts|html)\b/gm)].length, `Session ${part} has a code excerpt without a source`)
   for (const [, path, language, excerpt] of matches) {
     const source = await readFile(resolve(demoPath, path), 'utf8')
+    if (language === 'json') {
+      const config = JSON.parse(source)
+      for (const [key, value] of Object.entries(JSON.parse(excerpt))) {
+        assert.deepEqual(config[key], value, `Session ${part} config excerpt differs from ${path}`)
+      }
+      continue
+    }
     const normalize = language === 'html' ? whitespace : tokens
     assert.ok(normalize(source).includes(normalize(excerpt)), `Session ${part} excerpt differs from ${path}\n${excerpt}`)
   }

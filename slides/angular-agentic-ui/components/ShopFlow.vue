@@ -1,16 +1,7 @@
 <script setup lang="ts">
-defineProps<{ scene: 'runtime' | 'native-events' | 'calculate' | 'validate' | 'queue' | 'surface' | 'report' }>()
+defineProps<{ scene: 'native-events' | 'calculate' | 'validate' | 'queue' | 'surface' | 'report' }>()
 
 const scenes = {
-  runtime: {
-    title: 'From question to reply',
-    rows: [
-      ['Angular', 'Sends Asha’s question'],
-      ['Skein JS', 'Queues the turn and keeps the thread'],
-      ['Gemini + tools', 'Read the shop database'],
-      ['Angular', 'Shows the reply in chat'],
-    ],
-  },
   'native-events': {
     title: 'From Stock to chat',
     rows: [

@@ -29,13 +29,13 @@ Follow the [Shop Companion quickstart](https://github.com/skein-js/angular-a2ui-
 
 | Session | Presenter action |
 | --- | --- |
-| 2 | Open [Native Angular](http://127.0.0.1:4200), trace the reply key through the `NativeUi` service and `NgComponentOutlet`. Follow the Stock output through `events$` to the next agent turn. Leave the rice order proposal visible at the end. |
+| 2 | Open [Native Angular](http://127.0.0.1:4200), trace the LangGraph tool loop and Skein host, then follow the shared Zod reply through `NativeUi` and `NgComponentOutlet`. Follow the Stock output through `events$` to the next agent turn. Leave the rice order proposal visible at the end. |
 | 3 | Open [json-render](http://127.0.0.1:4201), trace the catalog, spec, and action binding, then revise the rice order from 24 to 25 bags before approving. |
 | 4 | Open [A2UI](http://127.0.0.1:4202), inspect its messages, and restart the backend while the original 24-bag order is waiting for approval. |
 
 The [presenter walkthrough](https://github.com/skein-js/angular-a2ui-demo/blob/main/docs/presenter.md) includes the exact prompts and source locations.
 
-The TypeScript and Angular template excerpts in Sessions 2–4 are checked against the demo checkout. With its dependencies installed, run `node verify-demo-excerpts.mjs /path/to/angular-a2ui-demo` from this directory.
+The TypeScript, Angular template, and configuration excerpts in Sessions 2–4 are checked against the demo checkout. With its dependencies installed, run `node verify-demo-excerpts.mjs /path/to/angular-a2ui-demo` from this directory.
 
 ### Angular demo
 
