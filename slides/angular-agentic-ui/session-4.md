@@ -39,14 +39,14 @@ fonts:
 class: workshop-code component-walkthrough
 ---
 
-# The chart arrives in three messages
+# Three messages build the chart
 
-<p class="label"><a href="https://github.com/skein-js/angular-a2ui-demo/blob/main/apps/expense-agent/src/wire.ts">wire.ts</a> · A2UI v1.0 excerpt</p>
+<p class="label"><a href="https://github.com/skein-js/angular-a2ui-demo/blob/main/libs/contracts/src/wire.ts">wire.ts</a> · A2UI v1.0 excerpt</p>
 
 <div class="scene-grid reversed">
 <div>
 
-<!-- demo-source: apps/expense-agent/src/wire.ts -->
+<!-- demo-source: libs/contracts/src/wire.ts -->
 ```ts {2-5|6-11|12-16|all}
 [
   { version: '1.0',
@@ -73,7 +73,7 @@ class: workshop-code component-walkthrough
 <ShopFlow scene="surface" />
 </div>
 
-<!-- 09–18. Show the three complete messages in Inspect messages. The catalog gives ShopResult a native Angular implementation. Each inline result has a surface ID. -->
+<!-- 09–18. The app turns the saved shop reply into A2UI messages with wire.ts. Show the three complete messages in Inspect messages. The catalog gives ShopResult a native Angular implementation. Each inline result has a surface ID. -->
 
 ---
 class: workshop-code component-walkthrough

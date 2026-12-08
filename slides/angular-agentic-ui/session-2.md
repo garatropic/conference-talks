@@ -25,7 +25,7 @@ fonts:
 <div class="scene-grid balanced">
   <div class="stack">
     <p>Asha runs a small shop in Nairobi. Her assistant checks expenses and stock, compares suppliers, and drafts purchase orders for her approval.</p>
-    <p><a href="https://skein.js.org/">Skein JS</a> hosts the agent. It queues each turn, streams updates to Angular, and saves the conversation so Asha can come back to it.</p>
+    <p>LangGraph runs the workflow. <a href="https://skein.js.org/">Skein JS</a> queues each turn, streams updates, and saves the conversation so Asha can come back to it.</p>
   </div>
   <ShopFlow scene="runtime" />
 </div>

@@ -40,12 +40,12 @@ class: workshop-code component-walkthrough
 
 # What does the Stock button send?
 
-<p class="label"><a href="https://github.com/skein-js/angular-a2ui-demo/blob/main/apps/expense-agent/src/wire.ts">wire.ts</a> · Category button excerpt</p>
+<p class="label"><a href="https://github.com/skein-js/angular-a2ui-demo/blob/main/libs/contracts/src/wire.ts">wire.ts</a> · Category button excerpt</p>
 
 <div class="scene-grid reversed">
 <div>
 
-<!-- demo-source: apps/expense-agent/src/wire.ts -->
+<!-- demo-source: libs/contracts/src/wire.ts -->
 ```ts {1-4|5-9|all}
 {
   type: 'CategoryButton',
@@ -98,11 +98,12 @@ class: workshop-code component-walkthrough
 <div>
 
 <!-- demo-source: libs/chat-ui/src/chat.ts -->
-```ts {1-5|6-10|all}
+```ts {1-6|7-12|all}
 private readonly stream =
   injectStream<{ request: ChatRequest }>({
     assistantId: 'shop',
-    apiUrl: shopApi + '/sdk',
+    apiUrl: skeinUrl,
+    fetch: shopFetch,
     threadId: this.threadId,
     optimistic: false,
     onThreadId: (id) => {
@@ -112,7 +113,7 @@ private readonly stream =
   });
 ```
 
-<p>Redis queues the run. PostgreSQL saves the thread.</p>
+<p>Angular connects directly to Skein. Redis queues the run and PostgreSQL saves the thread.</p>
 
 </div>
 <ShopFlow scene="queue" />

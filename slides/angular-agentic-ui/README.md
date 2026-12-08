@@ -25,7 +25,7 @@ Share the 16:9 audience window and keep `/presenter` private. The speaker notes 
 
 ## Run the shop demo
 
-Follow the [Shop Companion quickstart](https://github.com/skein-js/angular-a2ui-demo#run-it-locally). Start the Skein backend and the Angular apps before presenting. The live demo uses Gemini on Vertex AI, PostgreSQL for shop records and Skein checkpoints, and Redis for queued runs.
+Follow the [Shop Companion quickstart](https://github.com/skein-js/angular-a2ui-demo#run-it-locally). Start the Skein server and the Angular apps before presenting. The Angular SDK connects directly to Skein. The live demo uses Gemini on Vertex AI, PostgreSQL for shop records and Skein checkpoints, and Redis for queued runs.
 
 | Session | Presenter action |
 | --- | --- |
