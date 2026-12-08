@@ -43,13 +43,12 @@ clicks: 3
 <div class="scene-grid balanced">
   <div class="stack">
     <p class="question">Where did the shop’s money go in November?</p>
-    <p>Follow the ledger lookup inside one turn. Then ask the same question in the demo.</p>
-    <ShopDemoLink renderer="Native Angular" :port="4200" />
+    <p>Follow the ledger lookup inside one turn.</p>
   </div>
   <ShopAgentFlow lookup />
 </div>
 
-<!-- 03–09. Show the tool call, the totals returning to Gemini, and show_result producing the chart data. Then click November expenses in the live app. Open Inspect messages and match both tool names to the animation. -->
+<!-- 03–09. Show the tool call, the totals returning to Gemini, and show_result choosing the chart. Open the live app after the server and client setup. -->
 
 ---
 
@@ -71,40 +70,6 @@ clicks: 3
 <p class="vspace source-label"><a href="https://docs.langchain.com/oss/javascript/langgraph/overview">LangGraph.js</a> · <a href="https://skein.js.org/">Skein JS</a></p>
 
 <!-- 09–11. I created Skein JS, the open-source server used in this demo. The graph defines the model and tool loop. Skein makes that workflow callable from Angular and manages its queue and checkpoint storage. -->
-
----
-clicks: 2
----
-
-<SkeinTurn />
-
-<!-- 11–12. Play the animation. The SDK connects directly to Skein. Redis queues the run, and PostgreSQL holds the saved checkpoints. PostgreSQL also holds the sample ledger in a separate shop database. Angular renders the saved reply. -->
-
----
-class: workshop-code component-walkthrough
----
-
-# Install the client dependencies
-
-<div class="scene-grid balanced">
-  <div class="stack">
-    <p class="label">In the demo repo</p>
-    <pre class="code-box compact"><code>pnpm install --frozen-lockfile</code></pre>
-    <p class="source-label"><a href="https://github.com/skein-js/angular-a2ui-demo#run-it-locally">Demo setup and prerequisites</a></p>
-  </div>
-  <dl class="session-recap">
-    <dt>LangChain Angular SDK</dt><dd><code>injectStream</code> connects chat to Skein.</dd>
-    <dt>Zod and RxJS</dt><dd>Zod checks replies and actions. <code>BehaviorSubject</code> backs the event bus.</dd>
-    <dt>Angular</dt><dd><code>NgComponentOutlet</code> ships in <code>@angular/common</code>.</dd>
-  </dl>
-</div>
-
-<div class="stack vspace">
-  <p class="label">In an existing Angular app</p>
-  <pre class="code-box compact"><code>pnpm add @langchain/angular @langchain/core @langchain/langgraph-sdk rxjs zod</code></pre>
-</div>
-
-<!-- 12–13. Use the lockfile in the demo repo. In another Angular app, check the Angular and SDK peer dependency ranges before selecting versions. The LangChain core dependency supports the SDK, and the demo uses the LangGraph SDK types when it reads saved thread state. -->
 
 ---
 class: workshop-code component-walkthrough
@@ -139,7 +104,49 @@ class: workshop-code component-walkthrough
 </div>
 </div>
 
-<!-- 13–14. The file names an existing LangGraph export. The dev command starts Skein with Redis for the queue and PostgreSQL for storage. -->
+<!-- 11–12. The file names an existing LangGraph export. The dev command starts Skein with Redis for the queue and PostgreSQL for storage. -->
+
+---
+clicks: 2
+---
+
+<SkeinTurn />
+
+<!-- 12–13. Play the animation. The SDK connects directly to Skein. Redis queues the run, and PostgreSQL holds the saved checkpoints. PostgreSQL also holds the sample ledger in a separate shop database. Angular renders the saved reply. -->
+
+---
+class: workshop-code component-walkthrough
+---
+
+# Install the client dependencies
+
+<div class="scene-grid balanced">
+  <div class="stack">
+    <p class="label">In the demo repo</p>
+    <pre class="code-box compact"><code>pnpm install --frozen-lockfile</code></pre>
+    <a class="demo-repo-qr" href="https://github.com/skein-js/angular-a2ui-demo#run-it-locally">
+      <img src="./assets/shop-demo-qr.png" alt="" width="136" height="136" />
+      <span>Scan for demo code and setup</span>
+    </a>
+  </div>
+  <dl class="session-recap">
+    <dt>LangChain Angular SDK</dt><dd><code>injectStream</code> connects chat to Skein.</dd>
+    <dt>Zod and RxJS</dt><dd>Zod checks replies and actions. <code>BehaviorSubject</code> backs the event bus.</dd>
+    <dt>Angular</dt><dd><code>NgComponentOutlet</code> ships in <code>@angular/common</code>.</dd>
+  </dl>
+</div>
+
+<div class="stack vspace">
+  <p class="label">In an existing Angular app</p>
+  <pre class="code-box compact"><code>pnpm add @langchain/angular @langchain/core @langchain/langgraph-sdk rxjs zod</code></pre>
+</div>
+
+<style scoped>
+.demo-repo-qr { display: grid; justify-items: center; gap: 5px; width: fit-content; font-size: 16px; }
+.demo-repo-qr img { display: block; width: 136px; height: 136px; }
+</style>
+
+<!-- 13–14. Use the lockfile in the demo repo. In another Angular app, check the Angular and SDK peer dependency ranges before selecting versions. The LangChain core dependency supports the SDK, and the demo uses the LangGraph SDK types when it reads saved thread state. -->
 
 ---
 class: workshop-code component-walkthrough
@@ -209,11 +216,65 @@ await this.stream.submit({
     <span class="label">What the backend calculates</span>
     <p>The total, amounts, and percentages from PostgreSQL.</p>
     <p v-click>Angular receives chart data and prepares <code>ExpenseChart</code> inputs.</p>
+    <ShopDemoLink renderer="Native Angular" :port="4200" />
   </div>
   <ShopFlow scene="calculate" />
 </div>
 
-<!-- 16–17. In the browser, use the query trace and the wire reply together. Gemini chooses the view. The expense query and percentage calculation supply the numbers. -->
+<!-- 16–17. Open the Native Angular demo and click November expenses. In Inspect messages, match monthly_expenses and show_result to the earlier tool loop. -->
+
+---
+class: workshop-code component-walkthrough
+---
+
+# A tool reads November’s expenses
+
+<p class="label"><a href="https://github.com/skein-js/angular-a2ui-demo/blob/main/apps/expense-agent/src/tools.ts">tools.ts</a> · LangChain tool definition</p>
+
+<div class="scene-grid" style="grid-template-columns: minmax(0, 1.45fr) minmax(0, .55fr); --slidev-code-font-size: 14px">
+<div>
+
+<!-- demo-source: apps/expense-agent/src/tools.ts -->
+```ts {9-11|1,12|4-7}
+const monthly = z.object({ month });
+// …
+tool(
+  async (input) => ({
+    kind: 'breakdown',
+    data: await monthlyExpenses(input.month),
+  }),
+  {
+    name: 'monthly_expenses',
+    description:
+      'Get a month’s complete expense breakdown, shares and total.',
+    schema: monthly,
+  },
+)
+```
+
+<div class="notice component-steps" aria-live="polite">
+  <p v-if="$clicks === 0">Gemini sees the tool’s name and description so it can choose when to call it.</p>
+  <p v-else-if="$clicks === 1">The Zod schema requires a month. For Asha’s question, Gemini passes <code>2026-11</code>.</p>
+  <p v-else>The handler reads PostgreSQL and returns the total, amounts, and shares for Gemini to use.</p>
+</div>
+
+</div>
+<div class="stack">
+  <div v-click="1" class="stack">
+    <p class="label">Gemini sends</p>
+    <pre class="code-box reply-json"><code>{
+  "month": "2026-11"
+}</code></pre>
+  </div>
+  <div v-click="2" class="stack">
+    <p class="label">The tool returns</p>
+    <p>KSh 120,000 total<br>Stock at 55%</p>
+    <p class="source-label"><a href="https://github.com/skein-js/angular-a2ui-demo/blob/main/apps/expense-agent/src/analysis.ts">PostgreSQL calculation</a></p>
+  </div>
+</div>
+</div>
+
+<!-- 17–19. Match the name and arguments to the inspector. The schema allows October and November in the seeded demo. The named tool calls monthlyExpenses, which runs a parameterized PostgreSQL query and calculates each category’s share. Gemini then uses show_result to choose how to present those numbers. -->
 
 ---
 clicks: 2
@@ -221,7 +282,7 @@ clicks: 2
 
 <RendererConcept renderer="native" />
 
-<!-- 17–20. Start with the familiar form at the counter. Play the three steps, then inspect the actual reply and code. The chart marks her selection before the agent responds. -->
+<!-- 19–20. Play the three steps, then inspect the actual reply and code. The chart marks her selection before the agent responds. -->
 
 ---
 class: workshop-code component-walkthrough
@@ -855,6 +916,6 @@ layout: center
 clicks: 2
 ---
 
-<ShopHandoff :part="2" title="Next, render the same reply from JSON" />
+<ShopHandoff :part="2" title="From Angular cards to JSON Render and A2UI" />
 
-<!-- 58–60. Replay the steps. The next session packages the same data and action as a JSON Render spec. -->
+<!-- 58–60. Compare the same reply across all three renderers. Note that Asha’s selection still opens Stock. Session 3 uses a JSON Render spec. Session 4 uses A2UI surface messages. -->

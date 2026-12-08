@@ -1,5 +1,5 @@
 <script setup lang="ts">
-defineProps<{ scene: 'native-events' | 'calculate' | 'validate' | 'queue' | 'surface' | 'report' }>()
+defineProps<{ scene: 'native-events' | 'calculate' | 'validate' | 'queue' | 'json-spec' | 'surface' | 'report' }>()
 
 const scenes = {
   'native-events': {
@@ -31,6 +31,14 @@ const scenes = {
       ['Asha clicks Stock', 'Skein queues the request'],
       ['Browser disconnects', 'The worker can still finish the run'],
       ['Chat reopens', 'The Stock table is restored'],
+    ],
+  },
+  'json-spec': {
+    title: 'A JSON spec describes the reply',
+    rows: [
+      ['Layout', 'Stack with the chart and buttons'],
+      ['Data', 'November’s expense breakdown'],
+      ['Action', 'Show Stock → open_category'],
     ],
   },
   surface: {

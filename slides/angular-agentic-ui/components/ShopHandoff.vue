@@ -1,14 +1,15 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useSlidePlayback } from '../composables/useSlidePlayback'
+import ShopFlow from './ShopFlow.vue'
 import ShopPreview from './ShopPreview.vue'
 
 const props = defineProps<{ part: 2 | 3 | 4; title: string }>()
 const frames = {
   2: [
-    ['Asha chooses Stock', 'The chart emits the category.', 'chart'],
-    ['The app sends the selection', 'The follow-up includes the category, month, and originating reply ID.', 'chart'],
-    ['The next reply shows the detail', 'Session 3 renders the same chart and action from a JSON spec.', 'stock'],
+    ['Native Angular', 'A validated reply selects the chart. Its Angular output sends Stock back to chat.', 'chart'],
+    ['JSON Render', 'In Session 3, a JSON spec arranges the chart and binds the Stock button to an action.', 'chart'],
+    ['A2UI', 'In Session 4, A2UI messages create the surface, place the chart component, and update its data.', 'chart'],
   ],
   3: [
     ['Asha sees a chart from a spec', 'The catalog names the chart and its action.', 'chart'],
@@ -23,12 +24,13 @@ const frames = {
 } as const
 const { index, playing, showControls, togglePlayback, stepForward, stepBack } = useSlidePlayback(2, 1700, 2900)
 const frame = computed(() => frames[props.part][index.value])
+const heading = { 2: 'Coming up · Sessions 3 and 4', 3: 'Next · Session 4 of 4', 4: 'Series wrap-up' }
 </script>
 
 <template>
   <section class="shop-handoff">
     <header class="handoff-header">
-      <p class="label">{{ part === 4 ? 'Series wrap-up' : 'Next · Session ' + (part + 1) + ' of 4' }}</p>
+      <p class="label">{{ heading[part] }}</p>
       <button v-if="showControls" type="button" class="flight-button handoff-player"
         @click.stop="togglePlayback" @keydown.enter.stop @keydown.space.stop
         @keydown.right.stop.prevent="stepForward" @keydown.left.stop.prevent="stepBack">
@@ -46,7 +48,9 @@ const frame = computed(() => frames[props.part][index.value])
         <h2>{{ frame[0] }}</h2>
         <p>{{ frame[1] }}</p>
       </div>
-      <ShopPreview :key="frame[0]" :view="frame[2]" class="handoff-frame" />
+      <ShopFlow v-if="part === 2 && index === 1" scene="json-spec" class="handoff-frame" />
+      <ShopFlow v-else-if="part === 2 && index === 2" scene="surface" class="handoff-frame" />
+      <ShopPreview v-else :key="frame[0]" :view="frame[2]" class="handoff-frame" />
     </div>
   </section>
 </template>
