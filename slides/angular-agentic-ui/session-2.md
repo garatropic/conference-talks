@@ -20,6 +20,20 @@ fonts:
 
 ---
 
+# Meet Asha’s shop companion
+
+<div class="scene-grid balanced">
+  <div class="stack">
+    <p>Asha runs a small shop in Nairobi. Her assistant checks expenses and stock, compares suppliers, and drafts purchase orders for her approval.</p>
+    <p><a href="https://skein.js.org/">Skein JS</a> hosts the agent. It queues each turn, streams updates to Angular, and saves the conversation so Asha can come back to it.</p>
+  </div>
+  <ShopFlow scene="runtime" />
+</div>
+
+<!-- 00–02. I created Skein JS, the open-source runtime for this demo. LangGraph.js defines and runs the workflow. Gemini chooses which tools to call. Skein hosts the workflow, queues work in Redis, and saves checkpoints in PostgreSQL. We’ll start with one question about November. -->
+
+---
+
 # Where did Asha’s money go?
 
 <div class="scene-grid balanced">
@@ -32,7 +46,7 @@ fonts:
 
 <ShopDemoLink renderer="Native Angular" :port="4200" />
 
-<!-- 00–10. Open the native app and click November expenses. Point out the inline chart and the figures in the side rail. Open Inspect messages and find monthly_expenses. The earlier flight demo used the same pattern to switch from FlightComparisonCard to SeatMapCard. -->
+<!-- 02–10. Open the native app and click November expenses. Point out the inline chart and the figures in the side rail. Open Inspect messages and find monthly_expenses. The earlier flight demo used the same pattern to switch from FlightComparisonCard to SeatMapCard. -->
 
 ---
 
@@ -90,11 +104,12 @@ class: workshop-code component-walkthrough
 <div class="stack">
 <p class="label"><a href="https://github.com/skein-js/angular-a2ui-demo/blob/main/apps/angular-native/src/app/native-result.ts">native-result.ts</a> · Reply key → Angular class</p>
 
+<!-- demo-source: apps/angular-native/src/app/native-result.ts -->
 ```ts {2|3|4}
 const registry = {
-  ExpenseChart: ExpenseChart,
-  DataTable: DataTable,
-  ApprovalSummary: ApprovalSummary,
+  ExpenseChart,
+  DataTable,
+  ApprovalSummary,
 };
 ```
 
@@ -103,7 +118,7 @@ const registry = {
 <ShopCataloguePreview />
 </div>
 
-<!-- 19–24. Advance through the three replies. The map expands the source’s object shorthand to show the reply key and the class. In the inspector, match the value of component to the highlighted key. The earlier flight demo used a two-entry map. -->
+<!-- 19–24. Advance through the three replies. The property shorthand uses the same name for the reply key and the class. In the inspector, match the value of component to the highlighted key. The earlier flight demo used a two-entry map. -->
 
 ---
 class: workshop-code component-walkthrough
@@ -116,6 +131,7 @@ class: workshop-code component-walkthrough
 <div class="scene-grid reversed">
 <div>
 
+<!-- demo-source: apps/angular-native/src/app/native-result.ts -->
 ```ts {1|2-5|all}
 const instruction = native.parse(response.wire);
 const decoded = view.parse({
@@ -143,6 +159,7 @@ class: workshop-code component-walkthrough
 <div class="scene-grid reversed">
 <div>
 
+<!-- demo-source: apps/angular-native/src/app/native-result.ts -->
 ```html {1|2-3|4-5|all}
 @let current = card();
 <ng-container
@@ -169,6 +186,7 @@ class: workshop-code component-walkthrough
 <div class="scene-grid reversed">
 <div>
 
+<!-- demo-source: apps/angular-native/src/app/native-result.ts -->
 ```ts {1-5|6-14|15-17|all}
 afterRenderEffect({
   read: (onCleanup) => {

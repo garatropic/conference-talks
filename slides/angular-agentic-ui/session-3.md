@@ -45,17 +45,18 @@ class: workshop-code component-walkthrough
 <div class="scene-grid reversed">
 <div>
 
+<!-- demo-source: apps/expense-agent/src/wire.ts -->
 ```ts {1-4|5-9|all}
-const button = {
+{
   type: 'CategoryButton',
-  props: { label: 'Show Stock' },
+  props: { label: 'Show ' + detail.category },
   children: [],
   on: {
     press: {
       action: 'open_category', params: detail,
     },
   },
-};
+}
 ```
 
 <p>The catalog renders the button. The spec binds its action.</p>
@@ -70,14 +71,14 @@ const button = {
 
 # The click answers her next question
 
-<div class="scene-grid balanced">
+<div class="scene-grid reversed">
   <div class="stack">
-    <span class="label">Action received</span>
-    <pre class="code-box"><code>{
+    <span class="label">Example action</span>
+    <pre class="code-box reply-json"><code>{
   "action": "open_category",
   "category": "Stock",
   "month": "2026-11",
-  "replyId": "…"
+  "replyId": "018f781c-e21e-7ce0-93ae-b40ff7cf9e17"
 }</code></pre>
   </div>
   <div v-click><ShopPreview view="stock" /></div>
@@ -86,15 +87,35 @@ const button = {
 <!-- 18–25. Check the originating reply before treating the action as a follow-up. Then show the three database rows in a new inline table. -->
 
 ---
+class: workshop-code component-walkthrough
+---
 
 # What if Asha closes the tab?
 
-<div class="scene-grid balanced">
-  <div class="stack">
-    <p><strong>Redis queues the run.</strong> The app keeps the returned run ID and follows its progress.</p>
-    <p><strong>PostgreSQL saves the thread.</strong> Reopening the chat restores its messages and current result.</p>
-  </div>
-  <ShopFlow scene="queue" />
+<p class="label"><a href="https://github.com/skein-js/angular-a2ui-demo/blob/main/libs/chat-ui/src/chat.ts">chat.ts</a> · LangChain Angular SDK</p>
+
+<div class="scene-grid reversed">
+<div>
+
+<!-- demo-source: libs/chat-ui/src/chat.ts -->
+```ts {1-5|6-10|all}
+private readonly stream =
+  injectStream<{ request: ChatRequest }>({
+    assistantId: 'shop',
+    apiUrl: shopApi + '/sdk',
+    threadId: this.threadId,
+    optimistic: false,
+    onThreadId: (id) => {
+      this.threadId.set(id);
+      localStorage.setItem(this.storageKey, id);
+    },
+  });
+```
+
+<p>Redis queues the run. PostgreSQL saves the thread.</p>
+
+</div>
+<ShopFlow scene="queue" />
 </div>
 
 <!-- 25–32. Submit a request and reload the tab. Match the outgoing request, queued run, and restored result. Do not confuse the live event stream with the durable checkpoint. -->
@@ -110,7 +131,8 @@ class: workshop-code component-walkthrough
 <div class="scene-grid reversed">
 <div>
 
-```ts {1-7|8-13|all}
+<!-- demo-source: apps/expense-agent/src/graph.ts -->
+```ts {1-2|3-6|all}
 const choice = decision.parse(
   interrupt({
     approvalId: pending.approvalId,
@@ -118,14 +140,9 @@ const choice = decision.parse(
     details: pending.details,
   }),
 );
-if (choice.approvalId !== pending.approvalId) {
-  throw new Error(
-    'That approval no longer matches ' +
-      'the pending change.',
-  );
-}
 ```
 
+<p>The returned approval ID must match the pending proposal.</p>
 </div>
 <ShopPreview view="approval" />
 </div>

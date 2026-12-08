@@ -46,10 +46,13 @@ class: workshop-code component-walkthrough
 <div class="scene-grid reversed">
 <div>
 
-```ts {2-4|5-10|11-15|all}
+<!-- demo-source: apps/expense-agent/src/wire.ts -->
+```ts {2-5|6-11|12-16|all}
 [
   { version: '1.0',
-    createSurface: { surfaceId, catalogId },
+    createSurface: {
+      surfaceId, catalogId: shopCatalogId,
+    },
   },
   { version: '1.0',
     updateComponents: { surfaceId, components: [{
@@ -83,6 +86,7 @@ class: workshop-code component-walkthrough
 <div class="scene-grid reversed">
 <div>
 
+<!-- demo-source: apps/angular-a2ui/src/app/catalog.ts -->
 ```ts {1-3|4-8|all}
 void surface.dispatchAction(
   {
@@ -130,7 +134,7 @@ void surface.dispatchAction(
   <ShopPreview view="approval" />
 </div>
 
-<!-- 34–46. Restart only the backend. Leave PostgreSQL and Redis running. The approval card returns from the same thread. Approve and show the new receipt. -->
+<!-- 34–46. Restart only the backend. Leave PostgreSQL and Redis running. The approval card returns from the same thread. Approve and show the new receipt. The Angular SDK calls stream.respond with the restored interrupt ID. -->
 
 ---
 
@@ -140,7 +144,7 @@ void surface.dispatchAction(
   <div class="stack">
     <p><strong>Which proposal?</strong> The approval ID matches the checkpoint.</p>
     <p><strong>Still current?</strong> The shop data matches the reviewed details.</p>
-    <p><strong>Already applied?</strong> Return the saved receipt on a duplicate.</p>
+    <p><strong>Already applied?</strong> Reuse the saved receipt if the worker retries.</p>
   </div>
   <ShopPreview view="receipt" />
 </div>

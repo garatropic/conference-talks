@@ -1,7 +1,16 @@
 <script setup lang="ts">
-defineProps<{ scene: 'calculate' | 'validate' | 'queue' | 'surface' | 'report' }>()
+defineProps<{ scene: 'runtime' | 'calculate' | 'validate' | 'queue' | 'surface' | 'report' }>()
 
 const scenes = {
+  runtime: {
+    title: 'From question to reply',
+    rows: [
+      ['Angular', 'Sends Asha’s question'],
+      ['Skein JS', 'Queues the turn and keeps the thread'],
+      ['Gemini + tools', 'Read the shop database'],
+      ['Angular', 'Shows the reply in chat'],
+    ],
+  },
   calculate: {
     title: 'November’s expense breakdown',
     rows: [
@@ -20,7 +29,7 @@ const scenes = {
   queue: {
     title: 'Asha reopens the chat',
     rows: [
-      ['View Stock', 'A run ID is returned'],
+      ['Show Stock', 'Skein queues the request'],
       ['Browser disconnects', 'The worker can still finish the run'],
       ['Chat reopens', 'The Stock table is restored'],
     ],
@@ -44,7 +53,7 @@ const scenes = {
   <figure class="shop-flow app-card">
     <figcaption>{{ scenes[scene].title }}</figcaption>
     <dl>
-      <div v-for="[label, value] in scenes[scene].rows" :key="label">
+      <div v-for="[label, value] in scenes[scene].rows" :key="value">
         <dt>{{ label }}</dt>
         <dd>{{ value }}</dd>
       </div>

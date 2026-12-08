@@ -35,6 +35,8 @@ Follow the [Shop Companion quickstart](https://github.com/skein-js/angular-a2ui-
 
 The [presenter walkthrough](https://github.com/skein-js/angular-a2ui-demo/blob/main/docs/presenter.md) includes the exact prompts and source locations.
 
+The TypeScript and Angular template excerpts in Sessions 2–4 are checked against the demo checkout. With its dependencies installed, run `node verify-demo-excerpts.mjs /path/to/angular-a2ui-demo` from this directory.
+
 ### Angular demo
 
 To revisit the flight example from Session 1, start the original renderer with Node.js 24.
