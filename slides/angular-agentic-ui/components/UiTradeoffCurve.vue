@@ -55,7 +55,6 @@ const paperUrl = 'https://aclanthology.org/2026.findings-acl.74/'
 .ui-annotation text { text-anchor: middle; fill: var(--deep) !important; font-size: 15px; }
 .ui-annotation .ui-annotation-title { font-size: 26px; font-weight: 760; }
 .ui-tradeoff figcaption { grid-column: 1 / -1; margin: 10px 0 0; font-size: 16px; color: var(--muted); }
-.ui-tradeoff a { color: var(--deep); text-decoration: underline; text-underline-offset: 3px; }
 .ui-paper-code {
   display: grid;
   justify-items: center;

@@ -43,7 +43,14 @@
 }
 
 .slidev-layout p { margin: 0; }
-.slidev-layout button:focus-visible, .slidev-layout input:focus-visible {
+.slidev-layout a:where([href]:not(.slidev-icon-btn)) {
+  border-bottom-width: 0;
+  color: var(--deep);
+  font-weight: 650;
+  text-decoration: none;
+}
+.slidev-layout a:where([href]:not(.slidev-icon-btn)):hover { color: var(--ink); }
+.slidev-layout :is(a[href], button, input):focus-visible {
   outline: 3px solid var(--deep);
   outline-offset: 3px;
 }
@@ -93,7 +100,7 @@
 .speaker-name { color: var(--ink); font-size: 20px; font-weight: 750; }
 .speaker-roles { color: var(--muted); font-size: 17px; font-weight: 680; }
 .speaker-links { display: flex; flex-wrap: wrap; align-items: center; gap: 7px 14px; font-size: 15px; }
-.slidev-layout .speaker-links a { display: inline-flex; align-items: center; gap: 4px; color: var(--deep); opacity: 1; text-decoration: underline; text-underline-offset: 3px; }
+.slidev-layout .speaker-links a { display: inline-flex; align-items: center; gap: 4px; }
 .speaker-icon { display: inline-block; flex: none; font-size: 17px; }
 .route {
   position: relative;
