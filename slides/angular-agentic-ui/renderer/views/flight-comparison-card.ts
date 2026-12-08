@@ -10,16 +10,22 @@ import { FlightRow } from './flight-row';
   template: `
     <demo-flight-results [route]="origin() + ' → ' + destination()" [date]="date()" [budget]="highlightUnder()">
       @for (flight of flights(); track flight.id) {
-        <demo-flight-row [flight]="flight" (selected)="selectFlight()($event)" />
+        <!-- #region handle-selection -->
+        <demo-flight-row [flight]="flight" [pending]="pending()"
+          (selected)="selectFlight()($event)" />
+        <!-- #endregion handle-selection -->
       }
     </demo-flight-results>
   `,
 })
 export class FlightComparisonCard {
+  // #region card-inputs
   readonly origin = input.required<string>();
   readonly destination = input.required<string>();
   readonly date = input.required<string>();
   readonly highlightUnder = input<number>();
   readonly flights = input.required<Flight[]>();
+  // #endregion card-inputs
+  readonly pending = input(false);
   readonly selectFlight = input.required<(flightId: string) => void>();
 }

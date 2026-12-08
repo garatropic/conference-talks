@@ -1,5 +1,6 @@
 import { z } from 'zod'
 
+// #region flight-shape
 const flight = z.object({
   id: z.string(),
   airline: z.string(),
@@ -9,6 +10,7 @@ const flight = z.object({
   durationMinutes: z.number(),
   recommended: z.boolean().optional(),
 })
+// #endregion flight-shape
 
 // The workshop uses the text and flight comparison branches of the pinned demo schema.
 export const flightSearchResponse = z.discriminatedUnion('kind', [

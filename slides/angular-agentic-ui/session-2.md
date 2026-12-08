@@ -48,6 +48,24 @@ fonts:
 
 ---
 
+# Run the workshop app
+
+```sh
+cd slides/angular-agentic-ui/renderer
+npm ci
+npm run dev -- --port 3050
+```
+
+Open [Dynamic components](http://localhost:3050/#dynamic). Click **Flight reply** and find the two fares in the card and message trace.
+
+<p class="source-label"><a href="https://github.com/garatropic/conference-talks/tree/main/slides/angular-agentic-ui#angular-demo">Workshop source and setup</a> · Node.js 24</p>
+
+<!--
+05–09. Share the app and editor. Allow a few minutes for people to start the local server. The app runs with saved data and requires no model key. Point out Asha’s later KQ-312 option before showing the sources.
+-->
+
+---
+
 # From text or Markdown to a card
 
 <div class="scene-grid payload-grid">
@@ -67,7 +85,7 @@ fonts:
 <p v-click="2" class="question vspace">For a card, ask for the component name and its data. Angular checks the reply and passes the data to the component.</p>
 
 <!--
-05–07. The same two flights read well as a Markdown list. [Click 1] Show them in a card where Asha can compare each row and see an action next to it. [Click 2] The model sends a known component name and separate data fields when the task calls for a card. The app can still show text or Markdown in chat.
+09–13. The same two flights read well as a Markdown list. [Click 1] Show them in a card where Asha can compare each row and see an action next to it. [Click 2] The model sends a known component name and separate data fields when the task calls for a card. The app can still show text or Markdown in chat.
 -->
 
 ---
@@ -79,91 +97,109 @@ fonts:
 <p class="source-label">Sample shop expenses · The table and the chart use the same six values.</p>
 
 <!--
-07–10. Give attendees a few seconds to find the months by scanning the Markdown table. [Click 1] Reveal a chart component with the same numbers. Trace the dashed budget line. [Click 2] Highlight April and May and read out the amounts over budget. Use the table to look up an exact value and the chart to see the pattern. The chart takes months and numeric expenses as inputs, just as the flight component takes numeric fares.
+13–17. Give attendees a few seconds to find the months by scanning the Markdown table. [Click 1] Reveal a chart component with the same numbers. Trace the dashed budget line. [Click 2] Highlight April and May and read out the amounts over budget. Use the table to look up an exact value and the chart to see the pattern. The chart takes months and numeric expenses as inputs, just as the flight component takes numeric fares.
 -->
 
 ---
+class: workshop-code
+---
 
-# The app checks the reply as it arrives
+# Make the fare a number
 
-<p class="subtitle">Validate the reply before passing its data to a component.</p>
+<p class="label">fixtures/contract.ts</p>
 
-<FlowStrip :steps="['Raw JSON', 'Runtime check', 'Component data']"
-  :details="['Read the reply', 'safeParse', 'Continue on success']"
-  :active="1" animate />
+<<< @/fixtures/contract.ts#flight-shape ts
 
-<p v-click="2" class="source-label">An HttpClient generic gives a compile-time type. Parsing checks the received value.</p>
+Click **Invalid fare** in the demo. Find the value that rejects the reply.
 
 <!--
-10–13. [Click 1] Show the runtime check. [Click 2] Continue with parsed data. A typed HttpClient response helps the rest of the TypeScript code compile. It does not validate the response at runtime. Ask which check would catch a string where price should be numeric.
+17–25. Open fixtures/contract.ts in the editor. Ask what happens to price when the value is the display string KSh 6,800. Click Invalid fare and point to the rejected value in the trace. The Zod check runs on received data. An HttpClient generic gives the caller a TypeScript type at compile time. Show the original Flight reply again.
 
-Source: https://angular.dev/guide/http/making-requests
+Sources: https://angular.dev/guide/http/making-requests
 -->
 
 ---
+class: workshop-code
+---
 
-# An ordinary Angular card
+# Register the components
 
-<div class="scene-grid payload-grid">
-  <div class="stack">
-    <span class="label">One input on the component</span>
-    <pre class="code-box compact"><code>flights = input.required&lt;
-  Flight[]
-&gt;();</code></pre>
-    <p v-click="2" class="source-label">The template renders each flight. The view formats its fare.</p>
-  </div>
-  <div v-click="1"><FlightCard :buttons="false" /></div>
-</div>
+<p class="label">renderer/dynamic-demo.ts · Registry</p>
+
+<<< @/renderer/dynamic-demo.ts#component-registry ts
+
+Use the names in the reply as registry keys and Angular component classes as values.
 
 <!--
-13–22. Start from a normal Angular component. Assume the other route inputs exist. [Click 1] Supply the two known flights as typed inputs. [Click 2] Point to the template’s responsibility for presenting the fare. If doing a live walkthrough, show the pinned flight component and keep the saved response on hand.
-
-Source: https://angular.dev/guide/components/inputs
+25–29. Locate FlightComparisonCard in the trace. Find that key in the registry and show the Angular class it points to.
 -->
 
 ---
+class: workshop-code
+---
 
-# The number and its display label
+# Resolve the component name
 
-<div class="scene-grid payload-grid">
-  <div class="stack">
-    <pre class="code-box"><code><mark>"price": 6800</mark></code></pre>
-    <div v-click="1" class="notice"><h2>KSh 6,800</h2><p>The label Asha sees</p></div>
-  </div>
-  <FlightCard highlighted="JM-204" :buttons="false" />
-</div>
+<p class="label">renderer/dynamic-demo.ts · Parse and resolve</p>
+
+<<< @/renderer/dynamic-demo.ts#parse-flight-reply ts
 
 <!--
-22–27. [Click 1] Make the connection between numeric price and its visible label. Ask what happens to sorting if we pass formatted strings instead. Keep the price numeric in the saved reply.
+29–33. Follow FlightComparisonCard through the parsed instruction and registry. Use Text reply and compare where execution returns. Unknown component exercises the same fallback path as an invalid price.
 -->
 
 ---
+class: workshop-code
+---
 
-# The app chooses an approved component
+# Mount the card and bind its inputs
 
-<div class="scene-grid reversed">
-  <div class="stack">
-    <div class="code-step"><code>FlightComparisonCard</code><p>The name in the reply</p></div>
-    <div v-click="1" class="code-step"><code>registry[component]</code><p>The Angular class in the app</p></div>
-    <div v-click="2" class="code-step"><code>NgComponentOutlet</code><p>The outlet renders the class with its inputs</p></div>
-  </div>
-  <div v-click="2" class="notice"><h2>Component data</h2><p>The app supplies the typed properties to a component it owns.</p></div>
-</div>
+<p class="label">renderer/dynamic-demo.ts</p>
+
+<<< @/renderer/dynamic-demo.ts#component-outlet html
+
+<p class="label">renderer/views/flight-comparison-card.ts</p>
+
+<<< @/renderer/views/flight-comparison-card.ts#card-inputs ts
 
 <!--
-27–36. [Click 1] Match the name to the app-owned component. [Click 2] Show that Angular mounts the class and passes parsed data as inputs. Teach the small registry as a map from a key to a component the app already ships.
+33–40. Start with the known component class and move to the NgComponentOutlet call. Open FlightComparisonCard and follow flights through the signal input into the row template. Point out that the browser still receives 6800 and that the row formats it for display.
 
-Source: https://angular.dev/guide/components/programmatic-rendering
+Sources: https://angular.dev/guide/components/programmatic-rendering
+https://angular.dev/guide/components/inputs
 -->
 
 ---
 
-# What if Angular doesn’t know that card?
+# Demo the fallback
 
 <ComponentLab />
 
 <!--
-36–45. Pause for chat. Press Check for FlightTimeline or [Click 1] reveal the fallback. The workshop schema can reject an unknown name while parsing. The app can also receive an otherwise supported name that its current renderer cannot mount. In either case give the traveller a readable recovery path. Restore FlightComparisonCard and press Check again. In the separate Angular demo at localhost:3050/#dynamic, switch between Flight reply, Text reply, and Unknown component to see the same paths using Angular.
+40–45. Use the running Angular app. Click Flight reply, Text reply, Unknown component, and Invalid fare in that order. For each click, ask the audience to point to the relevant field in the trace and predict the view. If screen sharing stalls, use this slide’s Check button or advance once to show the fallback.
+-->
+
+---
+
+# Your turn · Fix the fare
+
+<div class="scene-grid balanced workshop-task">
+  <div class="stack">
+    <h2>Edit the reply</h2>
+    <ol>
+      <li>Open <code>renderer/dynamic-demo.ts</code>.</li>
+      <li>In <code>invalidFareReply</code>, change <code>'KSh 6,800'</code> to <code>6800</code>.</li>
+      <li>Save, then click <strong>Invalid fare</strong> again.</li>
+    </ol>
+  </div>
+  <div class="notice">
+    <h2>Check your work</h2>
+    <p>The card shows both flights. The trace shows <code>6800</code> and the card shows <strong>KSh 6,800</strong>.</p>
+  </div>
+</div>
+
+<!--
+45–54. Give attendees time to edit the local example. On screen, make the same change and verify it through the normal UI. Restore the string after the exercise so the fallback remains available. If the card is blank, check the browser console and that the FlightComparisonCard name matches the registry.
 -->
 
 ---
@@ -173,8 +209,7 @@ layout: center
 <ThankYou />
 
 <!--
-45–53. Ask which fields helped Asha choose.
-53–58. Thank everyone for joining and take questions. Then preview the next session.
+54–58. Take questions about the runtime boundary, the registry, and Angular inputs.
 -->
 
 ---
@@ -184,6 +219,5 @@ clicks: 2
 <SessionOutro :part="2" title="Capturing user interactions and feeding state back into the AI loop" />
 
 <!--
-58–60. Play the animation and follow KQ-312 from the click to the returned seat map. The next session shows how the app listens to the event, checks the selection, and handles a failed request.
-Leave the seat map visible as you close.
+58–60. Play the animation and follow KQ-312 from the click to the returned seat map. Session 3 shows how the app listens to the event, checks the selection, and handles a failed request.
 -->

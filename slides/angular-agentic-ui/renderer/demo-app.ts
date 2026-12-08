@@ -1,17 +1,19 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { A2uiDemo } from './a2ui-demo';
 import { DynamicDemo } from './dynamic-demo';
+import { InteractionDemo } from './interaction-demo';
 import { JsonRenderDemo } from './json-render-demo';
 
 const modes = [
   { id: 'dynamic', label: 'Dynamic components' },
+  { id: 'interaction', label: 'Interaction loop' },
   { id: 'json-render', label: 'json-render' },
   { id: 'a2ui', label: 'A2UI' },
 ] as const;
 
 @Component({
   selector: 'flight-rehearsal',
-  imports: [DynamicDemo, JsonRenderDemo, A2uiDemo],
+  imports: [DynamicDemo, InteractionDemo, JsonRenderDemo, A2uiDemo],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '(window:hashchange)': 'readLocation()' },
   template: `
@@ -19,14 +21,15 @@ const modes = [
       <header>
         <p class="route">Nairobi → Mombasa</p>
         <h1>Agentic UI with Angular</h1>
-        <p class="summary">See how three renderers show Asha the same flights and respond when she chooses one.</p>
+        <p class="summary">Render Asha’s flights, follow her seat selection, and compare the messages each renderer handles.</p>
       </header>
-      <nav aria-label="Rendering mechanisms">
+      <nav aria-label="Workshop demos">
         @for (item of modes; track item.id) {
           <a [href]="'#' + item.id" [attr.aria-current]="mode() === item.id ? 'page' : null">{{ item.label }}</a>
         }
       </nav>
       <div [hidden]="mode() !== 'dynamic'"><demo-dynamic /></div>
+      <div [hidden]="mode() !== 'interaction'"><demo-interaction /></div>
       <div [hidden]="mode() !== 'json-render'"><demo-json-render /></div>
       <div [hidden]="mode() !== 'a2ui'"><demo-a2ui /></div>
       <p class="caption">Simulated flights and seat availability · Saved replies run locally</p>

@@ -227,6 +227,18 @@ button.flight-button:hover { background: #45136c; }
 .story-illustration > * { grid-area: 1 / 1; }
 .slidev-layout .story-caption { margin-top: 13px; font-size: 17px; color: var(--muted); }
 .slidev-layout .code-box.flight-schema { font-size: 16px; }
+.slidev-layout.workshop-code {
+  padding-top: 36px;
+  --slidev-code-font-size: 19px;
+  --slidev-code-line-height: 1.3;
+  --slidev-code-padding: 10px 16px;
+}
+.slidev-layout.workshop-code h1 { margin-bottom: 14px; }
+.slidev-layout.workshop-code .label { margin-top: 6px; font-size: 15px; }
+.slidev-layout.workshop-code .source-label { margin-top: 8px; }
+.slidev-layout.workshop-code .slidev-code-wrapper { margin: 4px 0 7px !important; }
+.workshop-task { margin-top: 16px; }
+.workshop-task li { margin: 9px 0; }
 
 .response-examples { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 23px; }
 .session-agenda { align-items: stretch; }

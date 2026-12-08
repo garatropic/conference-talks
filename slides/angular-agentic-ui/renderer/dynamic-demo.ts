@@ -11,10 +11,25 @@ const unknownReply = {
   instruction: { ...search.instruction, component: 'FlightTimeline' },
 };
 
+const flightProps = search.instruction.props;
+const invalidFareReply = {
+  ...search,
+  instruction: {
+    ...search.instruction,
+    props: {
+      ...flightProps,
+      flights: flightProps.flights.map((flight, index) =>
+        index === 0 ? { ...flight, price: 'KSh 6,800' } : flight),
+    },
+  },
+};
+
+// #region component-registry
 const registry = {
   FlightComparisonCard,
   SeatMapCard,
 } satisfies Record<string, Type<unknown>>;
+// #endregion component-registry
 
 type View = { text: string } | { component: Type<unknown>; inputs: Record<string, unknown> };
 
@@ -29,6 +44,7 @@ type View = { text: string } | { component: Type<unknown>; inputs: Record<string
       <div class="demo-options" aria-label="Example replies">
         <button type="button" class="secondary" (click)="showSearch()">Flight reply</button>
         <button type="button" class="secondary" (click)="showText()">Text reply</button>
+        <button type="button" class="secondary" (click)="showInvalidFare()">Invalid fare</button>
         <button type="button" class="secondary" (click)="showUnknown()">Unknown component</button>
       </div>
       <p class="visually-hidden" role="status">{{ status() }}</p>
@@ -36,7 +52,10 @@ type View = { text: string } | { component: Type<unknown>; inputs: Record<string
         @if ('text' in current) {
           <p class="message">{{ current.text }}</p>
         } @else {
-          <ng-container *ngComponentOutlet="current.component; inputs: current.inputs" />
+          <!-- #region component-outlet -->
+          <ng-container
+            *ngComponentOutlet="current.component; inputs: current.inputs" />
+          <!-- #endregion component-outlet -->
           @if (action()) {
             <button type="button" class="secondary" (click)="showSearch()">Back to results</button>
           }
@@ -53,6 +72,7 @@ export class DynamicDemo {
   protected readonly status = signal('');
 
   protected readonly view = computed<View | null>(() => {
+    // #region parse-flight-reply
     const reply = this.reply();
     const flight = flightSearchResponse.safeParse(reply);
     if (flight.success) {
@@ -64,6 +84,7 @@ export class DynamicDemo {
         inputs: { ...props, selectFlight: this.selectFlight },
       };
     }
+    // #endregion parse-flight-reply
 
     const seat = seatMapResponse.safeParse(reply);
     if (seat.success) {
@@ -84,6 +105,10 @@ export class DynamicDemo {
 
   protected showUnknown() {
     this.show(unknownReply, '');
+  }
+
+  protected showInvalidFare() {
+    this.show(invalidFareReply, '');
   }
 
   private show(reply: unknown, status: string) {

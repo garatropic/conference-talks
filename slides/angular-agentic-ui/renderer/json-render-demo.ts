@@ -8,11 +8,13 @@ import { FlightResults } from './views/flight-results';
 import { JsonFlightRow } from './views/json-flight-row';
 import { SeatMapCard } from './views/seat-map-card';
 
+// #region json-render-registry
 const registry = defineRegistry({
   FlightComparison: FlightResults,
   FlightRow: JsonFlightRow,
   SeatMap: SeatMapCard,
 });
+// #endregion json-render-registry
 
 const flightSelection = z.object({ flightId: z.string() });
 
@@ -24,13 +26,17 @@ const flightSelection = z.object({ flightId: z.string() });
     <demo-panel title="json-render"
       description="Render a catalog of Angular components with Garatropic’s @ng-json-render/core."
       [reply]="spec()" [action]="action()">
-      <p class="visually-hidden" role="status">{{ status() }}</p>
-      <jr-renderer [spec]="spec()" [registry]="registry" (action)="viewSeats($event)" />
+      <p class="status" role="status">{{ status() }}</p>
+      <!-- #region json-render-host -->
+      <jr-renderer [spec]="spec()" [registry]="registry"
+        (action)="viewSeats($event)" />
+      <!-- #endregion json-render-host -->
       @if (action()) {
         <button type="button" class="secondary" (click)="backToResults()">Back to results</button>
       }
     </demo-panel>
   `,
+  styles: `.status { color: var(--muted); margin: 0 0 8px; }`,
 })
 export class JsonRenderDemo {
   protected readonly registry = registry;
@@ -39,14 +45,21 @@ export class JsonRenderDemo {
   protected readonly status = signal('');
 
   protected viewSeats(event: JrActionEvent) {
-    if (event.action !== 'view_seats') return;
+    if (event.action !== 'view_seats') {
+      this.status.set('This action isn’t supported. The flight results are still open.');
+      return;
+    }
 
+    // #region json-render-selection
     const payload = flightSelection.safeParse(event.payload);
-    const response = payload.success ? seatMapFor(payload.data.flightId) : undefined;
+    const response = payload.success
+      ? seatMapFor(payload.data.flightId)
+      : undefined;
     if (!payload.success || !response) {
       this.status.set('That flight is no longer in your results.');
       return;
     }
+    // #endregion json-render-selection
 
     const nextSpec: Spec = {
       root: 'seats',

@@ -7,7 +7,12 @@ import { FlightRow } from './flight-row';
   selector: 'demo-json-flight-row',
   imports: [FlightRow],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `<demo-flight-row [flight]="props()" (selected)="context.emit('press', { flightId: $event })" />`,
+  template: `
+    <!-- #region json-render-row -->
+    <demo-flight-row [flight]="props()"
+      (selected)="context.emit('press', { flightId: $event })" />
+    <!-- #endregion json-render-row -->
+  `,
 })
 export class JsonFlightRow {
   readonly props = input.required<Flight>();

@@ -34,13 +34,18 @@ export class Rehearsal {
   async select(action: ActionPayload): Promise<void> {
     if (this.busy()) return;
 
+    // #region a2ui-selection
     const flightId = action.context?.['flightId'];
-    const update = typeof flightId === 'string' && action.surfaceId === 'flights' &&
-      action.name === 'view_seats' ? this.seatUpdates.get(flightId) : undefined;
+    const update = typeof flightId === 'string'
+      && action.surfaceId === 'flights'
+      && action.name === 'view_seats'
+      ? this.seatUpdates.get(flightId)
+      : undefined;
     if (!update) {
       this.status.set('That flight is no longer in your results.');
       return;
     }
+    // #endregion a2ui-selection
 
     this.busy.set(true);
     try {

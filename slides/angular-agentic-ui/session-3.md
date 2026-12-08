@@ -44,123 +44,158 @@ fonts:
 
 ---
 
-# What the traveller types
+# Run the interaction demo
 
-<div class="scene-grid balanced">
-  <div class="stack">
-    <h2>Chat composer</h2>
-    <div class="chat-bubble assistant-bubble"><span>Assistant</span><p>What date are you travelling?</p></div>
-    <div v-click="1" class="input-example"><span>Asha types</span><strong>Friday, 18 December.</strong></div>
-    <p v-click="2" class="source-label">Send submits her message.</p>
-  </div>
-  <div v-click="1" class="stack">
-    <h2>Date field</h2>
-    <div class="input-example"><span>Date of travel</span><strong>18 December 2026</strong></div>
-    <p v-click="2" class="source-label">Search submits the field value.</p>
-  </div>
+Open [Interaction loop](http://localhost:3050/#interaction) in the same app. Search for **18 December 2026** and choose **View seats** on the 10:40 flight.
+
+<div class="notice vspace">
+  <h2>Keep the message trace visible</h2>
+  <p>Follow KQ-312 from the click to the action, then into the seat-map reply.</p>
 </div>
 
+<p class="source-label"><a href="https://github.com/garatropic/conference-talks/tree/main/slides/angular-agentic-ui#angular-demo">Workshop source and setup</a></p>
+
 <!--
-05–12. Return to the missing date. [Click 1] Show one way to type it in chat and one way to edit a date field. The date field is an illustration. The existing flight demo uses chat for this input. [Click 2] Sending and searching are deliberate actions. Typing or editing only changes the local draft until submission.
+05–10. Open the Interaction loop tab. Run the successful path once before showing any code. Keep the app and editor in adjacent windows where possible. Point out that the sample app contains one search date and a local request helper. Session 2’s README gives the install and run commands.
+-->
+
+---
+class: workshop-code
+---
+
+# Apply the date on submit
+
+<p class="label">renderer/interaction-demo.ts</p>
+
+<<< @/renderer/interaction-demo.ts#submit-date ts
+
+Change the date field. The results update when you press **Search**.
+
+<!--
+10–17. Change the date to 19 December and pause before submitting. The currently displayed flights still belong to the submitted search. Press Search, observe the no-flights message, then return to 18 December. Follow draftDate and submittedDate in the editor. Search also starts a new search ID, even when the user submits the same date again.
+-->
+
+---
+class: workshop-code
+---
+
+# Emit the clicked flight ID
+
+<p class="label">renderer/views/flight-row.ts</p>
+
+<<< @/renderer/views/flight-row.ts#row-api ts
+<<< @/renderer/views/flight-row.ts#emit-selection html
+
+<!--
+17–21. Point to the input for the flight and the output for the selection. The output carries the ID of the clicked flight.
+-->
+
+---
+class: workshop-code
+---
+
+# Handle the selection in the card
+
+<p class="label">renderer/views/flight-comparison-card.ts</p>
+
+<<< @/renderer/views/flight-comparison-card.ts#handle-selection html
+
+Click each row once. The handler receives a different flight ID for each row.
+
+<!--
+21–24. The comparison card handles the output with the same callback input used by the Session 2 outlet. Show its binding to viewSeats in interaction-demo.ts.
+-->
+
+---
+class: workshop-code
+---
+
+# Record the action while loading
+
+<p class="label">renderer/interaction-demo.ts</p>
+
+<<< @/renderer/interaction-demo.ts#start-selection ts
+
+Click **View seats** and find the flight ID and search ID in the trace.
+
+<!--
+24–30. Pause while loading. The query is identified by searchId and the selection by flightId. The loading check suppresses a duplicate request in the current search and the row disables its button. Keep Search available so the traveller can submit a different search while seats are loading.
+-->
+
+---
+class: workshop-code
+---
+
+# Check the current flights
+
+<p class="label">renderer/seat-gateway.ts · Try stale ID in the demo</p>
+
+<<< @/renderer/seat-gateway.ts#request-seats ts
+
+<!--
+30–36. Invoke Try stale ID and follow KQ-999 through the trace. The gateway is a local stand-in for the server. A production server looks up the traveller’s active search itself and checks that the selected ID belongs there before fetching seats.
+-->
+
+---
+class: workshop-code
+---
+
+# Ignore a reply from an earlier search
+
+<p class="label">renderer/interaction-demo.ts</p>
+
+<<< @/renderer/interaction-demo.ts#current-selection ts
+
+Submit a new search while seats are loading. The old seat map stays out of the new results.
+
+<!--
+36–42. If needed, raise seatDelayMs in seat-gateway.ts to 3000 so the audience can see the race. Start loading seats and immediately press Search. An old response fails the current-action check even if the new search uses the same date. Show the app state after the old request would have finished.
+-->
+
+---
+class: workshop-code
+---
+
+# Read the reply before changing the view
+
+<p class="label">renderer/interaction-demo.ts</p>
+
+<<< @/renderer/interaction-demo.ts#validate-seat-reply ts
+
+Select **Fail next seat request**, click the later flight, then **Try again**.
+
+<!--
+42–48. Name the two checks. The payload must be a seat-map reply and its flight ID must match the action. The ready branch renders SeatMapCard with the returned props. In the failed branch, Try again uses the same selected ID and starts a new request. A stale ID goes through a fresh search.
 -->
 
 ---
 
-# What the app sends on View seats
+# Your turn · Race the reply
 
-<div class="scene-grid payload-grid">
+<div class="scene-grid balanced workshop-task">
   <div class="stack">
-    <span class="label">A named UI event</span>
-    <pre v-click="1" class="code-box"><code>FLIGHT_SELECTED
-flightId: <mark>KQ-312</mark></code></pre>
-    <p v-click="2" class="source-label">Use the ID from the clicked row.</p>
+    <h2>Create the race</h2>
+    <ol>
+      <li>Set <code>seatDelayMs</code> to <code>3000</code> in <code>renderer/seat-gateway.ts</code>.</li>
+      <li>Select KQ-312, then press <strong>Search</strong> while seats are loading.</li>
+      <li>After the old request finishes, choose the other flight.</li>
+    </ol>
   </div>
-  <FlightCard highlighted="KQ-312" />
+  <div class="notice"><h2>Check your work</h2><p>The old seat map stays out of the new search. The second choice opens the seat map for JM-204.</p></div>
 </div>
 
 <!--
-12–19. Asha clicks View seats on the later flight. [Click 1] Reveal the title of the event and the flight ID. [Click 2] Explain how the component gets the ID from the row. Contrast out loud with a user typing “I’ll take the later one,” which is text that needs interpretation. The UI event names the exact selection. The pinned prototype serializes the event into the next conversation turn; show the two paths before that translation.
-
-Source: https://github.com/mainawycliffe/ng-a2ui/blob/bdb1b09253e6f9906b22bbaf78d8a07d6d6b4593/src/app/components/ai-ui-host.ts
+48–55. Let attendees work through the race and check the trace. Restore the delay at the end. The next slide provides an in-deck fallback for the success, stale ID, and retry paths if the live Angular app is unavailable.
 -->
 
 ---
 
-# The flight ID makes the round trip
-
-<div class="packet-route">
-  <strong>Angular</strong>
-  <div class="packet-track"><span v-click="1" class="packet">KQ-312</span></div>
-  <strong>Server</strong>
-</div>
-
-<div v-click="2" class="scene-grid balanced vspace">
-  <div class="notice"><h2>Loading seats…</h2><p>Keep Asha’s choice visible while the request runs.</p></div>
-  <div class="notice"><h2>Check the current results</h2><p>Is KQ-312 part of this traveller’s latest search?</p></div>
-</div>
-
-<p v-click="3" class="source-label">After the check, the next reply contains the seat map for the same flight.</p>
-
-<!--
-19–28. [Click 1] Follow KQ-312 over the boundary. [Click 2] The UI disables duplicate submissions while pending. The server checks the current search. These are different responsibilities. [Click 3] Follow KQ-312 back in a validated response. The upcoming replay illustrates both checks on saved data.
--->
-
----
-
-# How the next reply updates the screen
-
-<div class="scene-grid balanced">
-  <div class="stack">
-    <span class="label">Reply after View seats</span>
-    <pre class="code-box compact"><code>"kind": "component",
-"instruction": {
-  "component": "SeatMapCard",
-  "props": {
-    "flightId": <mark>"KQ-312"</mark>,
-    …
-  }
-}</code></pre>
-    <p class="source-label">Excerpt from the saved seat-map reply.</p>
-  </div>
-  <div class="stack">
-    <div v-click="1" class="notice"><h2>Check the reply</h2><p>Validate the fields and match the flight ID to the current selection.</p></div>
-    <div v-click="2" class="notice"><h2>Update the view</h2><p>Resolve SeatMapCard through the registry. A text reply goes to chat.</p></div>
-  </div>
-</div>
-
-<!--
-28–32. Asha’s View seats action supplies the flight ID to the next turn. The server reads it after checking the current set of results. [Click 1] When the next reply arrives, the app validates it and checks that it still belongs to the current choice. Keep the selection in app state so a reply from an older choice can be ignored. [Click 2] For a component reply use the same registry and input binding as Session 2, then replace the comparison with the seat map. Text can go to the chat without replacing the current card. Keep the selected flight visible on a failed request.
--->
-
----
-
-# Asha opens the seat map
+# Replay a seat selection
 
 <FlightReplay />
 
 <!--
-32–37. Click View seats on KQ-312. Point out Loading seats while the buttons are disabled, then the visible selected fare and the seat map. Use Back to results, then Try a stale flight, and ask where the selection should stop. Both fare rows have valid sample seat maps in this replay. The interaction uses local saved responses.
--->
-
----
-
-# A stale result and a failed request
-
-<div class="scene-grid balanced">
-  <div class="notice notice-error">
-    <span class="label">Stale flight ID</span>
-    <h2>That flight is no longer in your results</h2>
-    <p>Search again to see the current flights.</p>
-  </div>
-  <div v-click="1" class="notice notice-error">
-    <span class="label">Network failure</span>
-    <h2>We couldn’t load seats for KQ-312</h2>
-    <p>Your flight is still selected. Try again.</p>
-  </div>
-</div>
-
-<!--
-37–45. Ask in chat which error can be retried with the same flight. [Click 1] Preserve the selected flight after a failed request. A stale ID needs fresh results. Back up to the interactive slide and run Simulate a network error, then Try again. The replay fails once and then returns the fixture. Let participants find the difference between conversation history and the app’s selected flight.
+Optional in-deck fallback. Run View seats, Try a stale flight, or Simulate a network error. The separate Angular interaction demo is where attendees can change the code and test an in-flight search.
 -->
 
 ---
@@ -170,8 +205,7 @@ layout: center
 <ThankYou />
 
 <!--
-45–53. Ask where the app should check that the flight still belongs to the current results.
-53–58. Thank everyone for joining and take questions. Then preview the next session.
+55–58. Take questions about date submission, duplicate clicks, stale IDs, and late responses.
 -->
 
 ---
@@ -181,6 +215,5 @@ clicks: 2
 <SessionOutro :part="3" title="Exploring JSON Render, A2UI, safety guardrails, and production readiness" />
 
 <!--
-58–60. Play the two representations of the same choice. Start with the workshop event, then replay View seats through A2UI. Follow the ID in the outbound message and show the update to the flights surface. Invite people to predict which checks stay the same.
-Leave the seat map visible for the recap in Session 4.
+58–60. Play the two representations of the same choice. Follow KQ-312 from the workshop action into the A2UI action and update to the flights surface.
 -->

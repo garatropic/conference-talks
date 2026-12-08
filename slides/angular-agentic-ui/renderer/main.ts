@@ -8,12 +8,16 @@ import { Rehearsal } from './rehearsal';
 injectBasicCatalogStyles();
 void bootstrapApplication(DemoApp, {
   providers: [
+    // #region a2ui-provider
     provideA2UI(() => {
       const injector = inject(Injector);
       return {
         catalogs: [new BasicCatalog()],
-        actionHandler: action => void injector.get(Rehearsal).select(action),
+        actionHandler(action) {
+          void injector.get(Rehearsal).select(action);
+        },
       };
     }),
+    // #endregion a2ui-provider
   ],
 });
