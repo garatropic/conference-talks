@@ -256,7 +256,8 @@ clicks: 1
     "message": "Both flights fit your budget.",
     "inputs": {
       "flights": [
-        { "id": "JM-204", "price": 6800 }
+        { "id": "JM-204", "price": 6800 },
+        { "id": "KQ-312", "price": 7850 }
       ]
     }
   }
@@ -273,21 +274,40 @@ Workshop schema: fixtures/contract.ts
 -->
 
 ---
-class: workshop-code
+class: workshop-code component-walkthrough
+clicks: 2
 ---
 
-# The Angular code behind the card
+# What an Angular component would look like
 
-<p class="label">renderer/views/flight-comparison-card.ts · Inputs</p>
+<p class="label"><a href="https://github.com/garatropic/conference-talks/blob/main/slides/angular-agentic-ui/renderer/examples/flight-comparison-card.ts">Example 1 · Flight comparison</a></p>
 
-<<< @/renderer/views/flight-comparison-card.ts#card-inputs ts
+<<< @/renderer/examples/flight-comparison-card.ts#component-example ts {11|3-6|4,12}{at:1}
 
-<p class="label">The template renders a row for each flight</p>
-
-<<< @/renderer/views/flight-comparison-card.ts#handle-selection html
+<div class="notice component-steps" aria-live="polite">
+  <p v-click.hide="1">The app validates <code>inputs.flights</code> before binding it as <code>Flight[]</code>.</p>
+  <p v-click="[1, 2]">Each button is tied to a flight ID from the validated reply.</p>
+  <p v-click="2">The app turns the selected flight ID into a <code>FLIGHT_SELECTED</code> action.</p>
+</div>
 
 <!--
-28–30. The app displays the date question as text. For the component reply, point to inputs.flights in the JSON, then to the Angular flights input and the template’s loop. Each row gives the parent the clicked flight ID. The component emits flightSelected to the app. Session 2 shows the dynamic binding and Session 3 follows the output to the next reply.
+28–30. Use this small component to trace the same interaction as the full demo. Match inputs.flights in the previous slide’s JSON to input.required<Flight[]>(). The reply fixture supplies two flight objects and Zod validates them before the app binds that input. [Click 1] Follow KQ-312 into the button created for that flight. [Click 2] Follow its ID through flightSelected. The demo app converts that ID into FLIGHT_SELECTED. Session 2 shows the runtime binding. Session 3 checks the action against the current search before showing the next reply.
+-->
+
+---
+clicks: 2
+---
+
+# Where did the money go?
+
+<p class="label">Example 2 · Shop expenses</p>
+
+<p class="subtitle">A shop owner asks where KSh 120,000 went in November.</p>
+
+<ExpenseBreakdown />
+
+<!--
+30–32. Compare the Markdown reply with the chart. Both use the same sample expenses. [Click 1] Show the structured reply. The app checks each amount and maps the component name through its catalog. [Click 2] Trace the expenses array into the Angular input and show how it is used to calculate the slices. Choose another category and read out its amount. That selection stays local until the user asks for a follow-up.
 -->
 
 ---
@@ -311,7 +331,7 @@ class: workshop-code
 <p v-click="2" class="source-label">The schema expects a number. The card adds the currency label.</p>
 
 <!--
-30–31. Point to flight ID, time, and price in order. [Click 1] Show the row they become. The saved reply includes airline, arrival time, and duration. [Click 2] A number lets the app compare or format the price without parsing the display label.
+32–33. Point to flight ID, time, and price in order. [Click 1] Show the row they become. The saved reply includes airline, arrival time, and duration. [Click 2] A number lets the app compare or format the price without parsing the display label.
 -->
 
 ---
@@ -347,7 +367,7 @@ class: workshop-code
 <p class="source-label">Workshop schema · The full response also checks the reply type and component name.</p>
 
 <!--
-31–39. Show the flight item schema from fixtures/contract.ts. Point to price and ask what happens if the reply contains the string KSh 6,800. [Click 1] Use the response schema to parse the incoming data. It checks the reply type, component name, and each flight. [Click 2] A numeric 8400 passes the schema, but is KSh 400 over Asha’s limit. The next slide tries both checks directly.
+33–39. Show the flight item schema from fixtures/contract.ts. Point to price and ask what happens if the reply contains the string KSh 6,800. [Click 1] Use the response schema to parse the incoming data. It checks the reply type, component name, and each flight. [Click 2] A numeric 8400 passes the schema, but is KSh 400 over Asha’s limit. The next slide tries both checks directly.
 -->
 
 ---
