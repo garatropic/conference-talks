@@ -4,7 +4,7 @@ import { z } from 'zod'
 const flight = z.object({
   id: z.string(),
   airline: z.string(),
-  price: z.number(),
+  price: z.number().nonnegative(),
   departureTime: z.string(),
   arrivalTime: z.string(),
   durationMinutes: z.number(),

@@ -11,14 +11,14 @@ const cardName = search.instruction.component
 const seatReply = seatMapReply.instruction
 
 const frames = [
-  { title: 'Asha writes a prompt', detail: 'The app has her route, budget, and travel date.' },
-  { title: 'Send the prompt', detail: 'Angular sends her message and the search details to the server.', packet: 'Prompt', direction: 'out' },
-  { title: 'Receive structured JSON', detail: 'The assistant returns a card name and the two fares.', packet: 'JSON reply', direction: 'in',
+  { title: 'Asha gives her travel date', detail: 'The app now has the route, date, and budget.' },
+  { title: 'Send the search', detail: 'Angular sends the search details to the server.', packet: 'Search', direction: 'out' },
+  { title: 'Receive a structured reply', detail: 'The reply names a card and includes both fares.', packet: 'JSON reply', direction: 'in',
     excerpt: flightReplyExcerpt, json: true },
-  { title: 'Map and render the card', detail: 'Angular validates the reply, finds the component it knows, and passes the fields to it.',
+  { title: 'Render the flight card', detail: 'The app checks the reply and passes the flight data to a known component.',
     excerpt: cardName + '\n↓\nAngular component + flight inputs' },
-  { title: 'Send the card action', detail: 'The card emits flightSelected. The app sends the flight ID for the server to check.', packet: 'Action', direction: 'out',
-    excerpt: 'FLIGHT_SELECTED\nflightId: "' + selectedFlight.id + '"' },
+  { title: 'Send the selected flight ID', detail: 'Asha clicks View seats. The card emits flightSelected and the app sends an action.', packet: 'Action', direction: 'out',
+    excerpt: JSON.stringify({ type: 'FLIGHT_SELECTED', flightId: selectedFlight.id }, null, 2), json: true },
   { title: 'Receive the next reply', detail: 'The server returns a seat-map reply for the same flight.', packet: 'Seat-map reply', direction: 'in',
     excerpt: seatReplyExcerpt(seatReply), json: true },
   { title: 'Update the screen', detail: 'Angular checks the flight ID and shows the seats for the flight Asha picked.' },
@@ -47,7 +47,7 @@ const frame = computed(() => frames[index.value])
             <span class="label">Step {{ index + 1 }} of {{ frames.length }}</span>
             <h2>{{ frame.title }}</h2>
             <p>{{ frame.detail }}</p>
-            <span v-if="'json' in frame" class="label">JSON reply · selected fields</span>
+            <span v-if="'json' in frame" class="label">{{ index === 4 ? 'App action' : 'JSON reply · selected fields' }}</span>
             <pre v-if="'excerpt' in frame" class="code-box" :class="'json' in frame ? 'reply-json' : 'compact'"><code>{{ frame.excerpt }}</code></pre>
           </div>
         </Transition>
@@ -63,7 +63,7 @@ const frame = computed(() => frames[index.value])
             <FlightCard :highlighted="index >= 4 ? selectedFlight.id : undefined" />
           </div>
           <div v-else key="prompt" class="walkthrough-screen walkthrough-compose">
-            <span class="label">Asha’s prompt</span>
+            <span class="label">Asha’s search</span>
             <p>{{ request }}</p>
             <p class="walkthrough-date">{{ dateAnswer }}</p>
             <span class="flight-button example-button">{{ index ? 'Sent' : 'Send' }}</span>

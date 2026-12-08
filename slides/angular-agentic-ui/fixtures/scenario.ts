@@ -34,3 +34,18 @@ export function timeLabel(time: string) {
 export function seatMapFor(flightId: string) {
   return seatMaps.find(({ instruction }) => instruction.inputs.flightId === flightId)
 }
+
+export function sampleSeatRows({ rows, seatsPerRow, occupied }: SeatMapData) {
+  const letters = Array.from('ABCDEF').slice(0, seatsPerRow)
+  const taken = new Set(occupied)
+  const rowCount = Math.min(3, rows)
+
+  return Array.from({ length: rowCount }, (_, index) => {
+    const number = rows - rowCount + index + 1
+    const seats = letters.map(letter => {
+      const id = number + letter
+      return { id, letter, occupied: taken.has(id) }
+    })
+    return { number, seats }
+  })
+}

@@ -7,9 +7,13 @@ const original = search.instruction.inputs.flights[0]
 const budget = search.instruction.inputs.highlightUnder
 const input = ref(String(original.price))
 const result = ref<{ schema: boolean; budget: boolean | null } | null>(null)
-const value = computed(() => input.value.trim() !== '' && Number.isFinite(Number(input.value))
-  ? Number(input.value)
-  : input.value)
+const value = computed<unknown>(() => {
+  try {
+    return JSON.parse(input.value)
+  } catch {
+    return input.value
+  }
+})
 
 function check() {
   const { instruction } = search
@@ -22,7 +26,13 @@ function check() {
     },
   }
   const parsed = flightSearchResponse.safeParse(fixture)
-  result.value = { schema: parsed.success, budget: parsed.success ? Number(value.value) < budget : null }
+  if (!parsed.success || parsed.data.kind !== 'component') {
+    result.value = { schema: false, budget: null }
+    return
+  }
+
+  const withinBudget = parsed.data.instruction.inputs.flights.every(flight => flight.price < budget)
+  result.value = { schema: true, budget: withinBudget }
 }
 </script>
 
@@ -35,8 +45,7 @@ function check() {
         <button class="flight-button" type="submit" @click.stop>Check the reply</button>
       </div>
     </form>
-    <pre class="lab-code"><code>"price": {{ JSON.stringify(value) }},
-"recommended": true</code></pre>
+    <pre class="lab-code"><code>{ "price": {{ JSON.stringify(value) }} }</code></pre>
     <p v-if="result" aria-live="polite" class="lab-result">
       <span class="status" :class="result.schema ? 'status-pass' : 'status-fail'">
         {{ result.schema ? 'Schema passes' : 'Schema fails' }}

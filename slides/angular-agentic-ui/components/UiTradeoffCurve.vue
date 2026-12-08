@@ -15,7 +15,7 @@ const paperUrl = 'https://aclanthology.org/2026.findings-acl.74/'
       <path v-click="1" class="ui-curve-line" pathLength="1" d="M108 231 C211 219 302 86 410 86 C520 86 614 195 738 229" />
       <g v-click="2" class="ui-annotation">
         <circle cx="410" cy="86" r="8" />
-        <text x="410" y="135" class="ui-annotation-title">Sweet spot</text>
+        <text x="410" y="135" class="ui-annotation-title">Enough for the task</text>
         <text x="410" y="161">Short text + useful controls</text>
       </g>
     </svg>
@@ -30,8 +30,8 @@ const paperUrl = 'https://aclanthology.org/2026.findings-acl.74/'
   </figure>
   <ul v-click="2" class="ui-benefits" aria-label="Benefits in Asha’s search">
     <li><strong>Scan the options</strong><span>Times and fares line up.</span></li>
-    <li><strong>Choose directly</strong><span>View seats acts on the flight she picked.</span></li>
-    <li><strong>Follow the choice</strong><span>The next reply shows seats for that flight.</span></li>
+    <li><strong>Choose a flight</strong><span>Each flight has its own View seats button.</span></li>
+    <li><strong>See the result</strong><span>The map shows seats for that flight.</span></li>
   </ul>
 </template>
 

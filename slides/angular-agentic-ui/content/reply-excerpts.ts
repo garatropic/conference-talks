@@ -1,11 +1,15 @@
-import { search, selectedFlight, type SeatMapData } from '../fixtures/scenario'
+import { flights, search, type SeatMapData } from '../fixtures/scenario'
 
-const { id, price } = selectedFlight
+const flightRows = flights.map(({ id, price }) => `{"id": ${JSON.stringify(id)}, "price": ${price}}`)
 
-export const flightReplyExcerpt = JSON.stringify({
-  component: search.instruction.component,
-  inputs: { flights: [{ id, price }] },
-}, null, 2)
+export const flightReplyExcerpt = `{
+  "component": ${JSON.stringify(search.instruction.component)},
+  "inputs": {
+    "flights": [
+      ${flightRows.join(',\n      ')}
+    ]
+  }
+}`
 
 export function seatReplyExcerpt(instruction: { component: string; inputs: SeatMapData }) {
   return JSON.stringify({

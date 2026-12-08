@@ -12,7 +12,7 @@ const segments = expenseSlices(shopExpenses).map(slice => ({
   ...slice,
   mask: `conic-gradient(transparent 0 ${slice.start}%, black ${slice.start}% ${slice.end}%, transparent ${slice.end}% 100%)`,
 }))
-const expenseRows = segments.map(({ category, amount }) =>
+const expenseRows = shopExpenses.map(({ category, amount }) =>
   `{"category":${JSON.stringify(category)}, "amount":${amount}}`)
 const reply = `{
   "component": "ExpenseBreakdownCard",
@@ -43,7 +43,7 @@ watch($clicks, count => { selection.value = count >= 2 ? 0 : null }, { immediate
       <div v-click="[1, 2]" class="expense-panel">
         <h2>Structured reply</h2>
         <pre class="code-box reply-json"><code>{{ reply }}</code></pre>
-        <p>The app checks the amounts and looks up <code>ExpenseBreakdownCard</code> in its catalog.</p>
+        <p>Check the amounts, then find <code>ExpenseBreakdownCard</code> in the catalog.</p>
       </div>
       <div v-click="2" class="expense-panel">
         <h2><a href="https://github.com/garatropic/conference-talks/blob/main/slides/angular-agentic-ui/renderer/examples/expense-breakdown-card.ts">Angular component</a></h2>

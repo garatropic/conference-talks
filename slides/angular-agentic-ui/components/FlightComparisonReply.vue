@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useSlideContext } from '@slidev/client'
 import { computed, nextTick, ref, watch } from 'vue'
-import { dateAnswer, fare, flights, search, seatMapFor, selectedFlight, timeLabel } from '../fixtures/scenario'
+import { dateAnswer, fare, flights, sampleSeatRows, search, seatMapFor, selectedFlight, timeLabel } from '../fixtures/scenario'
 import ConversationPair from './ConversationPair.vue'
 import FlightCard from './FlightCard.vue'
 import SeatMap from './SeatMap.vue'
@@ -13,10 +13,10 @@ const selected = ref(selectedFlight.id)
 const chosen = computed(() => flights.find(flight => flight.id === selected.value) ?? selectedFlight)
 const reply = computed(() => seatMapFor(chosen.value.id)?.instruction)
 const availableRows = computed(() => {
-  const { occupied = [], seatsPerRow = 6 } = reply.value?.inputs ?? {}
-  return [10, 11, 12].map(row => ({
-    row,
-    seats: [...'ABCDEF'].slice(0, seatsPerRow).map(letter => row + letter).filter(seat => !occupied.includes(seat)).join(', '),
+  if (!reply.value) return []
+  return sampleSeatRows(reply.value.inputs).map(({ number, seats }) => ({
+    row: number,
+    seats: seats.filter(seat => !seat.occupied).map(seat => seat.id).join(', ') || 'None available',
   }))
 })
 const responseHeading = ref<HTMLElement | null>(null)

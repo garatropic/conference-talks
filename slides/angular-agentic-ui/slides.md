@@ -19,7 +19,7 @@ fonts:
 <SeriesCover :part="1" title="Generative UI fundamentals & generating structured AI responses" />
 
 <!--
-00–02. I’m Maina Wycliffe from Garatropic, and I’m an Angular GDE. This is one story in four sessions. We’ll use the same fictional search and the same two saved fares so everyone sees the same result. We’ll finish the story at a seat map.
+00–01. I’m Maina Wycliffe from Garatropic, and I’m an Angular GDE. Across four sessions we’ll follow one flight search. Today we’ll see what the assistant sends, what Angular needs to show the results, and how a click leads to a seat map. The demo uses saved replies and sample fares.
 -->
 
 ---
@@ -30,7 +30,7 @@ fonts:
   <section class="notice">
     <span class="label"><span class="i-ph-chat-circle-text" aria-hidden="true"></span> What</span>
     <h2>What is generative UI?</h2>
-    <p>An AI reply can include data the app uses to show a component.</p>
+    <p>The app can use a model’s reply to choose and fill a component.</p>
   </section>
   <section class="notice">
     <span class="label"><span class="i-ph-cards" aria-hidden="true"></span> When</span>
@@ -45,7 +45,7 @@ fonts:
 </div>
 
 <!--
-00–02, after the introduction. Give the audience the three questions. We’ll use Asha’s search to see where a short reply is enough, where a card helps, and what Angular needs to turn the reply into that card.
+01–02. Use Asha’s search to show when a text reply is enough, when a card helps, and what Angular needs to render it.
 -->
 
 ---
@@ -84,7 +84,7 @@ Visual reference: the chat-to-card reveal from the DevFest Kisumu deck.
 <UiTradeoffCurve />
 
 <!--
-10–12. Ask what Asha needed at each moment. [Click 1] Draw the curve. A question about a missing date can be a line of text. Comparing two fares and choosing one might benefit from a card. [Click 2] Reveal the sweet spot and the three benefits from her search. This curve is a teaching sketch. Chen et al. compare generative interfaces and chat across tasks, and the sketch has no measured values.
+10–12. Ask what Asha needed at each moment. [Click 1] Draw the curve. A line of text can ask for a date. A card can help her compare fares and pick a flight. [Click 2] Point to the few controls that help her decide. The curve is a teaching sketch. Chen et al. compared generative interfaces with chat across several tasks.
 
 Source: https://aclanthology.org/2026.findings-acl.74/
 Visual reference: the two-click curve from the DevFest Kisumu deck.
@@ -92,19 +92,19 @@ Visual reference: the two-click curve from the DevFest Kisumu deck.
 
 ---
 
-# A preview of the seat map
+# Why Asha picks 10:40
 
 <div class="scene-grid reversed">
   <SeatMap />
   <div class="stack">
     <h2>Asha’s choice</h2>
     <p class="subtitle">KQ-312 · 10:40 departure</p>
-    <p>We’ll build up to this view over the next three sessions.</p>
+    <p>It’s under budget and gives her more time to get to the airport.</p>
   </div>
 </div>
 
 <!--
-12–13. Preview where Asha ends up. She can inspect sample seat availability. Today we’ll save the earlier comparison reply and use it to start Session 2.
+12–13. Asha chooses the later flight even though it costs more. The map lets her see what’s available before she makes another choice.
 -->
 
 ---
@@ -121,10 +121,10 @@ layout: center
 
 # What is structured data from an LLM?
 
-<p class="subtitle">It’s a reply with fields the app expects, such as a flight ID as text and a fare as a number.</p>
+<p class="subtitle">The reply has fields the app expects, like a flight ID and a numeric fare.</p>
 
-<FlowStrip class="overview-flow" :steps="['Request', 'Assistant', 'Structured reply', 'Angular screen', 'Actions']"
-  :details="['Route, date, budget', 'Generates a reply', 'Component name and data', 'Maps and renders', 'Sends a selection']"
+<FlowStrip class="overview-flow" :steps="['Request', 'Assistant', 'Structured reply', 'Angular card', 'User action']"
+  :details="['Route, date, budget', 'Prepares a reply', 'Component name and inputs', 'Shows the flight data', 'Sends the flight ID']"
   :active="2" animate />
 
 <p v-click="4" class="flow-return"><span aria-hidden="true">←</span> View seats sends the selected flight ID back for the next reply.</p>
@@ -132,7 +132,7 @@ layout: center
 <p v-click="3" class="question">JSON gives the app named values it can validate, compare, and pass to a component.</p>
 
 <!--
-13–16. Start with the request. [Click 1] The language model generates the reply. [Click 2] Ask for fields such as an ID and a price using an agreed schema. [Click 3] Angular uses those fields to render an approved component. [Click 4] A real choice in the UI sends a named action and the flight ID back to the assistant. The next reply continues the conversation.
+13–16. Start with the search. [Click 1] The assistant prepares a reply. [Click 2] JSON keeps each flight’s ID and fare in fields the app can check. [Click 3] Angular passes those fields to a component it knows. [Click 4] The app sends the action and flight ID back for the next reply.
 -->
 
 ---
@@ -144,7 +144,7 @@ clicks: 6
 <ResponseWalkthrough />
 
 <!--
-16–20. Press Play animation for a continuous run, or use the right arrow to narrate the six moves. Start once Asha has supplied the travel date. The prompt goes to the server. The first reply returns a component name and data. Angular checks and maps it to the flight card. Asha clicks View seats for KQ-312. The server checks the selection and sends back a seat-map reply. The app uses the verified flight ID to update the same view. Pause or replay when an attendee asks about a step. The illustration replays saved responses locally.
+16–20. Start the animation after Asha gives her travel date. Follow the component name and fares into the card. When Asha clicks View seats, follow KQ-312 through the action and the seat-map reply. The app checks that the reply is for the flight she chose. Advance one step at a time with the right arrow, or use Pause during playback. The walkthrough replays saved replies.
 -->
 
 ---
@@ -171,12 +171,12 @@ clicks: 6
   <li v-click="2" class="flow-current">
     <span class="flow-arrow" aria-hidden="true">→</span>
     <span class="label">Model input · text</span>
-    <h2>Send the intent</h2>
+    <h2>Send a message</h2>
     <div class="notice"><p>“Show seats for flight KQ-312.”</p></div>
   </li>
 </ol>
 
-<p v-click="2" class="source-label">The server validates the flight ID. If the model needs to continue the conversation, send the verified choice as text.</p>
+<p v-click="2" class="source-label">The server checks the flight ID. It can look up seats directly or send the verified choice to the model for a follow-up.</p>
 
 <!--
 20–22. Ask what the model needs to know about the click. [Click 1] Angular’s flightSelected output gives the app KQ-312, and the app sends a small event. The server checks that the flight belongs to Asha’s search. [Click 2] When the assistant needs another model turn, the server can turn that event into a user message. A simple seat lookup can go straight to the flight service. The workshop app plays saved replies locally.
@@ -195,10 +195,10 @@ Source: https://ai.google.dev/gemini-api/docs/get-started
       <div class="example-bars"><i></i><i></i><i></i></div>
       <span>Mar · Apr · May</span>
     </div>
-    <p>A chart shows when expenses went over budget.</p>
+    <p>A chart makes spending easier to compare.</p>
   </section>
   <section v-click="1" class="response-example">
-    <h2>Change an input</h2>
+    <h2>Change the search</h2>
     <div class="example-preview example-control" aria-hidden="true">
       <span>Departure time</span><strong>Before noon</strong><b>Update results</b>
     </div>
@@ -213,12 +213,10 @@ Source: https://ai.google.dev/gemini-api/docs/get-started
   </section>
 </div>
 
-<p v-click="2" class="source-label">A2UI can describe these views and send user actions back for the next reply.</p>
+<p v-click="2" class="source-label">The app can use a component to show data, collect a choice, or both.</p>
 
 <!--
-22–24. Start with a spending chart. It helps someone spot a pattern. [Click 1] Show a filter that changes the next request. [Click 2] Show a review card that keeps a person in charge of the decision. These are example interfaces. The app owns its catalog and the server checks permissions for an approval. A2UI provides messages for describing and updating a view and for sending a user action back. Sessions 2–4 build those pieces out.
-
-Source: https://a2ui.org/guides/client-integration/
+22–24. A chart helps someone spot a pattern. [Click 1] A time filter changes the next search. [Click 2] A review card lets someone decide whether to approve a draft. The server still checks who can approve it. Now let’s look at how the app knows which component to use.
 -->
 
 ---
@@ -227,7 +225,7 @@ clicks: 1
 
 # The component catalog in action
 
-<p class="subtitle">The JSON names a component and supplies its inputs. The card emits an output when Asha selects a flight.</p>
+<p class="subtitle">The reply names a component. Try View seats to see what comes back.</p>
 
 <ComponentCatalogTeaser />
 
@@ -265,7 +263,7 @@ clicks: 1
   </div>
 </div>
 
-<p class="source-label">Excerpts from the demo’s response format. Payloads shortened for the slide.</p>
+<p class="source-label">The component reply shows selected fields. The saved reply also includes the route, date, and flight details.</p>
 
 <!--
 25–28. The response envelope can carry a text reply or a component instruction. [Click 1] A card reply contains a message alongside the data and component name. Use fixtures/ask-date.json and fixtures/flight-search.json for the exact machine-readable versions.
@@ -285,7 +283,7 @@ clicks: 2
 <<< @/renderer/examples/flight-comparison-card.ts#component-example ts {11|3-6|4,12}{at:1}
 
 <div class="notice component-steps" aria-live="polite">
-  <p v-click.hide="1">The app validates <code>inputs.flights</code> before binding it as <code>Flight[]</code>.</p>
+  <p v-click.hide="1">The app checks <code>inputs.flights</code> before passing the array to the card.</p>
   <p v-click="[1, 2]">Each button is tied to a flight ID from the validated reply.</p>
   <p v-click="2">The app turns the selected flight ID into a <code>FLIGHT_SELECTED</code> action.</p>
 </div>
@@ -300,24 +298,24 @@ clicks: 2
 
 # Where did the money go?
 
-<p class="label">Example 2 · Shop expenses</p>
+<p class="label">Example 2 · November shop expenses</p>
 
-<p class="subtitle">A shop owner asks where KSh 120,000 went in November.</p>
+<p class="subtitle">The same pattern works with an array of expenses.</p>
 
 <ExpenseBreakdown />
 
 <!--
-30–32. Compare the Markdown reply with the chart. Both use the same sample expenses. [Click 1] Show the structured reply. The app checks each amount and maps the component name through its catalog. [Click 2] Trace the expenses array into the Angular input and show how it is used to calculate the slices. Choose another category and read out its amount. That selection stays local until the user asks for a follow-up.
+30–32. The flight card took an array of flights. This chart takes an array of expenses. Compare the same amounts in Markdown and in the chart. [Click 1] Show the component name and amounts in JSON. [Click 2] Match expenses to the Angular input, then choose a category. Highlighting a slice stays local. Both examples work because the amounts are numbers.
 -->
 
 ---
 
-# From one price to one label
+# Keep prices as numbers
 
 <div class="scene-grid payload-grid">
   <div class="stack">
     <span class="label">One flight in the saved reply</span>
-    <pre class="code-box"><code>{
+    <pre class="code-box reply-json"><code>{
   "id": "JM-204",
   "departureTime": "08:10 AM",
   <mark>"price": 6800</mark>
@@ -331,7 +329,7 @@ clicks: 2
 <p v-click="2" class="source-label">The schema expects a number. The card adds the currency label.</p>
 
 <!--
-32–33. Point to flight ID, time, and price in order. [Click 1] Show the row they become. The saved reply includes airline, arrival time, and duration. [Click 2] A number lets the app compare or format the price without parsing the display label.
+32–33. The chart could calculate shares because the amounts were numbers. Back in Asha’s search, point to 6800. [Click 1] Show how the card formats it as KSh 6,800. [Click 2] Explain that the app can compare the original number to her budget before it formats the price.
 -->
 
 ---
@@ -344,7 +342,7 @@ clicks: 2
     <pre class="code-box compact flight-schema"><code>const flight = z.object({
   id: z.string(),
   airline: z.string(),
-  <mark>price: z.number(),</mark>
+  <mark>price: z.number().nonnegative(),</mark>
   departureTime: z.string(),
   arrivalTime: z.string(),
   durationMinutes: z.number(),
@@ -353,13 +351,13 @@ clicks: 2
   </div>
   <div class="stack">
     <div v-click="1" class="stack">
-      <span class="label">Check the JSON reply</span>
-      <pre class="code-box compact"><code>flightSearchResponse.safeParse(json)</code></pre>
-      <p>The reply is checked against this schema for every flight.</p>
+      <span class="label">Check the parsed reply</span>
+      <pre class="code-box reply-json"><code>flightSearchResponse.safeParse(reply)</code></pre>
+      <p>Zod checks the fields and types for each flight.</p>
     </div>
     <div v-click="2" class="notice">
       <h2>KSh 8,400 passes the schema</h2>
-      <p>It’s a number. Asha’s separate KSh 8,000 budget check still fails.</p>
+      <p>It’s a valid price. It’s over Asha’s KSh 8,000 budget.</p>
     </div>
   </div>
 </div>
@@ -367,7 +365,7 @@ clicks: 2
 <p class="source-label">Workshop schema · The full response also checks the reply type and component name.</p>
 
 <!--
-33–39. Show the flight item schema from fixtures/contract.ts. Point to price and ask what happens if the reply contains the string KSh 6,800. [Click 1] Use the response schema to parse the incoming data. It checks the reply type, component name, and each flight. [Click 2] A numeric 8400 passes the schema, but is KSh 400 over Asha’s limit. The next slide tries both checks directly.
+33–39. Point to price in the flight schema. Ask what happens if the reply contains the string KSh 6,800. [Click 1] Parse the JSON and check the result with Zod. [Click 2] A fare of 8400 is valid data. It’s KSh 400 over Asha’s limit, so the separate budget check fails.
 -->
 
 ---
@@ -389,12 +387,12 @@ clicks: 2
 </div>
 
 <!--
-39–48. Pause for predictions before clicking. For the live version, type each example into the field and press Check the reply. The lab changes one price in a copy of the saved response and runs Zod; the budget check uses the original request. [Click 1] Reveal the three answers for the recording and PDF. Attendees can also download the fixture and inspect it during the practice block.
+39–48. Ask for predictions. Enter each example and select Check the reply. The lab changes one fare in a copy of the saved reply. The budget check uses Asha’s original request. [Click 1] Reveal the answers. If there’s time, try 8000. It passes the schema and fails the budget check because Asha asked for a fare under KSh 8,000.
 -->
 
 ---
 
-# The reply Angular will receive
+# Save the checked reply for Session 2
 
 <div class="scene-grid payload-grid">
   <div class="stack">
@@ -406,8 +404,7 @@ clicks: 2
 </div>
 
 <!--
-48–53. Run an optional practice: use the local lab or copy the saved fixture and ask what changes if one price is a string. If people work only in chat, take their predictions and answer on screen. Return to the original fixture before ending.
-Session 2 opens with the same fixture and comparison card in its recap.
+48–53. Return to the two fares from Asha’s search. They pass both checks. We’ll start Session 2 with this same file and use it to build the card in Angular.
 -->
 
 ---
