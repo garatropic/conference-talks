@@ -24,6 +24,32 @@ fonts:
 
 ---
 
+# What, when, and how
+
+<div class="response-examples session-agenda">
+  <section class="notice">
+    <span class="label"><span class="i-ph-chat-circle-text" aria-hidden="true"></span> What</span>
+    <h2>What is generative UI?</h2>
+    <p>An AI reply can include data the app uses to show a component.</p>
+  </section>
+  <section class="notice">
+    <span class="label"><span class="i-ph-cards" aria-hidden="true"></span> When</span>
+    <h2>When does a component help?</h2>
+    <p>When someone needs to compare options or make a choice.</p>
+  </section>
+  <section class="notice">
+    <span class="label"><span class="i-ph-brackets-curly" aria-hidden="true"></span> How</span>
+    <h2>How does Angular know what to show?</h2>
+    <p>The app checks the JSON reply and matches it to a component it knows.</p>
+  </section>
+</div>
+
+<!--
+00–02, after the introduction. Give the audience the three questions. We’ll use Asha’s search to see where a short reply is enough, where a card helps, and what Angular needs to turn the reply into that card.
+-->
+
+---
+
 # Asha needs a flight
 
 <div class="scene-grid balanced">
@@ -83,6 +109,16 @@ Visual reference: the two-click curve from the DevFest Kisumu deck.
 
 <!--
 12–13. Preview where Asha ends up. She can inspect sample seat availability. Today we’ll save the earlier comparison reply and use it to start Session 2.
+-->
+
+---
+layout: center
+---
+
+<h1 class="interlude-title">But, How?</h1>
+
+<!--
+12–13, after the preview. Pause and ask how the app got from Asha’s message to that seat map. Advance to introduce structured replies.
 -->
 
 ---
@@ -369,11 +405,21 @@ Session 2 opens with the same fixture and comparison card in its recap.
 -->
 
 ---
+layout: center
+---
+
+<h1 class="interlude-title">Thank you</h1>
+
+<!--
+53–58. Thank everyone for joining and take questions. Then advance to the Session 2 preview.
+-->
+
+---
 clicks: 2
 ---
 
 <SessionOutro :part="1" title="Dynamically rendering structured payloads as Angular components" />
 
 <!--
-53–60. Play the animation or advance with the right arrow. Start from the checked reply, read the registry match, and show the rendered comparison. Introduce Session 2 and leave the card visible for Q&A.
+58–60. Play the animation or advance with the right arrow. Start from the checked reply, read the registry match, and show the rendered comparison. Introduce Session 2 and leave the card visible as you close.
 -->
