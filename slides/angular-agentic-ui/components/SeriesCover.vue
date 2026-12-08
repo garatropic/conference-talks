@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import routeImage from '../assets/flight-route.jpg'
+import SpeakerLinks from './SpeakerLinks.vue'
 
 defineProps<{ part: number; title: string }>()
 </script>
@@ -11,16 +12,8 @@ defineProps<{ part: number; title: string }>()
       <h1>{{ title }}</h1>
       <div class="speaker">
         <p class="speaker-name">Maina Wycliffe</p>
-        <p class="speaker-roles">Garatropic <span aria-hidden="true">·</span> Angular GDE</p>
-        <nav class="speaker-links" aria-label="Maina Wycliffe’s public profiles">
-          <a href="https://x.com/_mainawycliffe">X @_mainawycliffe</a>
-          <a href="https://github.com/mainawycliffe" aria-label="GitHub, mainawycliffe">
-            <span class="speaker-icon i-ph-github-logo-fill" aria-hidden="true"></span>@mainawycliffe
-          </a>
-          <a href="https://www.linkedin.com/in/mainawycliffe/" aria-label="LinkedIn, mainawycliffe">
-            <span class="speaker-icon i-ph-linkedin-logo-fill" aria-hidden="true"></span>mainawycliffe
-          </a>
-        </nav>
+        <p class="speaker-roles">Founding, Garatropic <span aria-hidden="true">·</span> Angular GDE</p>
+        <SpeakerLinks />
       </div>
     </div>
     <figure class="route" aria-label="Illustrated route from Nairobi to Mombasa">

@@ -164,12 +164,23 @@ Source: https://github.com/mainawycliffe/ng-a2ui/blob/bdb1b09253e6f9906b22bbaf78
 -->
 
 ---
+layout: center
+---
+
+<ThankYou />
+
+<!--
+45–53. Ask where the app should check that the flight still belongs to the current results.
+53–58. Thank everyone for joining and take questions. Then preview the next session.
+-->
+
+---
 clicks: 2
 ---
 
 <SessionOutro :part="3" title="Exploring JSON Render, A2UI, safety guardrails, and production readiness" />
 
 <!--
-45–53. Play the two representations of the same choice. Start with the workshop event, then replay View seats through A2UI. Follow the ID in the outbound message and show the update to the flights surface. Invite people to predict which checks stay the same.
-53–60. Q&A. Leave the seat map visible for the recap in Session 4.
+58–60. Play the two representations of the same choice. Start with the workshop event, then replay View seats through A2UI. Follow the ID in the outbound message and show the update to the flights surface. Invite people to predict which checks stay the same.
+Leave the seat map visible for the recap in Session 4.
 -->

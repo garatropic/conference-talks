@@ -167,12 +167,23 @@ Source: https://angular.dev/guide/components/programmatic-rendering
 -->
 
 ---
+layout: center
+---
+
+<ThankYou />
+
+<!--
+45–53. Ask which fields helped Asha choose.
+53–58. Thank everyone for joining and take questions. Then preview the next session.
+-->
+
+---
 clicks: 2
 ---
 
 <SessionOutro :part="2" title="Capturing user interactions and feeding state back into the AI loop" />
 
 <!--
-45–53. Ask which fields helped Asha choose. Then play the animation and follow KQ-312 from the click to the returned seat map. The next session shows how the app listens to the event, checks the selection, and handles a failed request.
-53–60. Q&A. Leave this view visible.
+58–60. Play the animation and follow KQ-312 from the click to the returned seat map. The next session shows how the app listens to the event, checks the selection, and handles a failed request.
+Leave the seat map visible as you close.
 -->

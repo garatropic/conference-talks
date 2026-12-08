@@ -74,6 +74,7 @@
 .session-recap dd:last-child { margin-bottom: 0; }
 
 .slidev-layout:has(.series-cover) { padding: 0; }
+.slidev-layout:has(.series-cover) .angular-mark { padding: 3px; border-radius: 8px; background: var(--paper); }
 .series-cover { display: grid; grid-template-columns: 55% 45%; grid-template-rows: minmax(0, 1fr); height: 100%; }
 .cover-content { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; align-items: center; min-height: 0; padding: 40px 30px 72px 56px; border-top: 8px solid transparent; border-image: var(--brand) 1; }
 .series-name {

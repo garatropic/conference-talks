@@ -184,6 +184,15 @@ clicks: 3
 <SessionOutro :part="4" title="From the first prompt to the seat map" />
 
 <!--
-51–53. Play the complete story and keep the flight ID visible through the final action and reply. Ask attendees to try the early flight and trace its ID from the click to the seat map.
-53–60. Q&A. Share the slide links and saved examples.
+51–55. Play the complete story and keep the flight ID visible through the final action and reply. Ask attendees to try the early flight and trace its ID from the click to the seat map.
+-->
+
+---
+layout: center
+---
+
+<ThankYou />
+
+<!--
+55–60. Thank everyone for joining the series. Take questions and share the slide links and saved examples.
 -->

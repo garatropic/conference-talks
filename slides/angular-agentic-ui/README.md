@@ -61,6 +61,8 @@ Repeat with `session-2.md`, `session-3.md`, and `session-4.md` for the remaining
 - [Angular press kit](https://angular.dev/press-kit), [programmatic rendering](https://angular.dev/guide/components/programmatic-rendering), and [component inputs](https://angular.dev/guide/components/inputs)
 - [A2UI client setup](https://a2ui.org/guides/client-integration/), [v1.0 schemas](https://a2ui.org/specification/v1.0/schemas/), and [json-render catalogs](https://json-render.dev/docs/catalog)
 
+The slide footer uses the [official Garatropic mark](https://garatropic.com/logo.svg). The [Angular icon by Emma Twersky](https://commons.wikimedia.org/wiki/File:Angular_icon.svg) is used unmodified under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+
 The [cover illustration](assets/flight-route.jpg) is an imagined travel scene generated with the built-in ImageGen tool.
 
 <details>

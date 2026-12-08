@@ -52,31 +52,27 @@ fonts:
 
 # Asha needs a flight
 
-<div class="scene-grid balanced">
-  <ChatScene opening />
-  <div class="stack">
-    <p class="question">What does the assistant still need to ask?</p>
-    <div v-click="2" class="input-example"><span>Travel date</span><strong>Fri, 18 Dec 2026</strong></div>
-  </div>
-</div>
+<ConversationPair>
+  <template #text><ChatScene /></template>
+  <template #ui><ChatScene /></template>
+</ConversationPair>
+
+<p v-click="2" class="source-label">A short question gets the missing date in both chats.</p>
 
 <!--
-02–06. Give attendees about 20 seconds to answer in chat. [Click 1] Ask for the missing date. A short text reply does the job here. [Click 2] Asha supplies a date. Treat her words as user input. The illustrated field on the right names what the input provides. Session 3 will follow how a value gets submitted.
+02–06. Both assistants receive Asha’s same request. Give attendees about 20 seconds to guess what’s missing. [Click 1] Reveal both assistants asking for the date in text. [Click 2] Reveal Asha’s date in both chats. A short question gives her a clear next step here.
 -->
 
+---
+clicks: 3
 ---
 
 # Two flights, one choice
 
-<div class="scene-grid">
-  <ChatScene comparison />
-  <div v-click="1">
-    <FlightComparisonReply />
-  </div>
-</div>
+<FlightComparisonReply />
 
 <!--
-06–10. Ask people to find the departure times and fares in the text reply. [Click 1] Reveal the assistant’s other reply: a short message and a card that lets her act. [Click 2] Asha prefers the later flight because it gives her more time to get to the airport. Click View seats on KQ-312, then read the next assistant message above its seat map. Use Back to flights to compare the other option. This slide replays saved replies.
+06–10. Keep the two chats in sync. [Click 1] Compare the same flights as a text list and as a card. [Click 2] Follow Asha’s 10:40 choice on both sides. She types the request on the left and clicks View seats on the right. [Click 3] Bring both chats to the latest turn and compare the same seat availability as text and as a map. You can also click either View seats button at step 1 or 2, then use Back to flights to try the other option. The replay uses saved data.
 
 Visual reference: the chat-to-card reveal from the DevFest Kisumu deck.
 -->
@@ -88,7 +84,7 @@ Visual reference: the chat-to-card reveal from the DevFest Kisumu deck.
 <UiTradeoffCurve />
 
 <!--
-10–12. Ask what Asha needed at each moment. [Click 1] Draw the curve. A question about a missing date can be a line of text. Comparing two fares and choosing one might benefit from a card. [Click 2] Reveal the illustrated sweet spot. Ask which fields and actions the flight card earns. This curve is a teaching sketch. Chen et al. compare generative interfaces and chat across tasks, and the sketch has no measured values.
+10–12. Ask what Asha needed at each moment. [Click 1] Draw the curve. A question about a missing date can be a line of text. Comparing two fares and choosing one might benefit from a card. [Click 2] Reveal the sweet spot and the three benefits from her search. This curve is a teaching sketch. Chen et al. compare generative interfaces and chat across tasks, and the sketch has no measured values.
 
 Source: https://aclanthology.org/2026.findings-acl.74/
 Visual reference: the two-click curve from the DevFest Kisumu deck.
@@ -408,7 +404,7 @@ Session 2 opens with the same fixture and comparison card in its recap.
 layout: center
 ---
 
-<h1 class="interlude-title">Thank you</h1>
+<ThankYou />
 
 <!--
 53–58. Thank everyone for joining and take questions. Then advance to the Session 2 preview.
