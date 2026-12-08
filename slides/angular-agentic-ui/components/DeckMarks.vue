@@ -1,11 +1,11 @@
 <script setup lang="ts">
+import angularKenyaLogo from '../assets/angular-kenya-logo.png'
 import angularLogo from '../assets/angular-logo.svg'
-import garatropicLogo from '../assets/garatropic-logo.svg'
 </script>
 
 <template>
   <div class="slide-marks">
-    <img :src="garatropicLogo" alt="Garatropic" />
+    <img :src="angularKenyaLogo" alt="Angular Kenya" />
     <img :src="angularLogo" alt="Angular" class="angular-mark" />
   </div>
 </template>
