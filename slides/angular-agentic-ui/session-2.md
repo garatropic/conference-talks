@@ -92,7 +92,7 @@ class: workshop-code component-walkthrough
 <p class="label"><a href="https://github.com/skein-js/angular-a2ui-demo/blob/main/langgraph.json">langgraph.json</a> · Excerpt</p>
 
 <!-- demo-source: langgraph.json -->
-```json {2-4|all}
+```json {3|2-4}
 {
   "graphs": {
     "shop": "./apps/expense-agent/src/graph.ts:graph"
@@ -100,7 +100,10 @@ class: workshop-code component-walkthrough
 }
 ```
 
-<p>Start the server with <code>pnpm dev:agent</code>.</p>
+<div class="notice component-steps" aria-live="polite">
+  <p v-if="$clicks === 0">The path points to <code>graph.ts</code>. The suffix names the <code>graph</code> export Skein loads.</p>
+  <p v-else>Run <code>pnpm dev:agent</code>. The Angular SDK uses <code>shop</code> as its assistant ID.</p>
+</div>
 
 </div>
 <div class="stack">
@@ -139,15 +142,17 @@ clicks: 2
 <!-- 17–20. Start with the familiar form at the counter. Play the three steps, then inspect the actual reply and code. The chart marks her selection before the agent responds. -->
 
 ---
-class: workshop-code
+class: workshop-code component-walkthrough
 ---
 
 # Stock accounts for 55%
 
 <div class="scene-grid balanced">
-  <div class="stack">
-    <p class="label">Native Angular reply · excerpt</p>
-    <pre class="code-box reply-json"><code>{
+<div>
+<p class="label">Native Angular reply · excerpt</p>
+
+```json {2|4-6|7-13}
+{
   "component": "ExpenseChart",
   "inputs": {
     "data": {
@@ -155,14 +160,22 @@ class: workshop-code
       "total": 120000,
       "categories": [
         { "category": "Stock",
-          "amount": 66000, "share": 0.55 }
+          "amount": 66000,
+          "share": 0.55 }
       ]
     },
     "interactive": true
   }
-}</code></pre>
-  </div>
-  <ShopPreview selected />
+}
+```
+
+<div class="notice component-steps" aria-live="polite">
+  <p v-if="$clicks === 0"><code>component</code> names the Angular card the app should look up.</p>
+  <p v-else-if="$clicks === 1">The card receives November’s total of KSh 120,000 as a number.</p>
+  <p v-else>The chart displays <code>0.55</code> as 55%. With <code>interactive</code> enabled, Asha can click Stock.</p>
+</div>
+</div>
+<ShopPreview :selected="$clicks === 2" />
 </div>
 
 <!-- 20–21. The slide excerpt shows one category. The running trace shows all four. Attribute the 55% display to formatting the numeric share. -->
@@ -200,7 +213,16 @@ export const nativeReply =
 ```
 
 </div>
+<div>
 <ShopCataloguePreview />
+
+<div class="notice component-steps" aria-live="polite">
+  <p v-if="$clicks === 0">The chart needs a breakdown and an <code>interactive</code> flag.</p>
+  <p v-else-if="$clicks === 1"><code>DataTable</code> requires table data for the Stock drill-down.</p>
+  <p v-else><code>ApprovalSummary</code> requires the order details Asha reviews.</p>
+</div>
+
+</div>
 </div>
 
 <!-- 21–24. Advance through all three branches. Each component name selects its required inputs. breakdown, table, and approval are the nested Zod schemas from the same file. An unknown component or mismatched inputs fails validation. -->
@@ -217,7 +239,7 @@ class: workshop-code component-walkthrough
 <div>
 
 <!-- demo-source: apps/expense-agent/src/graph.ts -->
-```ts
+```ts {1-5|none}{at:1}
 const instructions = new SystemMessage(
   shopInstructions +
     '\n\nNative UI contract:\n' +
@@ -226,15 +248,19 @@ const instructions = new SystemMessage(
 ```
 
 <!-- demo-source: apps/expense-agent/src/graph.ts -->
-```ts
+```ts {none|1-3}{at:1}
 const answer = await model().invoke([
   instructions, ...state.messages,
 ]);
 ```
 
+<div class="notice component-steps" aria-live="polite">
+  <p v-if="$clicks === 0">The graph converts the full Zod union to JSON Schema and adds it to the system message.</p>
+  <p v-else>Each model call gets those instructions alongside the thread’s messages and tool results.</p>
+</div>
+
 </div>
 <div class="stack">
-  <p>The model node includes the full union as JSON Schema in its system instructions.</p>
   <p>Gemini picks a view with <code>show_result</code>. The app fills the card from the tool results.</p>
 </div>
 </div>
@@ -253,24 +279,28 @@ class: workshop-code component-walkthrough
 <div>
 
 <!-- demo-source: apps/angular-native/src/app/native-ui.ts -->
-```ts
+```ts {none|none|2}{at:1}
 const catalog = {
   ExpenseChart, DataTable, ApprovalSummary,
 };
 ```
 
 <!-- demo-source: apps/angular-native/src/app/native-ui.ts -->
-```ts {1-2|3-4|all}
+```ts {1|2|3-4}{at:1}
 const result = nativeReply.safeParse(wire);
 if (!result.success) return null;
 const { component, inputs } = result.data;
 return { component: catalog[component], inputs };
 ```
 
-<p>What if Stock arrives as <code>"KSh 66,000"</code>?</p>
+<div class="notice component-steps" aria-live="polite">
+  <p v-if="$clicks === 0">Zod checks the card name and the inputs together.</p>
+  <p v-else-if="$clicks === 1">A formatted amount such as <code>"KSh 66,000"</code> fails validation. Chat shows a fallback message.</p>
+  <p v-else>The service looks up the Angular class by name and returns it with the validated inputs.</p>
+</div>
 
 </div>
-<div v-click><ShopFlow scene="validate" /></div>
+<div v-click="1"><ShopFlow scene="validate" /></div>
 </div>
 
 <!-- 27–30. NativeUi parses the complete reply before looking up the component class. An unknown component or inputs that don’t match the selected branch show a short message in the chat. -->
@@ -287,7 +317,7 @@ class: workshop-code component-walkthrough
 <div>
 
 <!-- demo-source: apps/angular-native/src/app/native-result.ts -->
-```html {1|2-4|all}
+```html {1|2-3|4}
 @if (card(); as current) {
   <ng-container
     *ngComponentOutlet="current.component;
@@ -296,7 +326,11 @@ class: workshop-code component-walkthrough
 }
 ```
 
-<p>The host gets the class and validated inputs from <code>NativeUi.resolve</code>.</p>
+<div class="notice component-steps" aria-live="polite">
+  <p v-if="$clicks === 0">The host opens the outlet when <code>card()</code> returns a valid card.</p>
+  <p v-else-if="$clicks === 1"><code>NgComponentOutlet</code> renders the class the catalog returned. For November’s reply, that’s <code>ExpenseChart</code>.</p>
+  <p v-else>Angular binds the validated <code>data</code> and <code>interactive</code> inputs to the chart instance.</p>
+</div>
 </div>
 <ShopPreview />
 </div>
@@ -315,23 +349,27 @@ class: workshop-code component-walkthrough
 <div>
 
 <!-- demo-source: libs/chat-ui/src/result-cards.ts -->
-```ts
+```ts {1-3|none|3}{at:1}
 readonly data = input.required<Breakdown>();
 readonly interactive = input(false);
 readonly categorySelected = output<ExpenseCategory>();
 ```
 
 <!-- demo-source: libs/chat-ui/src/result-cards.ts -->
-```ts {2|3|all}
+```ts {none|2|3}{at:1}
 protected selectCategory(category: ExpenseCategory) {
   this.selectedCategory.set(category);
   this.categorySelected.emit(category);
 }
 ```
 
-<p>The chart highlights Stock locally and emits the category.</p>
+<div class="notice component-steps" aria-live="polite">
+  <p v-if="$clicks === 0">The chart takes the expense data and an <code>interactive</code> flag. Its output carries the selected category.</p>
+  <p v-else-if="$clicks === 1">When Asha clicks Stock, the chart highlights it immediately using its own state.</p>
+  <p v-else>The chart emits <code>Stock</code>. The host will add the month and reply ID.</p>
 </div>
-<ShopPreview selected />
+</div>
+<ShopPreview :selected="$clicks > 0" />
 </div>
 
 <!-- 34–37. Start with the chart input and the interactive flag. Choose Stock with the keyboard. The selection lives on this chart instance and resets if its month changes. The output supplies the category only. -->
@@ -385,7 +423,7 @@ class: workshop-code component-walkthrough
 <p class="label"><a href="https://github.com/skein-js/angular-a2ui-demo/blob/main/apps/angular-native/src/app/native-ui.ts">native-ui.ts</a> · Event stream</p>
 
 <!-- demo-source: apps/angular-native/src/app/native-ui.ts -->
-```ts
+```ts {1-2|none|none}{at:1}
 private readonly events = new Subject<NativeEvent>();
 readonly events$ = this.events.asObservable();
 ```
@@ -393,7 +431,7 @@ readonly events$ = this.events.asObservable();
 <p class="label"><a href="https://github.com/skein-js/angular-a2ui-demo/blob/main/apps/angular-native/src/app/app.ts">app.ts</a> · Chat subscription</p>
 
 <!-- demo-source: apps/angular-native/src/app/app.ts -->
-```ts {1|2-5|all}
+```ts {none|3-5|2}{at:1}
 inject(NativeUi).events$
   .pipe(takeUntilDestroyed())
   .subscribe((event) =>
@@ -401,7 +439,11 @@ inject(NativeUi).events$
   );
 ```
 
-<p>The app provides one <code>NativeUi</code> for its chat and cards.</p>
+<div class="notice component-steps" aria-live="polite">
+  <p v-if="$clicks === 0">The cards and chat share one <code>NativeUi</code> service. It exposes its events through <code>events$</code>.</p>
+  <p v-else-if="$clicks === 1">The root component forwards each validated category event to <code>requestCategory</code>.</p>
+  <p v-else><code>takeUntilDestroyed</code> ends the subscription when the root component is destroyed.</p>
+</div>
 </div>
 <ShopFlow scene="native-events" />
 </div>
@@ -420,7 +462,7 @@ class: workshop-code component-walkthrough
 <div>
 
 <!-- demo-source: libs/chat-ui/src/chat.ts -->
-```ts {1|2-6|all}
+```ts {2|3|4}
 request: {
   renderer: this.format(),
   requestId: crypto.randomUUID(),
@@ -428,7 +470,11 @@ request: {
 },
 ```
 
-<p>The agent gets the category, month, and reply ID. It checks the chart and looks up the Stock entries.</p>
+<div class="notice component-steps" aria-live="polite">
+  <p v-if="$clicks === 0">The request carries the active renderer so the reply comes back in the format this app displays.</p>
+  <p v-else-if="$clicks === 1">A fresh request ID lets chat match the saved result to this turn.</p>
+  <p v-else>The graph checks the reply ID, month, and category before looking up Asha’s Stock expenses.</p>
+</div>
 
 </div>
 <ShopPreview view="stock" />
@@ -448,7 +494,7 @@ class: workshop-code component-walkthrough
 <div>
 
 <!-- demo-source: libs/chat-ui/src/chat.ts -->
-```ts {1-6|7-12|all}
+```ts {2-5|8-11|6}
 private readonly stream =
   injectStream<{ request: ChatRequest }>({
     assistantId: 'shop',
@@ -463,7 +509,11 @@ private readonly stream =
   });
 ```
 
-<p>Angular connects directly to Skein. Redis queues the run and PostgreSQL saves the thread.</p>
+<div class="notice component-steps" aria-live="polite">
+  <p v-if="$clicks === 0">The SDK connects to Skein’s <code>shop</code> assistant. The queued run can finish after Asha closes the tab.</p>
+  <p v-else-if="$clicks === 1">When Skein assigns a thread ID, Angular saves it in <code>localStorage</code>.</p>
+  <p v-else>On reopen, chat uses that ID to fetch the saved thread and show the Stock table.</p>
+</div>
 
 </div>
 <ShopFlow scene="queue" />
@@ -483,7 +533,7 @@ class: workshop-code component-walkthrough
 <div>
 
 <!-- demo-source: apps/expense-agent/src/graph.ts -->
-```ts {1-2|3-6|all}
+```ts {2|3-5|1}
 const choice = decision.parse(
   interrupt({
     approvalId: pending.approvalId,
@@ -493,7 +543,11 @@ const choice = decision.parse(
 );
 ```
 
-<p>The returned approval ID must match the pending proposal.</p>
+<div class="notice component-steps" aria-live="polite">
+  <p v-if="$clicks === 0"><code>interrupt</code> pauses the graph so Asha can review the rice order before it’s saved.</p>
+  <p v-else-if="$clicks === 1">The interrupt carries the approval ID and the exact order details shown to Asha.</p>
+  <p v-else>On resume, the graph parses Asha’s decision and checks that it matches the pending proposal.</p>
+</div>
 </div>
 <ShopPreview view="approval" />
 </div>
