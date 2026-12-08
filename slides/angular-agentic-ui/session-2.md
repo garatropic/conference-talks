@@ -268,6 +268,71 @@ const answer = await model().invoke([
 <!-- 24–27. Open the SystemMessage around JSON.stringify. The graph provides the whole native card contract as context. The show_result tool selects a view and names its source. The backend checks that result and builds the reply. Approvals use the separate propose_change and interrupt path. -->
 
 ---
+
+# NativeUi connects cards and chat
+
+<div class="stack">
+  <div>
+    <p class="label">When November’s reply arrives</p>
+    <ol class="flow-strip overview-flow" style="--steps: 3">
+      <li><strong>Chat reply</strong><span class="flow-detail">Names <code>ExpenseChart</code> and includes November’s data.</span></li>
+      <li class="flow-current"><span class="flow-arrow" aria-hidden="true">→</span><strong>NativeUi resolves</strong><span class="flow-detail">Checks the reply and finds the Angular class in the catalog.</span></li>
+      <li><span class="flow-arrow" aria-hidden="true">→</span><strong>Angular renders</strong><span class="flow-detail">The outlet mounts the chart with the validated inputs.</span></li>
+    </ol>
+  </div>
+  <div v-click>
+    <p class="label">When Asha clicks Stock</p>
+    <ol class="flow-strip overview-flow" style="--steps: 3">
+      <li><strong>Chart host</strong><span class="flow-detail">Adds the month and reply ID to Stock.</span></li>
+      <li class="flow-current"><span class="flow-arrow" aria-hidden="true">→</span><strong>NativeUi publishes</strong><span class="flow-detail">Checks the action and emits it on <code>events$</code>.</span></li>
+      <li><span class="flow-arrow" aria-hidden="true">→</span><strong>Chat sends</strong><span class="flow-detail">Starts a new turn to look up the Stock expenses.</span></li>
+    </ol>
+  </div>
+</div>
+
+<!-- 27–28. Walk the reply path first. Then advance to the Stock click. The service works inside Angular. The chat owns the request to Skein. -->
+
+---
+class: workshop-code component-walkthrough
+---
+
+# The app provides one NativeUi instance
+
+<div class="scene-grid reversed">
+<div>
+<p class="label"><a href="https://github.com/skein-js/angular-a2ui-demo/blob/main/apps/angular-native/src/app/native-ui.ts">native-ui.ts</a> · Service excerpt</p>
+
+<!-- demo-source: apps/angular-native/src/app/native-ui.ts -->
+```ts {1-2|none|3-5}{at:1}
+@Injectable()
+export class NativeUi {
+  private readonly events =
+    new Subject<NativeEvent>();
+  readonly events$ = this.events.asObservable();
+```
+
+<div class="notice component-steps" aria-live="polite">
+  <p v-if="$clicks === 0"><code>NativeUi</code> is the Angular service that keeps card lookup and UI events together.</p>
+  <p v-else-if="$clicks === 1">The root component provides one instance. <code>App</code> and the card hosts in its view resolve the same service.</p>
+  <p v-else>The service writes to the private subject. Chat subscribes to its public <code>events$</code> observable.</p>
+</div>
+
+</div>
+<div>
+<p class="label"><a href="https://github.com/skein-js/angular-a2ui-demo/blob/main/apps/angular-native/src/app/app.ts">app.ts</a> · Component provider</p>
+
+<!-- demo-source: apps/angular-native/src/app/app.ts -->
+```ts {none|1|none}{at:1}
+providers: [NativeUi],
+```
+
+<p class="story-caption">The card host calls <code>inject(NativeUi)</code> inside this component tree.</p>
+</div>
+</div>
+
+<!-- 28–29. Point to the provider on App, then follow the same token to NativeResult. A provider on each card host would give it a separate subject. Open the source link for both service methods. -->
+
+---
 class: workshop-code component-walkthrough
 ---
 
@@ -286,11 +351,13 @@ const catalog = {
 ```
 
 <!-- demo-source: apps/angular-native/src/app/native-ui.ts -->
-```ts {1|2|3-4}{at:1}
-const result = nativeReply.safeParse(wire);
-if (!result.success) return null;
-const { component, inputs } = result.data;
-return { component: catalog[component], inputs };
+```ts {1-2|3|4-5}{at:1}
+resolve(wire: unknown): NativeCard | null {
+  const result = nativeReply.safeParse(wire);
+  if (!result.success) return null;
+  const { component, inputs } = result.data;
+  return { component: catalog[component], inputs };
+}
 ```
 
 <div class="notice component-steps" aria-live="polite">
@@ -303,7 +370,7 @@ return { component: catalog[component], inputs };
 <div v-click="1"><ShopFlow scene="validate" /></div>
 </div>
 
-<!-- 27–30. NativeUi parses the complete reply before looking up the component class. An unknown component or inputs that don’t match the selected branch show a short message in the chat. -->
+<!-- 29–30. NativeUi parses the complete reply before looking up the component class. An unknown component or inputs that don’t match the selected branch show a short message in the chat. -->
 
 ---
 class: workshop-code component-walkthrough
@@ -410,7 +477,49 @@ onCleanup(() => selection.unsubscribe());
 <ShopPreview view="stock" />
 </div>
 
-<!-- 37–41. NgComponentOutlet exposes the rendered instance. The host subscribes to the chart after render and attaches the originating reply ID and month. Angular cleans up the host’s subscription before rebinding or on destruction. -->
+<!-- 37–40. NgComponentOutlet exposes the rendered instance. The host subscribes to the chart after render and attaches the originating reply ID and month. Angular cleans up the host’s subscription before rebinding or on destruction. -->
+
+---
+class: workshop-code component-walkthrough
+---
+
+# The service validates the Stock action
+
+<div class="scene-grid reversed">
+<div>
+<p class="label"><a href="https://github.com/skein-js/angular-a2ui-demo/blob/main/libs/contracts/src/shop.ts">shop.ts</a> · Action contract</p>
+
+<!-- demo-source: libs/contracts/src/shop.ts -->
+```ts {1-6|none|none}{at:1}
+export const categoryAction = z.object({
+  action: z.literal('open_category'),
+  replyId: z.uuid(),
+  category,
+  month,
+});
+```
+
+<p class="label"><a href="https://github.com/skein-js/angular-a2ui-demo/blob/main/apps/angular-native/src/app/native-ui.ts">native-ui.ts</a> · Publish method</p>
+
+<!-- demo-source: apps/angular-native/src/app/native-ui.ts -->
+```ts {none|1-2|3}{at:1}
+publish(event: NativeEvent) {
+  const result = categoryAction.safeParse(event);
+  if (result.success) this.events.next(result.data);
+}
+```
+
+<div class="notice component-steps" aria-live="polite">
+  <p v-if="$clicks === 0">Asha’s action carries Stock, the chart’s month, and its reply ID.</p>
+  <p v-else-if="$clicks === 1"><code>NativeEvent</code> comes from the Zod schema. <code>safeParse</code> checks the event at runtime.</p>
+  <p v-else>Only parsed events reach <code>events$</code>. A click missing its reply ID stops here.</p>
+</div>
+
+</div>
+<ShopPreview selected />
+</div>
+
+<!-- 40–42. Read the click fields against the schema. The service checks shape. During the next turn, the graph checks whether the reply ID, month, and category still match the active chart. -->
 
 ---
 class: workshop-code component-walkthrough
@@ -420,27 +529,21 @@ class: workshop-code component-walkthrough
 
 <div class="scene-grid reversed">
 <div>
-<p class="label"><a href="https://github.com/skein-js/angular-a2ui-demo/blob/main/apps/angular-native/src/app/native-ui.ts">native-ui.ts</a> · Event stream</p>
-
-<!-- demo-source: apps/angular-native/src/app/native-ui.ts -->
-```ts {1-2|none|none}{at:1}
-private readonly events = new Subject<NativeEvent>();
-readonly events$ = this.events.asObservable();
-```
-
 <p class="label"><a href="https://github.com/skein-js/angular-a2ui-demo/blob/main/apps/angular-native/src/app/app.ts">app.ts</a> · Chat subscription</p>
 
 <!-- demo-source: apps/angular-native/src/app/app.ts -->
-```ts {none|3-5|2}{at:1}
-inject(NativeUi).events$
-  .pipe(takeUntilDestroyed())
-  .subscribe((event) =>
-    this.chat().requestCategory(event),
-  );
+```ts {1-2|4-5|3}
+constructor() {
+  inject(NativeUi).events$
+    .pipe(takeUntilDestroyed())
+    .subscribe((event) =>
+      this.chat().requestCategory(event),
+    );
+}
 ```
 
 <div class="notice component-steps" aria-live="polite">
-  <p v-if="$clicks === 0">The cards and chat share one <code>NativeUi</code> service. It exposes its events through <code>events$</code>.</p>
+  <p v-if="$clicks === 0"><code>App</code> subscribes to the same <code>NativeUi</code> instance that received the click.</p>
   <p v-else-if="$clicks === 1">The root component forwards each validated category event to <code>requestCategory</code>.</p>
   <p v-else><code>takeUntilDestroyed</code> ends the subscription when the root component is destroyed.</p>
 </div>
@@ -448,7 +551,7 @@ inject(NativeUi).events$
 <ShopFlow scene="native-events" />
 </div>
 
-<!-- 41–44. Show providers in app.ts. The same service instance resolves the cards and publishes validated events. The root subscribes once and forwards the event to chat. -->
+<!-- 42–44. Follow the event from the service to requestCategory. This is the point where a local UI event becomes a request for the next chat turn. -->
 
 ---
 class: workshop-code component-walkthrough

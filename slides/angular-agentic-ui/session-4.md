@@ -54,7 +54,7 @@ class: workshop-code component-walkthrough
 <div>
 
 <!-- demo-source: libs/contracts/src/wire.ts -->
-```ts {2-5|6-11|12-16|all}
+```ts {2-6|7-12|13-18|all}
 [
   { version: '1.0',
     createSurface: {
@@ -77,7 +77,16 @@ class: workshop-code component-walkthrough
 ```
 
 </div>
+<div>
 <ShopFlow scene="surface" />
+
+<div class="notice component-steps" aria-live="polite">
+  <p v-if="$clicks === 0"><code>createSurface</code> opens an area for this reply and picks its catalog.</p>
+  <p v-else-if="$clicks === 1"><code>updateComponents</code> puts <code>ShopResult</code> at the root and points it to <code>/result</code>.</p>
+  <p v-else-if="$clicks === 2"><code>updateDataModel</code> writes the reply ID, view data, and interactive flag at <code>/result</code>.</p>
+  <p v-else>All three messages use the same <code>surfaceId</code>. Angular applies them as one batch.</p>
+</div>
+</div>
 </div>
 
 <!-- 08–17. The app turns the saved shop reply into A2UI messages with wire.ts. Show the three complete messages in Inspect messages. The catalog gives ShopResult a native Angular implementation. Each inline result has a surface ID. -->
@@ -94,13 +103,13 @@ class: workshop-code component-walkthrough
 <div>
 
 <!-- demo-source: apps/angular-a2ui/src/app/app.ts -->
-```ts
+```ts {1-2|none|none}{at:1}
 template:
   '<a2ui-v09-surface [surfaceId]="surfaceId()" />'
 ```
 
 <!-- demo-source: apps/angular-a2ui/src/app/app.ts -->
-```ts {1-3|4-5|all}
+```ts {none|1-3|5-7}{at:1}
 if (surfaceId === this.mountedSurface) {
   this.renderer.processMessages(messages.slice(1));
   return;
@@ -110,7 +119,11 @@ this.renderer.processMessages(messages);
 this.mountedSurface = surfaceId;
 ```
 
-<p>New replies create surfaces. Updates reuse the same ID.</p>
+<div class="notice component-steps" aria-live="polite">
+  <p v-if="$clicks === 0">The template binds the surface ID derived from the reply ID. The <code>v09</code> selector handles this demo’s v1.0 messages.</p>
+  <p v-else-if="$clicks === 1">If that surface already exists, the host skips <code>createSurface</code> and applies the updates.</p>
+  <p v-else>For a new ID, the host removes its previous surface and applies the full message batch.</p>
+</div>
 
 </div>
 <ShopPreview />
@@ -130,7 +143,7 @@ class: workshop-code component-walkthrough
 <div>
 
 <!-- demo-source: apps/angular-a2ui/src/app/catalog.ts -->
-```ts {1-3|4-8|all}
+```ts {1-3|4-8|10}
 void surface.dispatchAction(
   {
     name: 'open_category',
@@ -143,6 +156,12 @@ void surface.dispatchAction(
   this.componentId(),
 );
 ```
+
+<div class="notice component-steps" aria-live="polite">
+  <p v-if="$clicks === 0">When Asha chooses Stock, <code>ShopResult</code> dispatches <code>open_category</code> on its surface.</p>
+  <p v-else-if="$clicks === 1">The action carries Stock, the month, and the reply ID so chat can identify the chart.</p>
+  <p v-else>The component ID identifies the sender on the surface. Chat uses the validated action to request the Stock rows.</p>
+</div>
 
 </div>
 <ShopPreview view="stock" />

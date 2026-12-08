@@ -54,7 +54,7 @@ class: workshop-code component-walkthrough
 <p class="label"><a href="https://github.com/skein-js/angular-a2ui-demo/blob/main/apps/angular-json-render/src/app/catalog.ts">catalog.ts</a> · Allowed data</p>
 
 <!-- demo-source: apps/angular-json-render/src/app/catalog.ts -->
-```ts {2}
+```ts {2|none}{at:1}
 ExpenseChart: {
   props: z.object({ data: breakdown }),
   description: 'Expense donut and totals.',
@@ -67,7 +67,7 @@ ExpenseChart: {
 <p class="label">catalog.ts · Angular registry</p>
 
 <!-- demo-source: apps/angular-json-render/src/app/catalog.ts -->
-```ts {3}
+```ts {none|3}{at:1}
 export const registry = {
   Stack,
   ExpenseChart: ChartElement,
@@ -80,7 +80,10 @@ export const registry = {
 </div>
 </div>
 
-<p>The catalog checks the data. The registry maps each name to an Angular component.</p>
+<div class="notice component-steps" aria-live="polite">
+  <p v-if="$clicks === 0">The catalog checks <code>props.data</code> against the same expense breakdown schema used in Session 2.</p>
+  <p v-else>The registry maps <code>ExpenseChart</code> to <code>ChartElement</code>, which passes the parsed data to the shared Angular chart.</p>
+</div>
 
 <!-- 08–16. Match ExpenseChart in both snippets. Show ChartElement passing its parsed data into the chart from Session 2. Point out strict validation in the json-render binding. -->
 
@@ -96,7 +99,7 @@ class: workshop-code component-walkthrough
 <div>
 
 <!-- demo-source: libs/contracts/src/wire.ts -->
-```ts {1-4|5-11|all}
+```ts {1-4|6-7|8-10}
 root: 'root',
 elements: {
   root: {
@@ -111,7 +114,11 @@ elements: {
   },
 ```
 
-<p>The root Stack lists the chart first, then the category buttons.</p>
+<div class="notice component-steps" aria-live="polite">
+  <p v-if="$clicks === 0">The renderer starts at the element with ID <code>root</code>. Its catalog type is <code>Stack</code>.</p>
+  <p v-else-if="$clicks === 1"><code>result</code> is the first child, so Asha sees the expense chart first.</p>
+  <p v-else>Each category adds a button ID after the chart. The child list sets the order.</p>
+</div>
 
 </div>
 <ShopPreview selected />
@@ -131,7 +138,7 @@ class: workshop-code component-walkthrough
 <div>
 
 <!-- demo-source: libs/contracts/src/wire.ts -->
-```ts {1-4|5-11|all}
+```ts {2-3|5-6|7}
 {
   type: 'CategoryButton',
   props: { label: 'Show ' + detail.category },
@@ -144,7 +151,11 @@ class: workshop-code component-walkthrough
 }
 ```
 
-<p>The catalog renders the button. The spec binds its action.</p>
+<div class="notice component-steps" aria-live="polite">
+  <p v-if="$clicks === 0">The spec picks <code>CategoryButton</code> and gives it the label <strong>Show Stock</strong>.</p>
+  <p v-else-if="$clicks === 1">The Angular button emits <code>press</code>. The spec binds that event to the category action.</p>
+  <p v-else>The renderer calls <code>open_category</code> with the category, month, and reply ID in <code>params</code>.</p>
+</div>
 
 </div>
 <ShopPreview selected />
@@ -164,7 +175,7 @@ class: workshop-code component-walkthrough
 <div>
 
 <!-- demo-source: apps/angular-json-render/src/app/app.ts -->
-```ts {1-4|5-6|all}
+```ts {1-4|5|6}
 protected readonly handle = (
   action: string,
   params?: Record<string, unknown>,
@@ -174,7 +185,11 @@ protected readonly handle = (
 };
 ```
 
-<p>The same chat handler sends the follow-up. Asha gets the same Stock table.</p>
+<div class="notice component-steps" aria-live="polite">
+  <p v-if="$clicks === 0">The renderer calls <code>handle</code> with the action name and parameters from the spec.</p>
+  <p v-else-if="$clicks === 1">The handler checks for <code>open_category</code>, the action bound to Asha’s button.</p>
+  <p v-else>The <code>selected</code> output passes the action to the shared chat handler, which requests the Stock rows.</p>
+</div>
 
 </div>
 <ShopPreview view="stock" />
