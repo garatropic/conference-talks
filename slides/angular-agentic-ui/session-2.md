@@ -149,7 +149,6 @@ class: workshop-code component-walkthrough
 
 <div class="scene-grid balanced">
 <div>
-<p class="label">Native Angular reply · excerpt</p>
 
 ```json {2|4-6|7-13}
 {
