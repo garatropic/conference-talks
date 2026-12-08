@@ -136,31 +136,27 @@ const decoded = view.parse({
 class: workshop-code component-walkthrough
 ---
 
-# Angular mounts the chart in chat
+# NgComponentOutlet renders the chart
 
-<p class="label"><a href="https://github.com/skein-js/angular-a2ui-demo/blob/main/apps/angular-native/src/app/native-result.ts">native-result.ts</a> · Mount excerpt</p>
+<p class="label"><a href="https://github.com/skein-js/angular-a2ui-demo/blob/main/apps/angular-native/src/app/native-result.ts">native-result.ts</a> · Template</p>
 
 <div class="scene-grid reversed">
 <div>
 
-```ts {1-2|3-5|6-9|all}
-const outlet = this.outlet();
-outlet.clear();
-const bindings = [
-  inputBinding('data', () => decoded.data),
-];
-outlet.createComponent<unknown>(
-  registry[instruction.component],
-  { bindings },
-);
+```html {1|2-3|4-5|all}
+@let current = card();
+<ng-container
+  *ngComponentOutlet="current.component;
+                      inputs: current.inputs"
+/>
 ```
 
-<p>Angular reads <code>#outlet</code> as a <code>ViewContainerRef</code>.</p>
+<p>The catalogue supplies the class. Angular passes the validated <code>data</code> and the chart’s <code>interactive</code> input.</p>
 </div>
 <ShopPreview />
 </div>
 
-<!-- 28–34. Locate #outlet and viewChild.required in the source. Trace the data input and the validated reply key into createComponent. The complete chart path also binds interactive and categorySelected. -->
+<!-- 28–34. Open card() in the live demo source. Match current.component to the class from the catalogue. Show how the outlet passes data to each view and interactive only to ExpenseChart. -->
 
 ---
 class: workshop-code component-walkthrough
@@ -173,27 +169,31 @@ class: workshop-code component-walkthrough
 <div class="scene-grid reversed">
 <div>
 
-```ts {1-3|4-11|all}
-if (decoded.kind === 'breakdown') {
-  bindings.push(outputBinding(
-    'categorySelected', category => {
-      this.selected.emit({
-        action: 'open_category',
-        replyId: response.id,
-        month: decoded.data.month,
-        category,
+```ts {1-5|6-14|15-17|all}
+afterRenderEffect({
+  read: (onCleanup) => {
+    const { id } = this.result();
+    const chart = this.outlet().componentInstance;
+    if (!(chart instanceof ExpenseChart)) return;
+    const selection =
+      chart.categorySelected.subscribe((category) => {
+        this.selected.emit({
+          action: 'open_category',
+          replyId: id,
+          month: chart.data().month,
+          category,
+        });
       });
-    },
-  ));
-}
+    onCleanup(() => selection.unsubscribe());
+  },
+});
 ```
 
-<p>The chart emits a category. The app sends it back as a chat action.</p>
 </div>
 <ShopPreview view="stock" />
 </div>
 
-<!-- 34–41. Open the complete handler in the source. Use the keyboard to choose Stock and inspect the resulting DataTable reply. Point back to the same component map. -->
+<!-- 34–41. NgComponentOutlet gives the host the rendered instance. Subscribe after render so the chart instance is available, then clean up the subscription when the reply changes or the host is destroyed. Use the keyboard to choose Stock and inspect the resulting DataTable reply. -->
 
 ---
 
