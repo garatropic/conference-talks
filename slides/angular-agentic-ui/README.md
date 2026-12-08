@@ -5,9 +5,9 @@ Four 60-minute sessions for Angular developers. Session 1 introduces structured 
 | Session | Published slides | Slidev source | Click-step PDF |
 | --- | --- | --- | --- |
 | 1. Generative UI fundamentals & generating structured AI responses | [Open Session 1](https://decks.mainawycliffe.dev/angular-agentic-ui-01/) | [slides.md](slides.md) | [Session 1 PDF](../../output/pdf/angular-agentic-ui-01.pdf) |
-| 2. Dynamically rendering structured payloads as Angular components | [Open Session 2](https://decks.mainawycliffe.dev/angular-agentic-ui-02/) | [session-2.md](session-2.md) | [Session 2 PDF](../../output/pdf/angular-agentic-ui-02.pdf) |
-| 3. Capturing user interactions and feeding state back into the AI loop | [Open Session 3](https://decks.mainawycliffe.dev/angular-agentic-ui-03/) | [session-3.md](session-3.md) | [Session 3 PDF](../../output/pdf/angular-agentic-ui-03.pdf) |
-| 4. Exploring JSON Render, A2UI, safety guardrails, and production readiness | [Open Session 4](https://decks.mainawycliffe.dev/angular-agentic-ui-04/) | [session-4.md](session-4.md) | [Session 4 PDF](../../output/pdf/angular-agentic-ui-04.pdf) |
+| 2. Dynamic Angular components and user actions | [Open Session 2](https://decks.mainawycliffe.dev/angular-agentic-ui-02/) | [session-2.md](session-2.md) | [Session 2 PDF](../../output/pdf/angular-agentic-ui-02.pdf) |
+| 3. JSON Render in Angular | [Open Session 3](https://decks.mainawycliffe.dev/angular-agentic-ui-03/) | [session-3.md](session-3.md) | [Session 3 PDF](../../output/pdf/angular-agentic-ui-03.pdf) |
+| 4. A2UI surfaces and actions in Angular | [Open Session 4](https://decks.mainawycliffe.dev/angular-agentic-ui-04/) | [session-4.md](session-4.md) | [Session 4 PDF](../../output/pdf/angular-agentic-ui-04.pdf) |
 
 ## Present in Slidev
 
@@ -29,8 +29,8 @@ Follow the [Shop Companion quickstart](https://github.com/skein-js/angular-a2ui-
 
 | Session | Presenter action |
 | --- | --- |
-| 2 | Open [Native Angular](http://127.0.0.1:4200), trace the reply key through the component catalogue and `NgComponentOutlet`, then choose Stock. Leave the rice order proposal visible at the end. |
-| 3 | Open [json-render](http://127.0.0.1:4201), follow the Stock action, and revise the rice order from 24 to 25 bags before approving. |
+| 2 | Open [Native Angular](http://127.0.0.1:4200), trace the reply key through `NgComponentOutlet`, then follow a Stock click into the next agent turn. Leave the rice order proposal visible at the end. |
+| 3 | Open [json-render](http://127.0.0.1:4201), trace the catalog, spec, and action binding, then revise the rice order from 24 to 25 bags before approving. |
 | 4 | Open [A2UI](http://127.0.0.1:4202), inspect its messages, and restart the backend while the original 24-bag order is waiting for approval. |
 
 The [presenter walkthrough](https://github.com/skein-js/angular-a2ui-demo/blob/main/docs/presenter.md) includes the exact prompts and source locations.

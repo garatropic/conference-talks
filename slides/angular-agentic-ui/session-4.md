@@ -2,7 +2,7 @@
 theme: default
 layout: default
 colorSchema: light
-title: Exploring JSON Render, A2UI, safety guardrails, and production readiness
+title: A2UI surfaces and actions in Angular
 author: Maina Wycliffe
 info: Agentic UI with Angular · Session 4 of 4
 aspectRatio: 16/9
@@ -16,24 +16,23 @@ fonts:
   mono: Menlo
 ---
 
-<ShopCover :part="4" title="Exploring JSON Render, A2UI, safety guardrails, and production readiness" />
+<ShopCover :part="4" title="A2UI surfaces and actions in Angular" />
 
 ---
 
-# Asha opens the same chart
+# Asha opens the chart in an A2UI surface
 
 <div class="scene-grid balanced">
   <div class="stack">
-    <p class="question">Asha clicks Stock.</p>
-    <p>json-render describes the view as a spec. A2UI sends messages that create and update a surface.</p>
-    <p>Both apps send the category, month, and originating reply ID into the same agent.</p>
+    <p class="question">How does Angular know which part of the chat to update?</p>
+    <p>A2UI uses a surface ID. Each inline reply gets its own surface and its own data.</p>
   </div>
   <ShopPreview />
 </div>
 
 <ShopDemoLink renderer="A2UI" :port="4202" />
 
-<!-- 00–09. Open A2UI and json-render in separate tabs and compare the current reply. Both render the same facts and support the same follow-up. -->
+<!-- 00–08. Open A2UI and ask the same November expenses question. Point to the chart and open its messages in the inspector. The familiar result makes the surface lifecycle easier to see. -->
 
 ---
 class: workshop-code component-walkthrough
@@ -73,7 +72,43 @@ class: workshop-code component-walkthrough
 <ShopFlow scene="surface" />
 </div>
 
-<!-- 09–18. The app turns the saved shop reply into A2UI messages with wire.ts. Show the three complete messages in Inspect messages. The catalog gives ShopResult a native Angular implementation. Each inline result has a surface ID. -->
+<!-- 08–17. The app turns the saved shop reply into A2UI messages with wire.ts. Show the three complete messages in Inspect messages. The catalog gives ShopResult a native Angular implementation. Each inline result has a surface ID. -->
+
+---
+class: workshop-code component-walkthrough
+---
+
+# Angular mounts the surface by ID
+
+<p class="label"><a href="https://github.com/skein-js/angular-a2ui-demo/blob/main/apps/angular-a2ui/src/app/app.ts">app.ts</a> · Renderer excerpts</p>
+
+<div class="scene-grid reversed">
+<div>
+
+<!-- demo-source: apps/angular-a2ui/src/app/app.ts -->
+```ts
+template:
+  '<a2ui-v09-surface [surfaceId]="surfaceId()" />'
+```
+
+<!-- demo-source: apps/angular-a2ui/src/app/app.ts -->
+```ts {1-3|4-5|all}
+if (surfaceId === this.mountedSurface) {
+  this.renderer.processMessages(messages.slice(1));
+  return;
+}
+this.removeSurface();
+this.renderer.processMessages(messages);
+this.mountedSurface = surfaceId;
+```
+
+<p>New replies create surfaces. Updates reuse the same ID.</p>
+
+</div>
+<ShopPreview />
+</div>
+
+<!-- 17–23. Match surfaceId to createSurface from the previous slide. The renderer’s Angular selector keeps v09 in its name. The demo messages use version 1.0. On an existing surface the app skips the createSurface message and applies the updates. -->
 
 ---
 class: workshop-code component-walkthrough
@@ -105,7 +140,7 @@ void surface.dispatchAction(
 <ShopPreview view="stock" />
 </div>
 
-<!-- 18–26. Follow the dispatch through the renderer’s action handler and the shared chat. Press Stock and show the next table inline. -->
+<!-- 23–30. Follow the dispatch through the renderer’s action handler and the shared chat. Press Stock and show the next table inline. -->
 
 ---
 
@@ -119,7 +154,7 @@ void surface.dispatchAction(
   <div v-click><ShopFlow scene="report" /></div>
 </div>
 
-<!-- 26–34. Ask the assistant to use the reporting SQL tool. Inspect its query and returned rows. Show the SQL role and the separate approved-write path. -->
+<!-- 30–37. Ask the assistant to use the reporting SQL tool. Inspect its query and returned rows. Show the SQL role and the separate approved-write path. -->
 
 ---
 
@@ -134,7 +169,7 @@ void surface.dispatchAction(
   <ShopPreview view="approval" />
 </div>
 
-<!-- 34–46. Restart only the backend. Leave PostgreSQL and Redis running. The approval card returns from the same thread. Approve and show the new receipt. The Angular SDK calls stream.respond with the restored interrupt ID. -->
+<!-- 37–48. Restart only the backend. Leave PostgreSQL and Redis running. The approval card returns from the same thread. Approve and show the new receipt. The Angular SDK calls stream.respond with the restored interrupt ID. -->
 
 ---
 
@@ -149,7 +184,7 @@ void surface.dispatchAction(
   <ShopPreview view="receipt" />
 </div>
 
-<!-- 46–54. Show commitChange and the receipt record. Discuss a price change that arrives while Asha is reviewing an earlier price. -->
+<!-- 48–54. Show commitChange and the receipt record. Discuss a price change that arrives while Asha is reviewing an earlier price. -->
 
 ---
 clicks: 2

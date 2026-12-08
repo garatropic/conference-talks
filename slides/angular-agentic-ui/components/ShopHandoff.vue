@@ -6,14 +6,14 @@ import ShopPreview from './ShopPreview.vue'
 const props = defineProps<{ part: 2 | 3 | 4; title: string }>()
 const frames = {
   2: [
-    ['Asha chooses Stock', 'The component emits the category ID.', 'chart'],
+    ['Asha chooses Stock', 'The chart emits the category.', 'chart'],
     ['The app sends the selection', 'The follow-up includes the category, month, and originating reply ID.', 'chart'],
-    ['The next reply shows the detail', 'Session 3 follows the action through json-render and the queued agent run.', 'stock'],
+    ['The next reply shows the detail', 'Session 3 renders the same chart and action from a JSON spec.', 'stock'],
   ],
   3: [
-    ['The agent drafts the rice order', 'The thread pauses with an exact quantity and cost.', 'approval'],
-    ['Asha reopens the same chat', 'PostgreSQL restores the pending decision after a restart.', 'approval'],
-    ['The reply becomes surface messages', 'Session 4 shows the same workflow through A2UI.', 'approval'],
+    ['Asha sees a chart from a spec', 'The catalog names the chart and its action.', 'chart'],
+    ['The same action opens Stock', 'The chat asks the agent for the Stock entries.', 'stock'],
+    ['The reply becomes surface messages', 'Session 4 uses A2UI to create a surface and give it data.', 'chart'],
   ],
   4: [
     ['Asha investigates spending', 'Gemini chooses the tools. PostgreSQL supplies the figures.', 'chart'],

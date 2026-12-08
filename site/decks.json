@@ -33,7 +33,7 @@
   {
     "slug": "angular-agentic-ui-02",
     "source": "angular-agentic-ui/session-2.md",
-    "title": "Dynamically rendering structured payloads as Angular components",
+    "title": "Dynamic Angular components and user actions",
     "subtitle": "Session 2 of 4",
     "event": "Agentic UI with Angular",
     "cover": "cover-02.jpg",
@@ -42,7 +42,7 @@
   {
     "slug": "angular-agentic-ui-03",
     "source": "angular-agentic-ui/session-3.md",
-    "title": "Capturing user interactions and feeding state back into the AI loop",
+    "title": "JSON Render in Angular",
     "subtitle": "Session 3 of 4",
     "event": "Agentic UI with Angular",
     "cover": "cover-03.jpg",
@@ -51,7 +51,7 @@
   {
     "slug": "angular-agentic-ui-04",
     "source": "angular-agentic-ui/session-4.md",
-    "title": "Exploring JSON Render, A2UI, safety guardrails, and production readiness",
+    "title": "A2UI surfaces and actions in Angular",
     "subtitle": "Session 4 of 4",
     "event": "Agentic UI with Angular",
     "cover": "cover-04.jpg",

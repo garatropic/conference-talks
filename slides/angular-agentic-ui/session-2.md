@@ -2,7 +2,7 @@
 theme: default
 layout: default
 colorSchema: light
-title: Dynamically rendering structured payloads as Angular components
+title: Dynamic Angular components and user actions
 author: Maina Wycliffe
 info: Agentic UI with Angular · Session 2 of 4
 aspectRatio: 16/9
@@ -16,7 +16,7 @@ fonts:
   mono: Menlo
 ---
 
-<ShopCover :part="2" title="Dynamically rendering structured payloads as Angular components" />
+<ShopCover :part="2" title="Dynamic Angular components and user actions" />
 
 ---
 
@@ -211,22 +211,99 @@ afterRenderEffect({
 <ShopPreview view="stock" />
 </div>
 
-<!-- 34–41. NgComponentOutlet gives the host the rendered instance. Subscribe after render so the chart instance is available, then clean up the subscription when the reply changes or the host is destroyed. Use the keyboard to choose Stock and inspect the resulting DataTable reply. -->
+<!-- 34–39. NgComponentOutlet gives the host the rendered instance. Subscribe after render so the chart instance is available, then clean up the subscription when the reply changes or the host is destroyed. Use the keyboard to choose Stock and inspect the resulting DataTable reply. -->
 
 ---
+class: workshop-code component-walkthrough
+---
 
-# Asha needs to restock rice
+# The click becomes the next turn
 
-<div class="scene-grid balanced">
-  <div class="stack">
-    <p>Ask which products need replenishing, then compare rice suppliers.</p>
-    <p class="question">What should Asha check before approving this order?</p>
-    <p v-click class="notice">Check the supplier, quantity, unit price, and total.</p>
-  </div>
-  <ShopPreview view="approval" />
+<p class="label"><a href="https://github.com/skein-js/angular-a2ui-demo/blob/main/libs/chat-ui/src/chat.ts">chat.ts</a> · Excerpt</p>
+
+<div class="scene-grid reversed">
+<div>
+
+<!-- demo-source: libs/chat-ui/src/chat.ts -->
+```ts {1|2-6|all}
+request: {
+  renderer: this.format(),
+  requestId: crypto.randomUUID(),
+  turn: { kind: 'category', detail: parsed.data },
+},
+```
+
+<p>The agent gets the category, month, and reply ID. It checks the chart and looks up the Stock entries.</p>
+
+</div>
+<ShopPreview view="stock" />
 </div>
 
-<!-- 41–54. Run Low stock, Compare rice suppliers, and Draft rice order. Leave the approval card open. The chart and the proposal are attachments in the conversation. -->
+<!-- 39–44. Show the request in the inspector, then open the graph’s start node. It checks the reply ID and month before returning the requested category to the model as a human message. The chart and table are part of the same thread. -->
+
+---
+class: workshop-code component-walkthrough
+---
+
+# What if Asha closes the tab?
+
+<p class="label"><a href="https://github.com/skein-js/angular-a2ui-demo/blob/main/libs/chat-ui/src/chat.ts">chat.ts</a> · LangChain Angular SDK</p>
+
+<div class="scene-grid reversed">
+<div>
+
+<!-- demo-source: libs/chat-ui/src/chat.ts -->
+```ts {1-6|7-12|all}
+private readonly stream =
+  injectStream<{ request: ChatRequest }>({
+    assistantId: 'shop',
+    apiUrl: skeinUrl,
+    fetch: shopFetch,
+    threadId: this.threadId,
+    optimistic: false,
+    onThreadId: (id) => {
+      this.threadId.set(id);
+      localStorage.setItem(this.storageKey, id);
+    },
+  });
+```
+
+<p>Angular connects directly to Skein. Redis queues the run and PostgreSQL saves the thread.</p>
+
+</div>
+<ShopFlow scene="queue" />
+</div>
+
+<!-- 44–49. Choose Stock again from a fresh chart and reload the tab as the request runs. On reopen, match the saved thread ID to the Stock table. -->
+
+---
+class: workshop-code component-walkthrough
+---
+
+# The rice order waits for Asha
+
+<p class="label"><a href="https://github.com/skein-js/angular-a2ui-demo/blob/main/apps/expense-agent/src/graph.ts">graph.ts</a> · Approval excerpt</p>
+
+<div class="scene-grid reversed">
+<div>
+
+<!-- demo-source: apps/expense-agent/src/graph.ts -->
+```ts {1-2|3-6|all}
+const choice = decision.parse(
+  interrupt({
+    approvalId: pending.approvalId,
+    title: pending.title,
+    details: pending.details,
+  }),
+);
+```
+
+<p>The returned approval ID must match the pending proposal.</p>
+</div>
+<ShopPreview view="approval" />
+</div>
+
+<!-- 49–55. Run Low stock, Compare rice suppliers, and Draft rice order. Match the supplier, quantity, and KSh 6,720 total to the interrupt payload. Leave the proposal visible for the handoff. -->
 
 ---
 layout: center
@@ -234,12 +311,12 @@ layout: center
 
 <ThankYou :part="2" />
 
-<!-- 54–58. Take questions and share the demo source. -->
+<!-- 55–58. Take questions and share the demo source. -->
 
 ---
 clicks: 2
 ---
 
-<ShopHandoff :part="2" title="From a click to the next agent turn" />
+<ShopHandoff :part="2" title="Next, render the same reply from JSON" />
 
-<!-- 58–60. Replay the three steps. The next session traces the same action through json-render and a queued run. -->
+<!-- 58–60. Replay the steps. The next session packages the same data and action as a JSON Render spec. -->

@@ -29,7 +29,7 @@ const scenes = {
   queue: {
     title: 'Asha reopens the chat',
     rows: [
-      ['Show Stock', 'Skein queues the request'],
+      ['Asha clicks Stock', 'Skein queues the request'],
       ['Browser disconnects', 'The worker can still finish the run'],
       ['Chat reopens', 'The Stock table is restored'],
     ],
