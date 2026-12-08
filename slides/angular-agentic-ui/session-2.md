@@ -84,7 +84,7 @@ clicks: 2
 class: workshop-code component-walkthrough
 ---
 
-# Connect Angular to the shop graph
+# Serve the shop graph with Skein JS
 
 <div class="scene-grid reversed">
 <div>
@@ -102,19 +102,74 @@ class: workshop-code component-walkthrough
 
 <div class="notice component-steps" aria-live="polite">
   <p v-if="$clicks === 0">The path points to <code>graph.ts</code>. The suffix names the <code>graph</code> export Skein loads.</p>
-  <p v-else>Run <code>pnpm dev:agent</code>. The Angular SDK uses <code>shop</code> as its assistant ID.</p>
+  <p v-else>Skein registers that export under <code>shop</code>, the ID clients use to request a run.</p>
 </div>
 
 </div>
 <div class="stack">
-  <span class="label">Angular SDK</span>
-  <p>Connects to <code>127.0.0.1:2024</code> and requests <code>shop</code>.</p>
-  <span class="label">Skein JS</span>
-  <p>Loads the <code>graph</code> export as <code>shop</code>.</p>
+  <span class="label">Start the local server</span>
+  <p><code>pnpm dev:agent</code></p>
+  <p>Skein serves the graph API at <code>127.0.0.1:2024</code>.</p>
 </div>
 </div>
 
-<!-- 13–15. Match shop in langgraph.json to assistantId in the shared Angular chat. The file names an existing LangGraph export. The dev command selects Redis for the queue and PostgreSQL for storage. -->
+<!-- 13–14. The file names an existing LangGraph export. The dev command starts Skein with Redis for the queue and PostgreSQL for storage. -->
+
+---
+class: workshop-code component-walkthrough
+---
+
+# Connect Angular to the shop graph
+
+<div class="scene-grid" style="grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr)">
+<div>
+<p class="label"><a href="https://github.com/skein-js/angular-a2ui-demo/blob/main/libs/chat-ui/src/chat.ts">chat.ts</a> · LangChain Angular SDK</p>
+
+<!-- demo-source: libs/chat-ui/src/chat.ts -->
+```ts {4|2-3,5|none}{at:1}
+private readonly stream =
+  injectStream<{ request: ChatRequest }>({
+    assistantId: 'shop',
+    apiUrl: skeinUrl,
+    fetch: shopFetch,
+    threadId: this.threadId,
+    optimistic: false,
+    onThreadId: (id) => {
+      this.threadId.set(id);
+      localStorage.setItem(this.storageKey, id);
+    },
+  });
+```
+
+</div>
+<div>
+<p class="label"><a href="https://github.com/skein-js/angular-a2ui-demo/blob/main/libs/chat-ui/src/shop-stream.ts">shop-stream.ts</a> · Local API URL</p>
+
+<!-- demo-source: libs/chat-ui/src/shop-stream.ts -->
+```ts {1-2|none|none}{at:1}
+export const skeinUrl =
+  'http://127.0.0.1:2024';
+```
+
+<p class="label"><a href="https://github.com/skein-js/angular-a2ui-demo/blob/main/libs/chat-ui/src/chat.ts">chat.ts</a> · Send a turn</p>
+
+<!-- demo-source: libs/chat-ui/src/chat.ts -->
+```ts {none|none|1-3}{at:1}
+await this.stream.submit({
+  request: operation.request,
+});
+```
+
+</div>
+</div>
+
+<div class="notice component-steps" aria-live="polite">
+  <p v-if="$clicks === 0"><code>apiUrl</code> points the Angular SDK at the running Skein server.</p>
+  <p v-else-if="$clicks === 1"><code>injectStream</code> from <code>@langchain/angular</code> targets <code>shop</code>, the ID from <code>langgraph.json</code>. The demo’s <code>shopFetch</code> adds rules for when a turn can start.</p>
+  <p v-else>When Asha sends her question, <code>submit</code> starts a run. Chat reads the saved reply from the same thread.</p>
+</div>
+
+<!-- 14–16. Show the HTTP endpoint and assistantId together. Submit sends the typed request through the SDK. shopFetch keeps the SDK transport and adds thread status guards for new turns and approval decisions. -->
 
 ---
 
@@ -131,7 +186,7 @@ class: workshop-code component-walkthrough
   <ShopFlow scene="calculate" />
 </div>
 
-<!-- 15–17. In the browser, use the query trace and the wire reply together. Gemini chooses the view. The expense query and percentage calculation supply the numbers. -->
+<!-- 16–17. In the browser, use the query trace and the wire reply together. Gemini chooses the view. The expense query and percentage calculation supply the numbers. -->
 
 ---
 clicks: 2
@@ -590,31 +645,34 @@ class: workshop-code component-walkthrough
 
 # What if Asha closes the tab?
 
-<p class="label"><a href="https://github.com/skein-js/angular-a2ui-demo/blob/main/libs/chat-ui/src/chat.ts">chat.ts</a> · LangChain Angular SDK</p>
+<p class="label"><a href="https://github.com/skein-js/angular-a2ui-demo/blob/main/libs/chat-ui/src/chat.ts">chat.ts</a> · Save and restore the thread ID</p>
 
 <div class="scene-grid reversed">
 <div>
 
 <!-- demo-source: libs/chat-ui/src/chat.ts -->
-```ts {2-5|8-11|6}
-private readonly stream =
-  injectStream<{ request: ChatRequest }>({
-    assistantId: 'shop',
-    apiUrl: skeinUrl,
-    fetch: shopFetch,
-    threadId: this.threadId,
-    optimistic: false,
-    onThreadId: (id) => {
-      this.threadId.set(id);
-      localStorage.setItem(this.storageKey, id);
-    },
-  });
+```ts {1-4|none|none}{at:1}
+onThreadId: (id) => {
+  this.threadId.set(id);
+  localStorage.setItem(this.storageKey, id);
+}
+```
+
+<!-- demo-source: libs/chat-ui/src/chat.ts -->
+```ts {none|1-3|4-5}{at:1}
+ngOnInit() {
+  const saved = localStorage.getItem(this.storageKey);
+  if (saved) {
+    this.threadId.set(saved);
+    void this.restore(saved);
+  }
+}
 ```
 
 <div class="notice component-steps" aria-live="polite">
-  <p v-if="$clicks === 0">The SDK connects to Skein’s <code>shop</code> assistant. The queued run can finish after Asha closes the tab.</p>
-  <p v-else-if="$clicks === 1">When Skein assigns a thread ID, Angular saves it in <code>localStorage</code>.</p>
-  <p v-else>On reopen, chat uses that ID to fetch the saved thread and show the Stock table.</p>
+  <p v-if="$clicks === 0">When the SDK receives a thread ID, chat saves it in <code>localStorage</code>.</p>
+  <p v-else-if="$clicks === 1">When Asha reopens the chat, Angular looks up the ID it saved.</p>
+  <p v-else><code>restore</code> loads the same thread from Skein and shows the Stock table once the queued run finishes.</p>
 </div>
 
 </div>
