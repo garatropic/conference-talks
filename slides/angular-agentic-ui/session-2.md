@@ -348,7 +348,7 @@ class: workshop-code component-walkthrough
 <div>
 
 <!-- demo-source: apps/angular-native/src/app/native-result.ts -->
-```ts {1|2-7|all}
+```ts {1-2|3-8|11}
 const selection = chart.categorySelected.subscribe(
   (category) => {
     this.nativeUi.publish({
@@ -361,6 +361,12 @@ const selection = chart.categorySelected.subscribe(
 );
 onCleanup(() => selection.unsubscribe());
 ```
+
+<div class="notice" aria-live="polite">
+  <p v-if="$clicks === 0">The host listens for <code>categorySelected</code>. When Asha clicks Stock, the chart emits that category.</p>
+  <p v-else-if="$clicks === 1">The host publishes <code>open_category</code> with Stock, November, and the reply ID so the agent can check which chart the click came from.</p>
+  <p v-else>The host unsubscribes before the effect reruns or the host is destroyed. This prevents duplicate listeners.</p>
+</div>
 
 </div>
 <ShopPreview view="stock" />
