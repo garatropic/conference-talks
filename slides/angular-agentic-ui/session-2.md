@@ -32,7 +32,7 @@ fonts:
 
 <ShopDemoLink renderer="Native Angular" :port="4200" />
 
-<!-- 00–10. Open the native app and click November expenses. Point out the inline chart and the figures in the side rail. Open Inspect messages and find monthly_expenses. -->
+<!-- 00–10. Open the native app and click November expenses. Point out the inline chart and the figures in the side rail. Open Inspect messages and find monthly_expenses. The earlier flight demo used the same pattern to switch from FlightComparisonCard to SeatMapCard. -->
 
 ---
 
@@ -78,13 +78,38 @@ class: workshop-code
   <ShopPreview selected />
 </div>
 
-<!-- 15–20. The slide excerpt shows one category. The running trace shows all four. Attribute the 55% display to formatting the numeric share. -->
+<!-- 15–19. The slide excerpt shows one category. The running trace shows all four. Attribute the 55% display to formatting the numeric share. -->
 
 ---
 class: workshop-code component-walkthrough
 ---
 
-# Check the amount before drawing
+# The component catalogue
+
+<div class="scene-grid balanced">
+<div class="stack">
+<p class="label"><a href="https://github.com/skein-js/angular-a2ui-demo/blob/main/apps/angular-native/src/app/native-result.ts">native-result.ts</a> · Reply key → Angular class</p>
+
+```ts {2|3|4}
+const registry = {
+  ExpenseChart: ExpenseChart,
+  DataTable: DataTable,
+  ApprovalSummary: ApprovalSummary,
+};
+```
+
+<p>The app looks up the reply’s component key in this map.</p>
+</div>
+<ShopCataloguePreview />
+</div>
+
+<!-- 19–24. Advance through the three replies. The map expands the source’s object shorthand to show the reply key and the class. In the inspector, match the value of component to the highlighted key. The earlier flight demo used a two-entry map. -->
+
+---
+class: workshop-code component-walkthrough
+---
+
+# Validate the key and the amount
 
 <p class="label"><a href="https://github.com/skein-js/angular-a2ui-demo/blob/main/apps/angular-native/src/app/native-result.ts">native-result.ts</a> · Excerpt</p>
 
@@ -105,7 +130,37 @@ const decoded = view.parse({
 <div v-click><ShopFlow scene="validate" /></div>
 </div>
 
-<!-- 20–29. Ask the audience to predict what the numeric schema does with the display string. Reveal the parse call, then open the approved component registry. -->
+<!-- 24–28. native.parse checks the component key against the catalogue’s supported keys. The second parse validates the data shape for that component. Ask the audience what happens to a formatted amount. -->
+
+---
+class: workshop-code component-walkthrough
+---
+
+# Angular mounts the chart in chat
+
+<p class="label"><a href="https://github.com/skein-js/angular-a2ui-demo/blob/main/apps/angular-native/src/app/native-result.ts">native-result.ts</a> · Mount excerpt</p>
+
+<div class="scene-grid reversed">
+<div>
+
+```ts {1-2|3-5|6-9|all}
+const outlet = this.outlet();
+outlet.clear();
+const bindings = [
+  inputBinding('data', () => decoded.data),
+];
+outlet.createComponent<unknown>(
+  registry[instruction.component],
+  { bindings },
+);
+```
+
+<p>Angular reads <code>#outlet</code> as a <code>ViewContainerRef</code>.</p>
+</div>
+<ShopPreview />
+</div>
+
+<!-- 28–34. Locate #outlet and viewChild.required in the source. Trace the data input and the validated reply key into createComponent. The complete chart path also binds interactive and categorySelected. -->
 
 ---
 class: workshop-code component-walkthrough
@@ -118,10 +173,7 @@ class: workshop-code component-walkthrough
 <div class="scene-grid reversed">
 <div>
 
-```ts {1-3|4-15|16-18|all}
-const bindings = [
-  inputBinding('data', () => decoded.data),
-];
+```ts {1-3|4-11|all}
 if (decoded.kind === 'breakdown') {
   bindings.push(outputBinding(
     'categorySelected', category => {
@@ -134,16 +186,14 @@ if (decoded.kind === 'breakdown') {
     },
   ));
 }
-outlet.createComponent<unknown>(
-  registry[instruction.component], { bindings },
-);
 ```
 
+<p>The chart emits a category. The app sends it back as a chat action.</p>
 </div>
 <ShopPreview view="stock" />
 </div>
 
-<!-- 29–41. Open the complete handler in the source. Show the chart inline, use the keyboard to choose Stock, and inspect the resulting action and rows. The slide focuses on the data input and the category output. The complete source also binds whether the chart is interactive. -->
+<!-- 34–41. Open the complete handler in the source. Use the keyboard to choose Stock and inspect the resulting DataTable reply. Point back to the same component map. -->
 
 ---
 
