@@ -3,8 +3,8 @@ import { computed, ref } from 'vue'
 import { flightSearchResponse } from '../fixtures/contract'
 import { search } from '../fixtures/scenario'
 
-const original = search.instruction.props.flights[0]
-const budget = search.instruction.props.highlightUnder
+const original = search.instruction.inputs.flights[0]
+const budget = search.instruction.inputs.highlightUnder
 const input = ref(String(original.price))
 const result = ref<{ schema: boolean; budget: boolean | null } | null>(null)
 const value = computed(() => input.value.trim() !== '' && Number.isFinite(Number(input.value))
@@ -13,12 +13,12 @@ const value = computed(() => input.value.trim() !== '' && Number.isFinite(Number
 
 function check() {
   const { instruction } = search
-  const [, ...otherFlights] = instruction.props.flights
+  const [, ...otherFlights] = instruction.inputs.flights
   const fixture = {
     ...search,
     instruction: {
       ...instruction,
-      props: { ...instruction.props, flights: [{ ...original, price: value.value }, ...otherFlights] },
+      inputs: { ...instruction.inputs, flights: [{ ...original, price: value.value }, ...otherFlights] },
     },
   }
   const parsed = flightSearchResponse.safeParse(fixture)

@@ -77,7 +77,7 @@ export const outros: Record<1 | 2 | 3 | 4, Outro> = {
     frames: [
       { heading: 'Asha asks for a morning flight', detail: 'Her request and travel date give the app enough information to search.',
         view: { kind: 'figures', label: 'Asha’s request', fields: [
-          { label: 'Route and date', value: 'Nairobi → Mombasa · ' + dateLabel(search.instruction.props.date), icon: 'flight' },
+          { label: 'Route and date', value: 'Nairobi → Mombasa · ' + dateLabel(search.instruction.inputs.date), icon: 'flight' },
           { label: 'Time and budget', value: 'Before noon · Under KSh 8,000', icon: 'calendar' },
         ] } },
       { heading: 'The checked reply becomes a card', detail: 'The renderer uses its catalog to display the two morning fares.',

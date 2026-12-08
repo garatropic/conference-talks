@@ -5,6 +5,7 @@
     "experimentalDecorators": true,
     "module": "preserve",
     "moduleResolution": "bundler",
+    "paths": { "zod": ["./node_modules/zod"] },
     "resolveJsonModule": true,
     "target": "ES2022",
     "lib": ["ES2022", "DOM"]

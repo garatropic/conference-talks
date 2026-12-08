@@ -6,13 +6,13 @@ import jambojetSeats from './jambojet-seats.json'
 export { askDate, search }
 export const request = 'I’m looking for a morning flight from Nairobi to Mombasa for under KSh 8,000.'
 export const dateAnswer = 'Friday, 18 December.'
-export const flights = search.instruction.props.flights
+export const flights = search.instruction.inputs.flights
 export const selectedFlight = flights[1]
 export const seatMaps = [jambojetSeats, kenyaAirwaysSeats]
 
 export type Flight = (typeof flights)[number]
-export type FlightSearchData = typeof search.instruction.props
-export type SeatMapData = typeof kenyaAirwaysSeats.instruction.props
+export type FlightSearchData = typeof search.instruction.inputs
+export type SeatMapData = typeof kenyaAirwaysSeats.instruction.inputs
 
 const money = new Intl.NumberFormat('en-KE')
 const date = new Intl.DateTimeFormat('en-GB', {
@@ -32,5 +32,5 @@ export function timeLabel(time: string) {
 }
 
 export function seatMapFor(flightId: string) {
-  return seatMaps.find(({ instruction }) => instruction.props.flightId === flightId)
+  return seatMaps.find(({ instruction }) => instruction.inputs.flightId === flightId)
 }

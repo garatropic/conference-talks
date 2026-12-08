@@ -39,7 +39,75 @@ fonts:
 </div>
 
 <!--
-02–05. Recap one step from each session. Use the same seat map from the end of Session 3. Today we replay the same choice with A2UI, then look at how json-render describes the action.
+02–04. Recap one step from each session. Use the same seat map from the end of Session 3. Today we replay the same choice with A2UI, then look at how json-render describes the action.
+-->
+
+---
+
+# A server rule chooses the card
+
+<p class="subtitle">Asha searches for morning flights and gets two matches.</p>
+
+<div class="scene-grid reply-example">
+  <div class="stack">
+    <span class="label">A rule on the server</span>
+    <div class="notice"><p>When there are matches, return a flight comparison card.</p></div>
+    <div v-click="1" class="stack">
+      <span class="label">The app’s custom JSON · excerpt</span>
+      <pre class="code-box reply-json"><code>{
+  "component": "FlightComparisonCard",
+  "inputs": {
+    "flights": [{ "id": "KQ-312" }]
+  }
+}</code></pre>
+    </div>
+  </div>
+  <div v-click="1">
+    <FlightCard />
+    <p class="story-caption">Angular looks up the card and renders it with the flight data.</p>
+  </div>
+</div>
+
+<!--
+04–06. Reuse Asha’s search to show a server-driven UI. This illustration uses a fixed server rule and the workshop’s custom response shape. [Click 1] The rule chooses a card, and the client already understands how to render that component. The server can choose a different supported card for a different state.
+-->
+
+---
+
+# An A2UI view updates after a click
+
+<p class="subtitle">Asha opens the comparison and selects View seats on the 10:40 flight.</p>
+
+<div class="scene-grid payload-grid">
+  <div class="stack">
+    <div>
+      <span class="label">The assistant opens the flights view</span>
+      <pre class="code-box compact"><code>"createSurface": {
+  "surfaceId": "flights"
+}</code></pre>
+    </div>
+    <div v-click="1">
+      <span class="label">The button sends an action</span>
+      <pre class="code-box compact"><code>"name": "view_seats",
+"context": {
+  "flightId": "KQ-312"
+}</code></pre>
+    </div>
+  </div>
+  <div class="story-illustration">
+    <div v-click.hide="2"><FlightCard highlighted="KQ-312" /></div>
+    <div v-click="2"><SeatMap /></div>
+  </div>
+</div>
+
+<p v-click="2" class="source-label">A2UI describes the view, carries the action back, and lets the assistant update the same view.</p>
+
+<!--
+06–08. Use the same flight search to connect A2UI to server-driven UI. The app starts with a catalog it supports, and A2UI messages create the flights view and add its contents. [Click 1] Asha’s button press sends the flight ID in an action. [Click 2] The next message changes the same view to show seat availability after the server checks the choice. A2UI can carry a view authored in advance or generated at request time. The card on screen is an illustration. We use those saved v1.0 messages in the live renderer next.
+
+Sources: https://a2ui.org/concepts/overview/
+https://a2ui.org/concepts/actions-and-functions/
+Workshop example: fixtures/a2ui-v1.jsonl
 -->
 
 ---
@@ -61,7 +129,7 @@ fonts:
 <p class="source-label"><a href="https://github.com/garatropic/conference-talks/tree/main/slides/angular-agentic-ui#angular-demo">Workshop source and setup</a></p>
 
 <!--
-05–09. Open both tabs of the Angular demo. Keep the message trace on screen. Follow KQ-312 on both sides and point out that the Basic Catalog shows seats as rows. Reset both views with Back to results before the code walkthrough.
+08–12. Open both tabs of the Angular demo. Keep the message trace on screen. Follow KQ-312 on both sides and point out that the Basic Catalog shows seats as rows. Reset both views with Back to results before the code walkthrough.
 -->
 
 ---
@@ -78,7 +146,7 @@ class: workshop-code
 <p class="source-label">Open <code>fixtures/json-render-example.json</code> and match its element types to the registry.</p>
 
 <!--
-09–16. Follow the root FlightComparison and its early and late FlightRow children in the received spec. Match them to the registered Angular classes. The library is Garatropic’s Angular adapter for json-render. Use the visible app as the result once the spec and registry are connected.
+12–17. Follow the root FlightComparison and its early and late FlightRow children in the received spec. Match them to the registered Angular classes. The library is Garatropic’s Angular adapter for json-render. The spec calls its data props. The adapter maps that data to Angular inputs. Use the visible app as the result once the spec and registry are connected.
 
 Source: https://github.com/garatropic/ng-json-render
 -->
@@ -98,7 +166,7 @@ class: workshop-code
 <<< @/renderer/json-render-demo.ts#json-render-selection ts
 
 <!--
-16–23. Click View seats in json-render and follow selected, the press binding, and the view_seats handler. In the saved spec, on.press maps the event name to the action name. In this Angular adapter, the emitted component payload supplies flightId. Point to the new SeatMap spec in the trace.
+17–23. Click View seats in json-render and follow selected, the press binding, and the view_seats handler. In the saved spec, on.press maps the event name to the action name. In this Angular adapter, the emitted component payload supplies flightId. Point to the new SeatMap spec in the trace.
 
 Source: https://github.com/garatropic/ng-json-render#actions
 -->
@@ -206,7 +274,7 @@ Optional in-deck fallback. View seats on KQ-312 and follow the same ID to the se
 <div class="notice vspace"><h2>Keep recovery usable</h2><p>Keep the choice visible, explain what failed, and offer the next step.</p></div>
 
 <!--
-52–54. Ask the group which check caught each exercise failure. Mention duplicate actions, stale selections, missing props, data minimization in logs, and reaching the recovery action with a keyboard. The exercise uses simulated data.
+52–54. Ask the group which check caught each exercise failure. Mention duplicate actions, stale selections, missing component inputs, data minimization in logs, and reaching the recovery action with a keyboard. The exercise uses simulated data.
 -->
 
 ---
@@ -223,7 +291,7 @@ clicks: 3
 layout: center
 ---
 
-<ThankYou />
+<ThankYou :part="4" />
 
 <!--
 56–60. Thank everyone for joining the series. Take questions and share the workshop app and sample fixtures.

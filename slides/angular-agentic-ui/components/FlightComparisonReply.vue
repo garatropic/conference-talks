@@ -13,7 +13,7 @@ const selected = ref(selectedFlight.id)
 const chosen = computed(() => flights.find(flight => flight.id === selected.value) ?? selectedFlight)
 const reply = computed(() => seatMapFor(chosen.value.id)?.instruction)
 const availableRows = computed(() => {
-  const { occupied = [], seatsPerRow = 6 } = reply.value?.props ?? {}
+  const { occupied = [], seatsPerRow = 6 } = reply.value?.inputs ?? {}
   return [10, 11, 12].map(row => ({
     row,
     seats: [...'ABCDEF'].slice(0, seatsPerRow).map(letter => row + letter).filter(seat => !occupied.includes(seat)).join(', '),

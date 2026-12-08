@@ -9,12 +9,12 @@ import { FlightRow } from './flight-row';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <!-- #region json-render-row -->
-    <demo-flight-row [flight]="props()"
+    <demo-flight-row [flight]="flight()"
       (selected)="context.emit('press', { flightId: $event })" />
     <!-- #endregion json-render-row -->
   `,
 })
 export class JsonFlightRow {
-  readonly props = input.required<Flight>();
+  readonly flight = input.required<Flight>({ alias: 'props' });
   protected readonly context = inject(JR_CONTEXT);
 }

@@ -8,7 +8,7 @@ withDefaults(defineProps<{
   pending?: boolean
   highlighted?: string
   showPrice?: boolean
-}>(), { data: () => search.instruction.props, buttons: true, showPrice: true })
+}>(), { data: () => search.instruction.inputs, buttons: true, showPrice: true })
 
 const emit = defineEmits<{ select: [flightId: string] }>()
 </script>

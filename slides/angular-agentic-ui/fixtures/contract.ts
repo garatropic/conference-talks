@@ -12,7 +12,7 @@ const flight = z.object({
 })
 // #endregion flight-shape
 
-// The workshop uses the text and flight comparison branches of the pinned demo schema.
+// The workshop reply carries either text or inputs for a flight comparison component.
 export const flightSearchResponse = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('text'), text: z.string() }),
   z.object({
@@ -20,7 +20,7 @@ export const flightSearchResponse = z.discriminatedUnion('kind', [
     instruction: z.object({
       component: z.literal('FlightComparisonCard'),
       message: z.string(),
-      props: z.object({
+      inputs: z.object({
         origin: z.string(),
         destination: z.string(),
         date: z.string(),
@@ -36,7 +36,7 @@ export const seatMapResponse = z.object({
   instruction: z.object({
     component: z.literal('SeatMapCard'),
     message: z.string(),
-    props: z.object({
+    inputs: z.object({
       flightId: z.string(),
       rows: z.number().int().positive(),
       seatsPerRow: z.number().int().min(1).max(6),

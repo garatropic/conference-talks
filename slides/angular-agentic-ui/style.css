@@ -137,6 +137,8 @@
 .scene-grid.balanced { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 .scene-grid.payload-grid { grid-template-columns: minmax(0, .72fr) minmax(0, 1.28fr); }
 .scene-grid.reversed { grid-template-columns: minmax(0, 1.3fr) minmax(0, .7fr); }
+.scene-grid.reply-example { grid-template-columns: 356px minmax(0, 1fr); }
+.reply-example .flight-row { grid-template-columns: minmax(0, 1fr) repeat(2, max-content) auto; }
 
 .chat-scene { display: grid; gap: 14px; align-content: start; }
 .chat-bubble { padding: 13px 16px; border-radius: 16px 16px 16px 5px; font-size: 23px; }
@@ -290,6 +292,16 @@ button.flight-button:hover { background: #45136c; }
   line-height: 1.3;
 }
 .slidev-layout .code-box.compact { font-size: 17px; }
+.slidev-layout .code-box.reply-json { padding: 10px 13px; font-size: 14px; line-height: 1.24; white-space: pre; }
+.slidev-layout .model-input-flow {
+  grid-template-columns: minmax(0, .85fr) minmax(0, 1.2fr) minmax(0, 1fr);
+  margin: 20px 0 0;
+  padding: 0;
+}
+.model-input-flow li { display: grid; align-content: start; gap: 12px; }
+.slidev-layout .model-input-flow .code-box { padding: 8px 10px; }
+.model-input-flow .notice { padding: 12px; }
+.model-input-flow .flight-button { margin-top: 7px; }
 .code-box code, .lab-code code, .event-trace code { font-family: ui-monospace, Menlo, Consolas, monospace; }
 .code-box mark, .lab-code mark { background: #f7ccef; color: #301744; padding: 0 3px; border-radius: 3px; }
 .code-step { background: #f4ecfb; border-radius: 12px; padding: 13px 16px; }

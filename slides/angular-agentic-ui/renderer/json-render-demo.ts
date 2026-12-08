@@ -63,7 +63,7 @@ export class JsonRenderDemo {
 
     const nextSpec: Spec = {
       root: 'seats',
-      elements: { seats: { type: 'SeatMap', props: response.instruction.props } },
+      elements: { seats: { type: 'SeatMap', props: response.instruction.inputs } },
     };
     if (!validateSpec(nextSpec).valid) {
       this.status.set('We couldn’t display this seat map.');

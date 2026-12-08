@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useSlidePlayback } from '../composables/useSlidePlayback'
+import { flightReplyExcerpt, seatReplyExcerpt } from '../content/reply-excerpts'
 import { dateAnswer, request, search, selectedFlight } from '../fixtures/scenario'
 import seatMapReply from '../fixtures/seat-map.json'
 import FlightCard from './FlightCard.vue'
@@ -13,13 +14,13 @@ const frames = [
   { title: 'Asha writes a prompt', detail: 'The app has her route, budget, and travel date.' },
   { title: 'Send the prompt', detail: 'Angular sends her message and the search details to the server.', packet: 'Prompt', direction: 'out' },
   { title: 'Receive structured JSON', detail: 'The assistant returns a card name and the two fares.', packet: 'JSON reply', direction: 'in',
-    excerpt: '"component": "' + cardName + '",\n"props": { "flights": [ … ] }' },
+    excerpt: flightReplyExcerpt, json: true },
   { title: 'Map and render the card', detail: 'Angular validates the reply, finds the component it knows, and passes the fields to it.',
     excerpt: cardName + '\n↓\nAngular component + flight inputs' },
-  { title: 'Send the card action', detail: 'Asha clicks View seats. The server checks that this flight is in her current results.', packet: 'Action', direction: 'out',
+  { title: 'Send the card action', detail: 'The card emits flightSelected. The app sends the flight ID for the server to check.', packet: 'Action', direction: 'out',
     excerpt: 'FLIGHT_SELECTED\nflightId: "' + selectedFlight.id + '"' },
   { title: 'Receive the next reply', detail: 'The server returns a seat-map reply for the same flight.', packet: 'Seat-map reply', direction: 'in',
-    excerpt: '"component": "' + seatReply.component + '",\n"flightId": "' + seatReply.props.flightId + '"' },
+    excerpt: seatReplyExcerpt(seatReply), json: true },
   { title: 'Update the screen', detail: 'Angular checks the flight ID and shows the seats for the flight Asha picked.' },
 ] as const
 
@@ -39,14 +40,15 @@ const frame = computed(() => frames[index.value])
       </div>
       <strong>Server and assistant</strong>
     </div>
-    <div class="scene-grid payload-grid walkthrough-body">
+    <div class="scene-grid reply-example walkthrough-body">
       <div aria-live="polite" class="walkthrough-copy">
         <Transition name="walkthrough-fade">
           <div :key="index" class="walkthrough-frame">
             <span class="label">Step {{ index + 1 }} of {{ frames.length }}</span>
             <h2>{{ frame.title }}</h2>
             <p>{{ frame.detail }}</p>
-            <pre v-if="'excerpt' in frame" class="code-box compact"><code>{{ frame.excerpt }}</code></pre>
+            <span v-if="'json' in frame" class="label">JSON reply · selected fields</span>
+            <pre v-if="'excerpt' in frame" class="code-box" :class="'json' in frame ? 'reply-json' : 'compact'"><code>{{ frame.excerpt }}</code></pre>
           </div>
         </Transition>
       </div>

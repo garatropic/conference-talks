@@ -14,7 +14,7 @@ type SeatState =
   | { kind: 'loading' | 'failed' | 'stale'; action: SeatAction }
   | { kind: 'ready'; action: SeatAction; reply: SeatReply };
 
-const flightSearch = search.instruction.props;
+const flightSearch = search.instruction.inputs;
 
 @Component({
   selector: 'demo-interaction',
@@ -34,12 +34,15 @@ const flightSearch = search.instruction.props;
       @let current = state();
       <p class="status" role="status">{{ status() }}</p>
       @if (current.kind === 'ready') {
-        <demo-seat-map-card [props]="current.reply.instruction.props" />
+        @let seats = current.reply.instruction.inputs;
+        <demo-seat-map-card [flightId]="seats.flightId" [rows]="seats.rows"
+          [seatsPerRow]="seats.seatsPerRow" [occupied]="seats.occupied" />
         <button type="button" class="secondary" (click)="showResults()">Back to results</button>
       } @else if (results().length) {
         <demo-flight-comparison-card [origin]="route.origin" [destination]="route.destination"
           [date]="submittedDate()" [highlightUnder]="route.highlightUnder"
-          [flights]="results()" [selectFlight]="viewSeats" [pending]="current.kind === 'loading'" />
+          [flights]="results()" [pending]="current.kind === 'loading'"
+          (flightSelected)="viewSeats($event)" />
         <div class="controls">
           @if (current.kind === 'failed') {
             <button type="button" (click)="viewSeats(current.action.flightId)">Try again</button>
@@ -135,7 +138,7 @@ export class InteractionDemo {
       // #region validate-seat-reply
       const parsed = seatMapResponse.safeParse(raw);
       if (!parsed.success
-        || parsed.data.instruction.props.flightId !== action.flightId) {
+        || parsed.data.instruction.inputs.flightId !== action.flightId) {
         this.state.set({ kind: 'failed', action });
         return;
       }

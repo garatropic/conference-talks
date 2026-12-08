@@ -149,6 +149,43 @@ clicks: 6
 
 ---
 
+# From a click to model input
+
+<p class="subtitle">Each model API accepts specific input types. Some models accept images or audio alongside text.</p>
+
+<ol class="flow-strip model-input-flow" style="--steps: 3">
+  <li>
+    <span class="label">Angular</span>
+    <h2>Asha clicks</h2>
+    <div class="notice"><strong>KQ-312</strong><p>Kenya Airways<br>10:40 departure</p><span class="flight-button example-button">View seats</span></div>
+  </li>
+  <li v-click="1">
+    <span class="flow-arrow" aria-hidden="true">→</span>
+    <span class="label">App event</span>
+    <h2>Capture the choice</h2>
+    <pre class="code-box reply-json"><code>{
+  "type": "FLIGHT_SELECTED",
+  "flightId": "KQ-312"
+}</code></pre>
+  </li>
+  <li v-click="2" class="flow-current">
+    <span class="flow-arrow" aria-hidden="true">→</span>
+    <span class="label">Model input · text</span>
+    <h2>Send the intent</h2>
+    <div class="notice"><p>“Show seats for flight KQ-312.”</p></div>
+  </li>
+</ol>
+
+<p v-click="2" class="source-label">The server validates the flight ID. If the model needs to continue the conversation, send the verified choice as text.</p>
+
+<!--
+20–22. Ask what the model needs to know about the click. [Click 1] Angular’s flightSelected output gives the app KQ-312, and the app sends a small event. The server checks that the flight belongs to Asha’s search. [Click 2] When the assistant needs another model turn, the server can turn that event into a user message. A simple seat lookup can go straight to the flight service. The workshop app plays saved replies locally.
+
+Source: https://ai.google.dev/gemini-api/docs/get-started
+-->
+
+---
+
 # What can an interactive reply do?
 
 <div class="response-examples">
@@ -179,7 +216,7 @@ clicks: 6
 <p v-click="2" class="source-label">A2UI can describe these views and send user actions back for the next reply.</p>
 
 <!--
-20–22. Start with a spending chart. It helps someone spot a pattern. [Click 1] Show a filter that changes the next request. [Click 2] Show a review card that keeps a person in charge of the decision. These are example interfaces. The app owns its catalog and the server checks permissions for an approval. A2UI provides messages for describing and updating a view and for sending a user action back. Sessions 2–4 build those pieces out.
+22–24. Start with a spending chart. It helps someone spot a pattern. [Click 1] Show a filter that changes the next request. [Click 2] Show a review card that keeps a person in charge of the decision. These are example interfaces. The app owns its catalog and the server checks permissions for an approval. A2UI provides messages for describing and updating a view and for sending a user action back. Sessions 2–4 build those pieces out.
 
 Source: https://a2ui.org/guides/client-integration/
 -->
@@ -190,12 +227,12 @@ clicks: 1
 
 # The component catalog in action
 
-<p class="subtitle">The JSON names a component from the catalog and supplies its data.</p>
+<p class="subtitle">The JSON names a component and supplies its inputs. The card emits an output when Asha selects a flight.</p>
 
 <ComponentCatalogTeaser />
 
 <!--
-22–25. Point to the two entries in the component catalog. Read the name and numeric price in the JSON excerpt, then point to the matching card. Click View seats. The saved reply names SeatMapCard and carries the selected flight ID. The lookup switches to the other component while the app stays on the same slide. The right arrow shows the KQ-312 example for the click-step PDF. The deck uses its own classroom format here. Session 2 shows the Angular implementation, and Session 4 compares it with an A2UI catalog.
+24–25. Point to the two entries in the component catalog. Read the name and numeric price in the JSON excerpt, then point to the matching card. Click View seats. The card’s output carries the flight ID. The saved reply names SeatMapCard and supplies its inputs. The right arrow shows the KQ-312 example for the click-step PDF. Session 2 shows the Angular implementation, and Session 4 compares it with an A2UI catalog.
 -->
 
 ---
@@ -205,21 +242,23 @@ clicks: 1
 <div class="scene-grid balanced">
   <div class="stack">
     <span class="label">The assistant asks for the date</span>
-    <pre class="code-box"><code>{
+    <pre class="code-box reply-json"><code>{
   "kind": "text",
   "text": "What date are you travelling?"
 }</code></pre>
   </div>
   <div v-click="1" class="stack">
     <span class="label">The assistant describes a comparison card</span>
-    <pre class="code-box compact"><code>{
+    <pre class="code-box reply-json"><code>{
   "kind": "component",
   "instruction": {
-    "component":
-      "FlightComparisonCard",
-    "message":
-      "Both flights fit your budget.",
-    "props": { … }
+    "component": "FlightComparisonCard",
+    "message": "Both flights fit your budget.",
+    "inputs": {
+      "flights": [
+        { "id": "JM-204", "price": 6800 }
+      ]
+    }
   }
 }</code></pre>
   </div>
@@ -230,7 +269,25 @@ clicks: 1
 <!--
 25–28. The response envelope can carry a text reply or a component instruction. [Click 1] A card reply contains a message alongside the data and component name. Use fixtures/ask-date.json and fixtures/flight-search.json for the exact machine-readable versions.
 
-Source: https://github.com/mainawycliffe/ng-a2ui/blob/bdb1b09253e6f9906b22bbaf78d8a07d6d6b4593/server/schema.ts
+Workshop schema: fixtures/contract.ts
+-->
+
+---
+class: workshop-code
+---
+
+# The Angular code behind the card
+
+<p class="label">renderer/views/flight-comparison-card.ts · Inputs</p>
+
+<<< @/renderer/views/flight-comparison-card.ts#card-inputs ts
+
+<p class="label">The template renders a row for each flight</p>
+
+<<< @/renderer/views/flight-comparison-card.ts#handle-selection html
+
+<!--
+28–30. The app displays the date question as text. For the component reply, point to inputs.flights in the JSON, then to the Angular flights input and the template’s loop. Each row gives the parent the clicked flight ID. The component emits flightSelected to the app. Session 2 shows the dynamic binding and Session 3 follows the output to the next reply.
 -->
 
 ---
@@ -254,74 +311,7 @@ Source: https://github.com/mainawycliffe/ng-a2ui/blob/bdb1b09253e6f9906b22bbaf78
 <p v-click="2" class="source-label">The schema expects a number. The card adds the currency label.</p>
 
 <!--
-28–30. Point to flight ID, time, and price in order. [Click 1] Show the row they become. The saved reply includes airline, arrival time, and duration. [Click 2] A number lets the app compare or format the price without parsing the display label.
--->
-
----
-
-# A server-driven flight card
-
-<p class="subtitle">Asha searches for morning flights and gets two matches.</p>
-
-<div class="scene-grid payload-grid">
-  <div class="stack">
-    <span class="label">A rule on the server</span>
-    <div class="notice"><p>When there are matches, return a flight comparison card.</p></div>
-    <div v-click="1" class="stack">
-      <span class="label">The app’s custom JSON · excerpt</span>
-      <pre class="code-box compact"><code>"component":
-  "FlightComparisonCard",
-"props": {
-  "flights": [ … ]
-}</code></pre>
-    </div>
-  </div>
-  <div v-click="1">
-    <FlightCard />
-    <p class="story-caption">Angular looks up the card and renders it with the flight data.</p>
-  </div>
-</div>
-
-<!--
-30–32. Reuse Asha’s search to show a server-driven UI. This illustration uses a fixed server rule and the workshop’s custom response shape. [Click 1] The rule chooses a card, and the client already understands how to render that component. The server can choose a different supported card for a different state.
--->
-
----
-
-# An A2UI view updates after a click
-
-<p class="subtitle">Asha opens the comparison and selects View seats on the 10:40 flight.</p>
-
-<div class="scene-grid payload-grid">
-  <div class="stack">
-    <div>
-      <span class="label">The assistant opens the flights view</span>
-      <pre class="code-box compact"><code>"createSurface": {
-  "surfaceId": "flights"
-}</code></pre>
-    </div>
-    <div v-click="1">
-      <span class="label">The button sends an action</span>
-      <pre class="code-box compact"><code>"name": "view_seats",
-"context": {
-  "flightId": "KQ-312"
-}</code></pre>
-    </div>
-  </div>
-  <div class="story-illustration">
-    <div v-click.hide="2"><FlightCard highlighted="KQ-312" /></div>
-    <div v-click="2"><SeatMap /></div>
-  </div>
-</div>
-
-<p v-click="2" class="source-label">A2UI describes the view, carries the action back, and lets the assistant update the same view.</p>
-
-<!--
-32–34. Use the same flight search to connect A2UI to server-driven UI. The app starts with a catalog it supports, and A2UI messages create the flights view and add its contents. [Click 1] Asha’s button press sends the flight ID in an action. [Click 2] The next message changes the same view to show seat availability after the server checks the choice. A2UI can carry a view authored in advance or generated at request time. The card on screen is an illustration. Session 4 opens the saved v1.0 messages and the pinned Angular renderer.
-
-Sources: https://a2ui.org/concepts/overview/
-https://a2ui.org/concepts/actions-and-functions/
-Workshop example: fixtures/a2ui-v1.jsonl
+30–31. Point to flight ID, time, and price in order. [Click 1] Show the row they become. The saved reply includes airline, arrival time, and duration. [Click 2] A number lets the app compare or format the price without parsing the display label.
 -->
 
 ---
@@ -357,7 +347,7 @@ Workshop example: fixtures/a2ui-v1.jsonl
 <p class="source-label">Workshop schema · The full response also checks the reply type and component name.</p>
 
 <!--
-34–40. Show the flight item schema from fixtures/contract.ts. Point to price and ask what happens if the reply contains the string KSh 6,800. [Click 1] Use the response schema to parse the incoming data. It checks the reply type, component name, and each flight. [Click 2] A numeric 8400 passes the schema, but is KSh 400 over Asha’s limit. The next slide tries both checks directly.
+31–39. Show the flight item schema from fixtures/contract.ts. Point to price and ask what happens if the reply contains the string KSh 6,800. [Click 1] Use the response schema to parse the incoming data. It checks the reply type, component name, and each flight. [Click 2] A numeric 8400 passes the schema, but is KSh 400 over Asha’s limit. The next slide tries both checks directly.
 -->
 
 ---
@@ -379,7 +369,7 @@ Workshop example: fixtures/a2ui-v1.jsonl
 </div>
 
 <!--
-40–46. Pause for predictions before clicking. For the live version, type each example into the field and press Check the reply. The lab changes one price in a copy of the saved response and runs Zod; the budget check uses the original request. [Click 1] Reveal the three answers for the recording and PDF. Attendees can also download the fixture and inspect it during the practice block.
+39–48. Pause for predictions before clicking. For the live version, type each example into the field and press Check the reply. The lab changes one price in a copy of the saved response and runs Zod; the budget check uses the original request. [Click 1] Reveal the three answers for the recording and PDF. Attendees can also download the fixture and inspect it during the practice block.
 -->
 
 ---
@@ -396,7 +386,7 @@ Workshop example: fixtures/a2ui-v1.jsonl
 </div>
 
 <!--
-46–53. Run an optional practice: use the local lab or copy the saved fixture and ask what changes if one price is a string. If people work only in chat, take their predictions and answer on screen. Return to the original fixture before ending.
+48–53. Run an optional practice: use the local lab or copy the saved fixture and ask what changes if one price is a string. If people work only in chat, take their predictions and answer on screen. Return to the original fixture before ending.
 Session 2 opens with the same fixture and comparison card in its recap.
 -->
 
@@ -404,7 +394,7 @@ Session 2 opens with the same fixture and comparison card in its recap.
 layout: center
 ---
 
-<ThankYou />
+<ThankYou :part="1" />
 
 <!--
 53–58. Thank everyone for joining and take questions. Then advance to the Session 2 preview.

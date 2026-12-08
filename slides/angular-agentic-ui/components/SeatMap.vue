@@ -3,7 +3,7 @@ import { computed } from 'vue'
 import { fare, flights, type SeatMapData, seatMapFor, selectedFlight, timeLabel } from '../fixtures/scenario'
 
 const props = withDefaults(defineProps<{ data?: SeatMapData; flightId?: string }>(), { flightId: selectedFlight.id })
-const data = computed(() => props.data ?? seatMapFor(props.flightId)?.instruction.props)
+const data = computed(() => props.data ?? seatMapFor(props.flightId)?.instruction.inputs)
 const flight = computed(() => flights.find(({ id }) => id === data.value?.flightId) ?? selectedFlight)
 const occupied = computed(() => new Set(data.value?.occupied))
 const rows = [10, 11, 12]

@@ -1,5 +1,7 @@
-import { NgComponentOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, signal, type Type } from '@angular/core';
+import {
+  ChangeDetectionStrategy, Component, computed, effect, inputBinding,
+  outputBinding, signal, type Type, ViewContainerRef, viewChild,
+} from '@angular/core';
 import { flightSearchResponse, seatMapResponse } from '../fixtures/contract';
 import { askDate, search, seatMapFor } from '../fixtures/scenario';
 import { DemoPanel } from './views/demo-panel';
@@ -11,14 +13,14 @@ const unknownReply = {
   instruction: { ...search.instruction, component: 'FlightTimeline' },
 };
 
-const flightProps = search.instruction.props;
+const flightInputs = search.instruction.inputs;
 const invalidFareReply = {
   ...search,
   instruction: {
     ...search.instruction,
-    props: {
-      ...flightProps,
-      flights: flightProps.flights.map((flight, index) =>
+    inputs: {
+      ...flightInputs,
+      flights: flightInputs.flights.map((flight, index) =>
         index === 0 ? { ...flight, price: 'KSh 6,800' } : flight),
     },
   },
@@ -35,7 +37,7 @@ type View = { text: string } | { component: Type<unknown>; inputs: Record<string
 
 @Component({
   selector: 'demo-dynamic',
-  imports: [DemoPanel, NgComponentOutlet],
+  imports: [DemoPanel],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <demo-panel title="Dynamic Angular components"
@@ -48,20 +50,14 @@ type View = { text: string } | { component: Type<unknown>; inputs: Record<string
         <button type="button" class="secondary" (click)="showUnknown()">Unknown component</button>
       </div>
       <p class="visually-hidden" role="status">{{ status() }}</p>
-      @if (view(); as current) {
-        @if ('text' in current) {
-          <p class="message">{{ current.text }}</p>
-        } @else {
-          <!-- #region component-outlet -->
-          <ng-container
-            *ngComponentOutlet="current.component; inputs: current.inputs" />
-          <!-- #endregion component-outlet -->
-          @if (action()) {
-            <button type="button" class="secondary" (click)="showSearch()">Back to results</button>
-          }
-        }
-      } @else {
+      <ng-container #card />
+      @let current = view();
+      @if (!current) {
         <p class="message" role="alert">We couldn’t display this flight reply. Choose Flight reply to return to the results.</p>
+      } @else if ('text' in current) {
+        <p class="message">{{ current.text }}</p>
+      } @else if (action()) {
+        <button type="button" class="secondary" (click)="showSearch()">Back to results</button>
       }
     </demo-panel>
   `,
@@ -70,6 +66,7 @@ export class DynamicDemo {
   protected readonly reply = signal<unknown>(search);
   protected readonly action = signal<{ type: string; flightId: string } | null>(null);
   protected readonly status = signal('');
+  private readonly card = viewChild.required('card', { read: ViewContainerRef });
 
   protected readonly view = computed<View | null>(() => {
     // #region parse-flight-reply
@@ -78,22 +75,38 @@ export class DynamicDemo {
     if (flight.success) {
       if (flight.data.kind === 'text') return { text: flight.data.text };
 
-      const { component, props } = flight.data.instruction;
-      return {
-        component: registry[component],
-        inputs: { ...props, selectFlight: this.selectFlight },
-      };
+      const { component, inputs } = flight.data.instruction;
+      return { component: registry[component], inputs };
     }
     // #endregion parse-flight-reply
 
     const seat = seatMapResponse.safeParse(reply);
     if (seat.success) {
-      const { component, props } = seat.data.instruction;
-      return { component: registry[component], inputs: { props } };
+      const { component, inputs } = seat.data.instruction;
+      return { component: registry[component], inputs };
     }
 
     return null;
   });
+
+  constructor() {
+    effect(() => {
+      const host = this.card();
+      const view = this.view();
+      host.clear();
+      if (!view || 'text' in view) return;
+
+      // #region bind-component
+      const bindings = Object.entries(view.inputs).map(
+        ([name, value]) => inputBinding(name, () => value),
+      );
+      if (view.component === registry.FlightComparisonCard) {
+        bindings.push(outputBinding('flightSelected', this.selectFlight));
+      }
+      host.createComponent(view.component, { bindings });
+      // #endregion bind-component
+    });
+  }
 
   protected showSearch() {
     this.show(search, 'The two flight results are displayed.');

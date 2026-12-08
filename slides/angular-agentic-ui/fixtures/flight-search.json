@@ -3,7 +3,7 @@
   "instruction": {
     "component": "FlightComparisonCard",
     "message": "Both flights fit your budget.",
-    "props": {
+    "inputs": {
       "origin": "Nairobi",
       "destination": "Mombasa",
       "date": "2026-12-18",

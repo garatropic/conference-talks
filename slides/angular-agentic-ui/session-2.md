@@ -152,18 +152,28 @@ class: workshop-code
 class: workshop-code
 ---
 
-# Mount the card and bind its inputs
-
-<p class="label">renderer/dynamic-demo.ts</p>
-
-<<< @/renderer/dynamic-demo.ts#component-outlet html
+# Declare the card inputs
 
 <p class="label">renderer/views/flight-comparison-card.ts</p>
 
 <<< @/renderer/views/flight-comparison-card.ts#card-inputs ts
 
 <!--
-33–40. Start with the known component class and move to the NgComponentOutlet call. Open FlightComparisonCard and follow flights through the signal input into the row template. Point out that the browser still receives 6800 and that the row formats it for display.
+33–36. Match the names inside the JSON inputs object to the Angular inputs. Follow the flights array through the signal input into the row template. The browser receives 6800 and the row formats it for display.
+-->
+
+---
+class: workshop-code
+---
+
+# Mount the card and wire the event
+
+<p class="label">renderer/dynamic-demo.ts</p>
+
+<<< @/renderer/dynamic-demo.ts#bind-component ts
+
+<!--
+36–40. Show the known class and its validated inputs. The app connects the flightSelected output to a handler using outputBinding. Click View seats and read the outgoing action. Angular removes the old component when the next reply arrives.
 
 Sources: https://angular.dev/guide/components/programmatic-rendering
 https://angular.dev/guide/components/inputs
@@ -206,7 +216,7 @@ https://angular.dev/guide/components/inputs
 layout: center
 ---
 
-<ThankYou />
+<ThankYou :part="2" />
 
 <!--
 54–58. Take questions about the runtime boundary, the registry, and Angular inputs.

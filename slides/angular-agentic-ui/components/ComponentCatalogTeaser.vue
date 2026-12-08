@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useSlideContext } from '@slidev/client'
 import { type Component, computed, nextTick, ref, watch } from 'vue'
+import { flightReplyExcerpt, seatReplyExcerpt } from '../content/reply-excerpts'
 import { search, seatMapFor, selectedFlight } from '../fixtures/scenario'
 import FlightCard from './FlightCard.vue'
 import SeatMap from './SeatMap.vue'
@@ -17,17 +18,12 @@ const seatReply = computed(() => seatMapFor(selectedId.value))
 const instruction = computed(() => (seatReply.value ?? search).instruction)
 const view = computed(() => catalog.get(instruction.value.component))
 const inputs = computed(() => seatReply.value
-  ? { data: seatReply.value.instruction.props }
-  : { data: search.instruction.props, interactive: true })
+  ? { data: seatReply.value.instruction.inputs }
+  : { data: search.instruction.inputs, interactive: true })
 const handlers = computed(() => seatReply.value ? {} : { select: showSeats })
-const excerpt = computed(() => {
-  if (seatReply.value) {
-    return '"component": "SeatMapCard",\n"props": {\n  "flightId": "' + selectedId.value + '"\n}'
-  }
-
-  const { id, price } = selectedFlight
-  return '"component":\n  "FlightComparisonCard",\n"props": { "flights": [{\n  "id": "' + id + '",\n  "price": ' + price + '\n}, …] }'
-})
+const excerpt = computed(() => seatReply.value
+  ? seatReplyExcerpt(seatReply.value.instruction)
+  : flightReplyExcerpt)
 
 watch($clicks, (count) => {
   if (count === 0) selection.value = undefined
@@ -48,7 +44,7 @@ async function showFlights() {
 </script>
 
 <template>
-  <section class="scene-grid payload-grid catalog-teaser" aria-label="Component catalog demonstration">
+  <section class="scene-grid reply-example catalog-teaser" aria-label="Component catalog demonstration">
     <div class="stack">
       <div>
         <span class="label">Components the app supports</span>
@@ -60,8 +56,8 @@ async function showFlights() {
         </ul>
       </div>
       <div>
-        <span class="label">Saved JSON reply · excerpt</span>
-        <pre class="code-box compact catalog-json"><code>{{ excerpt }}</code></pre>
+        <span class="label">JSON reply · selected fields</span>
+        <pre class="code-box reply-json catalog-json"><code>{{ excerpt }}</code></pre>
       </div>
     </div>
     <div class="catalog-screen stack" @keydown.enter.stop @keydown.space.stop>
@@ -79,7 +75,7 @@ async function showFlights() {
 .catalog-list li code { padding: 3px 5px; color: var(--ink); font-size: 14px; }
 .catalog-list li span { color: var(--deep); font-size: 13px; font-weight: 750; }
 .catalog-list li .catalog-match { border-radius: 5px; background: #f0dafc; color: var(--deep); font-weight: 750; }
-.catalog-teaser .catalog-json { margin-top: 5px; font-size: 15px; }
+.catalog-teaser .catalog-json { margin-top: 5px; }
 .catalog-screen { gap: 7px; }
 .catalog-screen .catalog-message { font-size: 18px; }
 .catalog-message:focus-visible { outline: 2px solid var(--deep); outline-offset: 3px; border-radius: 3px; }

@@ -99,11 +99,12 @@ class: workshop-code
 <p class="label">renderer/views/flight-comparison-card.ts</p>
 
 <<< @/renderer/views/flight-comparison-card.ts#handle-selection html
+<<< @/renderer/views/flight-comparison-card.ts#card-output ts
 
 Click each row once. The handler receives a different flight ID for each row.
 
 <!--
-21–24. The comparison card handles the output with the same callback input used by the Session 2 outlet. Show its binding to viewSeats in interaction-demo.ts.
+21–24. The comparison card receives the row output and emits its own flightSelected output. Show the template binding (flightSelected)="viewSeats($event)" in interaction-demo.ts. Session 2 connects the same output with outputBinding when it mounts the card dynamically.
 -->
 
 ---
@@ -165,7 +166,7 @@ class: workshop-code
 Select **Fail next seat request**, click the later flight, then **Try again**.
 
 <!--
-42–48. Name the two checks. The payload must be a seat-map reply and its flight ID must match the action. The ready branch renders SeatMapCard with the returned props. In the failed branch, Try again uses the same selected ID and starts a new request. A stale ID goes through a fresh search.
+42–48. Name the two checks. The payload must be a seat-map reply and its flight ID must match the action. The ready branch renders SeatMapCard with the returned inputs. In the failed branch, Try again uses the same selected ID and starts a new request. A stale ID goes through a fresh search.
 -->
 
 ---
@@ -202,7 +203,7 @@ Optional in-deck fallback. Run View seats, Try a stale flight, or Simulate a net
 layout: center
 ---
 
-<ThankYou />
+<ThankYou :part="3" />
 
 <!--
 55–58. Take questions about date submission, duplicate clicks, stale IDs, and late responses.
