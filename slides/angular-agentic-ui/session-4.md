@@ -97,9 +97,9 @@ class: workshop-code component-walkthrough
 
 # Angular mounts the surface by ID
 
-<p class="label"><a href="https://github.com/skein-js/angular-a2ui-demo/blob/main/apps/angular-a2ui/src/app/app.ts">app.ts</a> · Renderer excerpts</p>
+<p class="label"><a href="https://github.com/skein-js/angular-a2ui-demo/blob/main/apps/angular-a2ui/src/app/app.ts">app.ts</a> · A2uiResult class and template</p>
 
-<div class="scene-grid reversed">
+<div class="scene-grid reversed" style="--slidev-code-font-size: 14px">
 <div>
 
 <!-- demo-source: apps/angular-a2ui/src/app/app.ts -->
@@ -109,24 +109,37 @@ template:
 ```
 
 <!-- demo-source: apps/angular-a2ui/src/app/app.ts -->
-```ts {none|1-3|5-7}{at:1}
-if (surfaceId === this.mountedSurface) {
-  this.renderer.processMessages(messages.slice(1));
-  return;
+```ts {1|7-11|13-15}{at:1}
+class A2uiResult implements OnDestroy {
+  // …
+  constructor() {
+    // …
+    effect(() => {
+      // …
+      if (surfaceId === this.mountedSurface) {
+        this.renderer.processMessages(
+          messages.slice(1),
+        );
+        return;
+      }
+      this.removeSurface();
+      this.renderer.processMessages(messages);
+      this.mountedSurface = surfaceId;
+    });
+  }
+  // …
 }
-this.removeSurface();
-this.renderer.processMessages(messages);
-this.mountedSurface = surfaceId;
 ```
 
-<div class="notice component-steps" aria-live="polite">
-  <p v-if="$clicks === 0">The template binds the surface ID derived from the reply ID. The <code>v09</code> selector handles this demo’s v1.0 messages.</p>
-  <p v-else-if="$clicks === 1">If that surface already exists, the host skips <code>createSurface</code> and applies the updates.</p>
-  <p v-else>For a new ID, the host removes its previous surface and applies the full message batch.</p>
 </div>
-
-</div>
+<div>
 <ShopPreview />
+<div class="notice component-steps" aria-live="polite">
+  <p v-if="$clicks === 0">The <code>v09</code> selector mounts the reply’s v1.0 surface.</p>
+  <p v-else-if="$clicks === 1">For the current surface, skip <code>createSurface</code> and apply the updates.</p>
+  <p v-else>For a new ID, remove the old surface and apply the full batch.</p>
+</div>
+</div>
 </div>
 
 <!-- 17–23. Match surfaceId to createSurface from the previous slide. The renderer’s Angular selector keeps v09 in its name. The demo messages use version 1.0. On an existing surface the app skips the createSurface message and applies the updates. -->
@@ -137,34 +150,44 @@ class: workshop-code component-walkthrough
 
 # Stock opens the same ledger rows
 
-<p class="label"><a href="https://github.com/skein-js/angular-a2ui-demo/blob/main/apps/angular-a2ui/src/app/catalog.ts">catalog.ts</a> · Excerpt</p>
+<p class="label"><a href="https://github.com/skein-js/angular-a2ui-demo/blob/main/apps/angular-a2ui/src/app/catalog.ts">catalog.ts</a> · ShopResult class excerpt</p>
 
 <div class="scene-grid reversed">
 <div>
 
 <!-- demo-source: apps/angular-a2ui/src/app/catalog.ts -->
-```ts {1-3|4-8|10}
-void surface.dispatchAction(
-  {
-    name: 'open_category',
-    context: {
-      category: selected,
-      month: result.view.data.month,
-      replyId: result.replyId,
-    },
-  },
-  this.componentId(),
-);
+```ts {1-6,8-10|11-15|17}
+class ShopResult
+  extends CatalogComponent<typeof component> {
+  // …
+  protected select(
+    selected: z.infer<typeof category>,
+  ) {
+    // …
+    void surface.dispatchAction(
+      {
+        name: 'open_category',
+        context: {
+          category: selected,
+          month: result.view.data.month,
+          replyId: result.replyId,
+        },
+      },
+      this.componentId(),
+    );
+  }
+}
 ```
 
+</div>
+<div>
+<ShopPreview view="stock" />
 <div class="notice component-steps" aria-live="polite">
   <p v-if="$clicks === 0">When Asha chooses Stock, <code>ShopResult</code> dispatches <code>open_category</code> on its surface.</p>
-  <p v-else-if="$clicks === 1">The action carries Stock, the month, and the reply ID so chat can identify the chart.</p>
-  <p v-else>The component ID identifies the sender on the surface. Chat uses the validated action to request the Stock rows.</p>
+  <p v-else-if="$clicks === 1">Stock, month, and reply ID identify the chart selection.</p>
+  <p v-else>The component ID identifies the sender on the surface.</p>
 </div>
-
 </div>
-<ShopPreview view="stock" />
 </div>
 
 <!-- 23–30. Follow the dispatch through the renderer’s action handler and the shared chat. Press Stock and show the next table inline. -->

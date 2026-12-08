@@ -36,7 +36,15 @@ for (const part of [2, 3, 4]) {
       continue
     }
     const normalize = language === 'html' ? whitespace : tokens
-    assert.ok(normalize(source).includes(normalize(excerpt)), `Session ${part} excerpt differs from ${path}\n${excerpt}`)
+    const fragments = language === 'ts' ? excerpt.split(/^\s*\/\/ …\s*$/m) : [excerpt]
+    let cursor = 0
+    const code = normalize(source)
+    for (const fragment of fragments) {
+      const expected = normalize(fragment)
+      const offset = code.indexOf(expected, cursor)
+      assert.ok(offset >= 0, `Session ${part} excerpt differs from ${path}\n${fragment}`)
+      cursor = offset + expected.length
+    }
   }
   console.log(`Session ${part}: ${matches.length} code excerpts match the demo`)
 }

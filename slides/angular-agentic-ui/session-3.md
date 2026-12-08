@@ -85,7 +85,47 @@ export const registry = {
   <p v-else>The registry maps <code>ExpenseChart</code> to <code>ChartElement</code>, which passes the parsed data to the shared Angular chart.</p>
 </div>
 
-<!-- 08–16. Match ExpenseChart in both snippets. Show ChartElement passing its parsed data into the chart from Session 2. Point out strict validation in the json-render binding. -->
+<!-- 08–12. Match ExpenseChart in both snippets. The next slide opens the adapter class from the registry. -->
+
+---
+class: workshop-code component-walkthrough
+---
+
+# ChartElement renders the Angular chart
+
+<p class="label"><a href="https://github.com/skein-js/angular-a2ui-demo/blob/main/apps/angular-json-render/src/app/catalog.ts">catalog.ts</a> · ChartElement class</p>
+
+<div class="scene-grid reversed">
+<div>
+
+<!-- demo-source: apps/angular-json-render/src/app/catalog.ts -->
+```ts {8-9|10-12|3,5-6}
+@Component({
+  selector: 'shop-json-chart',
+  imports: [ExpenseChart],
+  // …
+  template:
+    '<shop-expense-chart [data]="data()" />',
+})
+class ChartElement {
+  private readonly context = injectRenderContext();
+  protected readonly data = computed(() =>
+    breakdown.parse(this.context.props()['data']),
+  );
+}
+```
+
+<div class="notice component-steps" aria-live="polite">
+  <p v-if="$clicks === 0"><code>ChartElement</code> reads the element’s renderer context.</p>
+  <p v-else-if="$clicks === 1">The computed value parses the chart data from the spec.</p>
+  <p v-else>The template passes that data to the same <code>ExpenseChart</code> from Session 2.</p>
+</div>
+
+</div>
+<ShopPreview />
+</div>
+
+<!-- 12–16. Open ChartElement and show its data input binding. Point out strict validation in the json-render binding. -->
 
 ---
 class: workshop-code component-walkthrough
@@ -158,7 +198,23 @@ class: workshop-code component-walkthrough
 </div>
 
 </div>
-<ShopPreview selected />
+<div>
+<div style="--slidev-code-font-size: 14px">
+<p class="label"><a href="https://github.com/skein-js/angular-a2ui-demo/blob/main/apps/angular-json-render/src/app/catalog.ts">catalog.ts</a> · CategoryButton class</p>
+
+<!-- demo-source: apps/angular-json-render/src/app/catalog.ts -->
+```ts {1-6|none|none}{at:1}
+class CategoryButton {
+  protected readonly context =
+    injectRenderContext<{
+      label: string
+    }>();
+}
+```
+
+</div>
+<div class="chat-bubble user-bubble"><span>Asha clicks</span>Show Stock</div>
+</div>
 </div>
 
 <!-- 25–34. Open the catalog and follow the button’s context.emit('press') call. In the inspector identify detail.category, detail.month, and detail.replyId. -->
@@ -169,20 +225,25 @@ class: workshop-code component-walkthrough
 
 # The renderer hands the action to chat
 
-<p class="label"><a href="https://github.com/skein-js/angular-a2ui-demo/blob/main/apps/angular-json-render/src/app/app.ts">app.ts</a> · Angular action handler</p>
+<p class="label"><a href="https://github.com/skein-js/angular-a2ui-demo/blob/main/apps/angular-json-render/src/app/app.ts">app.ts</a> · JsonResult class excerpt</p>
 
 <div class="scene-grid reversed">
 <div>
 
 <!-- demo-source: apps/angular-json-render/src/app/app.ts -->
-```ts {1-4|5|6}
-protected readonly handle = (
-  action: string,
-  params?: Record<string, unknown>,
-) => {
-  if (action === 'open_category')
-    this.selected.emit({ action, ...params });
-};
+```ts {1,5-8|9|3,10}
+class JsonResult {
+  readonly result = input.required<Reply>();
+  readonly selected = output<unknown>();
+  // …
+  protected readonly handle = (
+    action: string,
+    params?: Record<string, unknown>,
+  ) => {
+    if (action === 'open_category')
+      this.selected.emit({ action, ...params });
+  };
+}
 ```
 
 <div class="notice component-steps" aria-live="polite">

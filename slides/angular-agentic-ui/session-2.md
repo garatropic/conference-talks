@@ -78,7 +78,33 @@ clicks: 2
 
 <SkeinTurn />
 
-<!-- 11–13. Play the animation. The SDK connects directly to Skein. Redis queues the run, and PostgreSQL holds the saved checkpoints. PostgreSQL also holds the sample ledger in a separate shop database. Angular renders the saved reply. -->
+<!-- 11–12. Play the animation. The SDK connects directly to Skein. Redis queues the run, and PostgreSQL holds the saved checkpoints. PostgreSQL also holds the sample ledger in a separate shop database. Angular renders the saved reply. -->
+
+---
+class: workshop-code component-walkthrough
+---
+
+# Install the client dependencies
+
+<div class="scene-grid balanced">
+  <div class="stack">
+    <p class="label">In the demo repo</p>
+    <pre class="code-box compact"><code>pnpm install --frozen-lockfile</code></pre>
+    <p class="source-label"><a href="https://github.com/skein-js/angular-a2ui-demo#run-it-locally">Demo setup and prerequisites</a></p>
+  </div>
+  <dl class="session-recap">
+    <dt>LangChain Angular SDK</dt><dd><code>injectStream</code> connects chat to Skein.</dd>
+    <dt>Zod and RxJS</dt><dd>Zod checks replies and actions. <code>BehaviorSubject</code> backs the event bus.</dd>
+    <dt>Angular</dt><dd><code>NgComponentOutlet</code> ships in <code>@angular/common</code>.</dd>
+  </dl>
+</div>
+
+<div class="stack vspace">
+  <p class="label">In an existing Angular app</p>
+  <pre class="code-box compact"><code>pnpm add @langchain/angular @langchain/core @langchain/langgraph-sdk rxjs zod</code></pre>
+</div>
+
+<!-- 12–13. Use the lockfile in the demo repo. In another Angular app, check the Angular and SDK peer dependency ranges before selecting versions. The LangChain core dependency supports the SDK, and the demo uses the LangGraph SDK types when it reads saved thread state. -->
 
 ---
 class: workshop-code component-walkthrough
@@ -123,22 +149,23 @@ class: workshop-code component-walkthrough
 
 <div class="scene-grid" style="grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr)">
 <div>
-<p class="label"><a href="https://github.com/skein-js/angular-a2ui-demo/blob/main/libs/chat-ui/src/chat.ts">chat.ts</a> · LangChain Angular SDK</p>
+<p class="label"><a href="https://github.com/skein-js/angular-a2ui-demo/blob/main/libs/chat-ui/src/chat.ts">chat.ts</a> · ShopChat class excerpt</p>
 
 <!-- demo-source: libs/chat-ui/src/chat.ts -->
-```ts {4|2-3,5|none}{at:1}
-private readonly stream =
-  injectStream<{ request: ChatRequest }>({
-    assistantId: 'shop',
-    apiUrl: skeinUrl,
-    fetch: shopFetch,
-    threadId: this.threadId,
-    optimistic: false,
-    onThreadId: (id) => {
-      this.threadId.set(id);
-      localStorage.setItem(this.storageKey, id);
-    },
-  });
+```ts {8|1,6-7,9|none}{at:1}
+export class ShopChat implements OnInit {
+  // …
+  private readonly threadId =
+    signal<string | null>(null);
+  private readonly stream =
+    injectStream<{ request: ChatRequest }>({
+      assistantId: 'shop',
+      apiUrl: skeinUrl,
+      fetch: shopFetch,
+      // …
+    });
+  // …
+}
 ```
 
 </div>
@@ -151,7 +178,7 @@ export const skeinUrl =
   'http://127.0.0.1:2024';
 ```
 
-<p class="label"><a href="https://github.com/skein-js/angular-a2ui-demo/blob/main/libs/chat-ui/src/chat.ts">chat.ts</a> · Send a turn</p>
+<p class="label"><a href="https://github.com/skein-js/angular-a2ui-demo/blob/main/libs/chat-ui/src/chat.ts">ShopChat.start()</a> · Send a turn</p>
 
 <!-- demo-source: libs/chat-ui/src/chat.ts -->
 ```ts {none|none|1-3}{at:1}
@@ -323,14 +350,14 @@ const answer = await model().invoke([
 
 ---
 
-# NativeUi connects cards and chat
+# The two NativeUi building blocks
 
 <div class="stack">
   <div>
     <p class="label">When November’s reply arrives</p>
     <ol class="flow-strip overview-flow" style="--steps: 3">
       <li><strong>Chat reply</strong><span class="flow-detail">Names <code>ExpenseChart</code> and includes November’s data.</span></li>
-      <li class="flow-current"><span class="flow-arrow" aria-hidden="true">→</span><strong>NativeUi resolves</strong><span class="flow-detail">Checks the reply and finds the Angular class in the catalog.</span></li>
+      <li class="flow-current"><span class="flow-arrow" aria-hidden="true">→</span><strong>Component catalog</strong><span class="flow-detail"><code>resolve()</code> checks the reply and maps its name to an Angular class.</span></li>
       <li><span class="flow-arrow" aria-hidden="true">→</span><strong>Angular renders</strong><span class="flow-detail">The outlet mounts the chart with the validated inputs.</span></li>
     </ol>
   </div>
@@ -338,7 +365,7 @@ const answer = await model().invoke([
     <p class="label">When Asha clicks Stock</p>
     <ol class="flow-strip overview-flow" style="--steps: 3">
       <li><strong>Chart host</strong><span class="flow-detail">Adds the month and reply ID to Stock.</span></li>
-      <li class="flow-current"><span class="flow-arrow" aria-hidden="true">→</span><strong>NativeUi publishes</strong><span class="flow-detail">Checks the action and emits it on <code>events$</code>.</span></li>
+      <li class="flow-current"><span class="flow-arrow" aria-hidden="true">→</span><strong>Event bus</strong><span class="flow-detail">A <code>BehaviorSubject</code> carries validated actions to chat.</span></li>
       <li><span class="flow-arrow" aria-hidden="true">→</span><strong>Chat sends</strong><span class="flow-detail">Starts a new turn to look up the Stock expenses.</span></li>
     </ol>
   </div>
@@ -350,25 +377,23 @@ const answer = await model().invoke([
 class: workshop-code component-walkthrough
 ---
 
-# The app provides one NativeUi instance
+# 1. Define and provide NativeUi
 
 <div class="scene-grid reversed">
 <div>
 <p class="label"><a href="https://github.com/skein-js/angular-a2ui-demo/blob/main/apps/angular-native/src/app/native-ui.ts">native-ui.ts</a> · Service excerpt</p>
 
 <!-- demo-source: apps/angular-native/src/app/native-ui.ts -->
-```ts {1-2|none|3-5}{at:1}
+```ts {1-2|none}{at:1}
 @Injectable()
 export class NativeUi {
-  private readonly events =
-    new Subject<NativeEvent>();
-  readonly events$ = this.events.asObservable();
+  // …
+}
 ```
 
 <div class="notice component-steps" aria-live="polite">
-  <p v-if="$clicks === 0"><code>NativeUi</code> is the Angular service that keeps card lookup and UI events together.</p>
-  <p v-else-if="$clicks === 1">The root component provides one instance. <code>App</code> and the card hosts in its view resolve the same service.</p>
-  <p v-else>The service writes to the private subject. Chat subscribes to its public <code>events$</code> observable.</p>
+  <p v-if="$clicks === 0">Start with the <code>NativeUi</code> service. It will own the catalog and the event bus.</p>
+  <p v-else>Provide it on <code>App</code> so chat and its card hosts use the same instance.</p>
 </div>
 
 </div>
@@ -376,21 +401,26 @@ export class NativeUi {
 <p class="label"><a href="https://github.com/skein-js/angular-a2ui-demo/blob/main/apps/angular-native/src/app/app.ts">app.ts</a> · Component provider</p>
 
 <!-- demo-source: apps/angular-native/src/app/app.ts -->
-```ts {none|1|none}{at:1}
-providers: [NativeUi],
+```ts {none|3,6}{at:1}
+@Component({
+  // …
+  providers: [NativeUi],
+  // …
+})
+export class App {
+  // …
+}
 ```
-
-<p class="story-caption">The card host calls <code>inject(NativeUi)</code> inside this component tree.</p>
 </div>
 </div>
 
-<!-- 28–29. Point to the provider on App, then follow the same token to NativeResult. A provider on each card host would give it a separate subject. Open the source link for both service methods. -->
+<!-- 28–29. Start with the class and its provider on App. A provider on each card host would give it a separate event bus. The next two steps fill the service in. -->
 
 ---
 class: workshop-code component-walkthrough
 ---
 
-# Validate before rendering
+# 2. Add the catalog and resolve the card
 
 <p class="label"><a href="https://github.com/skein-js/angular-a2ui-demo/blob/main/apps/angular-native/src/app/native-ui.ts">native-ui.ts</a> · Angular service</p>
 
@@ -398,25 +428,27 @@ class: workshop-code component-walkthrough
 <div>
 
 <!-- demo-source: apps/angular-native/src/app/native-ui.ts -->
-```ts {none|none|2}{at:1}
-const catalog = {
-  ExpenseChart, DataTable, ApprovalSummary,
-};
-```
-
-<!-- demo-source: apps/angular-native/src/app/native-ui.ts -->
-```ts {1-2|3|4-5}{at:1}
-resolve(wire: unknown): NativeCard | null {
-  const result = nativeReply.safeParse(wire);
-  if (!result.success) return null;
-  const { component, inputs } = result.data;
-  return { component: catalog[component], inputs };
+```ts {1-4|6-8|9-13}
+export class NativeUi {
+  private readonly catalog = {
+    ExpenseChart, DataTable, ApprovalSummary,
+  };
+  // …
+  resolve(wire: unknown): NativeCard | null {
+    const result = nativeReply.safeParse(wire);
+    if (!result.success) return null;
+    const { component, inputs } = result.data;
+    return {
+      component: this.catalog[component], inputs,
+    };
+  }
+  // …
 }
 ```
 
 <div class="notice component-steps" aria-live="polite">
-  <p v-if="$clicks === 0">Zod checks the card name and the inputs together.</p>
-  <p v-else-if="$clicks === 1">A formatted amount such as <code>"KSh 66,000"</code> fails validation. Chat shows a fallback message.</p>
+  <p v-if="$clicks === 0">The service’s catalog maps each allowed name to its Angular component class.</p>
+  <p v-else-if="$clicks === 1"><code>resolve()</code> checks the name and its inputs together. A formatted amount such as <code>"KSh 66,000"</code> fails validation.</p>
   <p v-else>The service looks up the Angular class by name and returns it with the validated inputs.</p>
 </div>
 
@@ -430,114 +462,49 @@ resolve(wire: unknown): NativeCard | null {
 class: workshop-code component-walkthrough
 ---
 
-# NgComponentOutlet renders the chart
+# 3. Define the event bus
 
-<p class="label"><a href="https://github.com/skein-js/angular-a2ui-demo/blob/main/apps/angular-native/src/app/native-result.ts">native-result.ts</a> · Template excerpt</p>
+<p class="label"><a href="https://github.com/skein-js/angular-a2ui-demo/blob/main/apps/angular-native/src/app/native-ui.ts">native-ui.ts</a> · NativeUi class excerpt</p>
 
 <div class="scene-grid reversed">
 <div>
 
-<!-- demo-source: apps/angular-native/src/app/native-result.ts -->
-```html {1|2-3|4}
-@if (card(); as current) {
-  <ng-container
-    *ngComponentOutlet="current.component;
-                        inputs: current.inputs"
-  />
+<!-- demo-source: apps/angular-native/src/app/native-ui.ts -->
+```ts {1,3,5-6|7-8|9-10}
+type NativeEvent = z.infer<typeof categoryAction>;
+// …
+export class NativeUi {
+  // …
+  private readonly events =
+    new BehaviorSubject<NativeEvent | null>(null);
+  readonly events$ = this.events.pipe(
+    skip(1),
+    filter((event) => event !== null),
+  );
+  // …
 }
 ```
 
 <div class="notice component-steps" aria-live="polite">
-  <p v-if="$clicks === 0">The host opens the outlet when <code>card()</code> returns a valid card.</p>
-  <p v-else-if="$clicks === 1"><code>NgComponentOutlet</code> renders the class the catalog returned. For November’s reply, that’s <code>ExpenseChart</code>.</p>
-  <p v-else>Angular binds the validated <code>data</code> and <code>interactive</code> inputs to the chart instance.</p>
-</div>
-</div>
-<ShopPreview />
+  <p v-if="$clicks === 0">The private <code>BehaviorSubject</code> starts with <code>null</code>, meaning no action has happened yet.</p>
+  <p v-else-if="$clicks === 1">A new subscriber receives the current value immediately. <code>skip(1)</code> discards it so chat never repeats an earlier click.</p>
+  <p v-else><code>events$</code> exposes fresh, non-null actions. The service keeps the subject private.</p>
 </div>
 
-<!-- 30–34. Open card() in the source. Angular receives data for every card and interactive for the chart. The outlet renders the class chosen by the catalog. -->
+</div>
+<dl class="session-recap">
+  <dt>Chat subscribes</dt><dd>Skip the seed or the most recent click.</dd>
+  <dt>Asha clicks Stock</dt><dd>Deliver the new action to chat.</dd>
+</dl>
+</div>
+
+<!-- 30–32. Follow the initial value and a later Stock click. RxJS applies skip(1) per subscription, so a subscriber added after a click skips the cached action too. -->
 
 ---
 class: workshop-code component-walkthrough
 ---
 
-# The chart owns its selection
-
-<p class="label"><a href="https://github.com/skein-js/angular-a2ui-demo/blob/main/libs/chat-ui/src/result-cards.ts">result-cards.ts</a> · ExpenseChart</p>
-
-<div class="scene-grid reversed">
-<div>
-
-<!-- demo-source: libs/chat-ui/src/result-cards.ts -->
-```ts {1-3|none|3}{at:1}
-readonly data = input.required<Breakdown>();
-readonly interactive = input(false);
-readonly categorySelected = output<ExpenseCategory>();
-```
-
-<!-- demo-source: libs/chat-ui/src/result-cards.ts -->
-```ts {none|2|3}{at:1}
-protected selectCategory(category: ExpenseCategory) {
-  this.selectedCategory.set(category);
-  this.categorySelected.emit(category);
-}
-```
-
-<div class="notice component-steps" aria-live="polite">
-  <p v-if="$clicks === 0">The chart takes the expense data and an <code>interactive</code> flag. Its output carries the selected category.</p>
-  <p v-else-if="$clicks === 1">When Asha clicks Stock, the chart highlights it immediately using its own state.</p>
-  <p v-else>The chart emits <code>Stock</code>. The host will add the month and reply ID.</p>
-</div>
-</div>
-<ShopPreview :selected="$clicks > 0" />
-</div>
-
-<!-- 34–37. Start with the chart input and the interactive flag. Choose Stock with the keyboard. The selection lives on this chart instance and resets if its month changes. The output supplies the category only. -->
-
----
-class: workshop-code component-walkthrough
----
-
-# The host adds the reply context
-
-<p class="label"><a href="https://github.com/skein-js/angular-a2ui-demo/blob/main/apps/angular-native/src/app/native-result.ts">native-result.ts</a> · Output subscription excerpt</p>
-
-<div class="scene-grid reversed">
-<div>
-
-<!-- demo-source: apps/angular-native/src/app/native-result.ts -->
-```ts {1-2|3-8|11}
-const selection = chart.categorySelected.subscribe(
-  (category) => {
-    this.nativeUi.publish({
-      action: 'open_category',
-      replyId,
-      month: chart.data().month,
-      category,
-    });
-  },
-);
-onCleanup(() => selection.unsubscribe());
-```
-
-<div class="notice" aria-live="polite">
-  <p v-if="$clicks === 0">The host listens for <code>categorySelected</code>. When Asha clicks Stock, the chart emits that category.</p>
-  <p v-else-if="$clicks === 1">The host publishes <code>open_category</code> with Stock, November, and the reply ID so the agent can check which chart the click came from.</p>
-  <p v-else>The host unsubscribes before the effect reruns or the host is destroyed. This prevents duplicate listeners.</p>
-</div>
-
-</div>
-<ShopPreview view="stock" />
-</div>
-
-<!-- 37–40. NgComponentOutlet exposes the rendered instance. The host subscribes to the chart after render and attaches the originating reply ID and month. Angular cleans up the host’s subscription before rebinding or on destruction. -->
-
----
-class: workshop-code component-walkthrough
----
-
-# The service validates the Stock action
+# Validate actions before publishing
 
 <div class="scene-grid reversed">
 <div>
@@ -556,10 +523,13 @@ export const categoryAction = z.object({
 <p class="label"><a href="https://github.com/skein-js/angular-a2ui-demo/blob/main/apps/angular-native/src/app/native-ui.ts">native-ui.ts</a> · Publish method</p>
 
 <!-- demo-source: apps/angular-native/src/app/native-ui.ts -->
-```ts {none|1-2|3}{at:1}
-publish(event: NativeEvent) {
-  const result = categoryAction.safeParse(event);
-  if (result.success) this.events.next(result.data);
+```ts {none|3-4|5}{at:1}
+export class NativeUi {
+  // …
+  publish(event: NativeEvent) {
+    const result = categoryAction.safeParse(event);
+    if (result.success) this.events.next(result.data);
+  }
 }
 ```
 
@@ -573,26 +543,165 @@ publish(event: NativeEvent) {
 <ShopPreview selected />
 </div>
 
-<!-- 40–42. Read the click fields against the schema. The service checks shape. During the next turn, the graph checks whether the reply ID, month, and category still match the active chart. -->
+<!-- 32–34. Read the click fields against the schema. The service checks shape. During the next turn, the graph checks whether the reply ID, month, and category still match the active chart. -->
 
 ---
 class: workshop-code component-walkthrough
 ---
 
-# Chat listens to the service
+# 4. Inject the service and render the card
+
+<p class="label"><a href="https://github.com/skein-js/angular-a2ui-demo/blob/main/apps/angular-native/src/app/native-result.ts">native-result.ts</a> · NativeResult class and template</p>
+
+<div class="scene-grid reversed" style="--slidev-code-font-size: 15px">
+<div>
+
+<!-- demo-source: apps/angular-native/src/app/native-result.ts -->
+```ts {1-3|5-7|none}{at:1}
+export class NativeResult {
+  readonly result = input.required<Reply>();
+  private readonly nativeUi = inject(NativeUi);
+  // …
+  protected readonly card = computed(() =>
+    this.nativeUi.resolve(this.result().wire),
+  );
+  // …
+}
+```
+
+<!-- demo-source: apps/angular-native/src/app/native-result.ts -->
+```html {none|none|1-5}{at:1}
+@if (card(); as current) {
+  <ng-container
+    *ngComponentOutlet="current.component;
+                        inputs: current.inputs"
+  />
+}
+```
+
+<div class="notice component-steps" aria-live="polite">
+  <p v-if="$clicks === 0"><code>NativeResult</code> receives the reply and injects the instance provided by <code>App</code>.</p>
+  <p v-else-if="$clicks === 1"><code>card()</code> resolves the reply into an Angular class and inputs.</p>
+  <p v-else><code>NgComponentOutlet</code> mounts that class and binds the validated inputs.</p>
+</div>
+</div>
+<ShopPreview />
+</div>
+
+<!-- 34–36. Trace the injected service, computed card, and outlet. Angular receives data for every card and interactive for the chart. -->
+
+---
+class: workshop-code component-walkthrough
+---
+
+# The chart owns its selection
+
+<p class="label"><a href="https://github.com/skein-js/angular-a2ui-demo/blob/main/libs/chat-ui/src/result-cards.ts">result-cards.ts</a> · ExpenseChart</p>
+
+<div class="scene-grid reversed">
+<div>
+
+<!-- demo-source: libs/chat-ui/src/result-cards.ts -->
+```ts {1-5|10|4-5,11}
+export class ExpenseChart {
+  readonly data = input.required<Breakdown>();
+  readonly interactive = input(false);
+  readonly categorySelected =
+    output<ExpenseCategory>();
+  // …
+  protected selectCategory(
+    category: ExpenseCategory,
+  ) {
+    this.selectedCategory.set(category);
+    this.categorySelected.emit(category);
+  }
+}
+```
+
+<div class="notice component-steps" aria-live="polite">
+  <p v-if="$clicks === 0">The chart takes the expense data and an <code>interactive</code> flag. Its output carries the selected category.</p>
+  <p v-else-if="$clicks === 1">When Asha clicks Stock, the chart highlights it immediately using its own state.</p>
+  <p v-else>The chart emits <code>Stock</code>. The host will add the month and reply ID.</p>
+</div>
+</div>
+<ShopPreview :selected="$clicks > 0" />
+</div>
+
+<!-- 36–37. Start with the chart input and interactive flag. Choose Stock with the keyboard. The selection lives on this chart instance and resets if its month changes. The output supplies the category only. -->
+
+---
+class: workshop-code component-walkthrough
+---
+
+# 5. Wire the chart output to the bus
+
+<p class="label"><a href="https://github.com/skein-js/angular-a2ui-demo/blob/main/apps/angular-native/src/app/native-result.ts">native-result.ts</a> · NativeResult class excerpt</p>
+
+<div class="scene-grid reversed" style="--slidev-code-font-size: 14px">
+<div>
+
+<!-- demo-source: apps/angular-native/src/app/native-result.ts -->
+```ts {3-10|11-16|18}
+export class NativeResult {
+  // …
+  constructor() {
+    afterRenderEffect({
+      read: (onCleanup) => {
+        const replyId = this.result().id;
+        const chart = this.outlet()?.componentInstance;
+        if (!(chart instanceof ExpenseChart)) return;
+        const selection = chart.categorySelected
+          .subscribe((category) => {
+            this.nativeUi.publish({
+              action: 'open_category',
+              replyId,
+              month: chart.data().month,
+              category,
+            });
+          });
+        onCleanup(() => selection.unsubscribe());
+      },
+    });
+  }
+}
+```
+
+</div>
+<div>
+<ShopPreview view="stock" />
+<div class="notice component-steps" aria-live="polite">
+  <p v-if="$clicks === 0">After render, the host subscribes to <code>categorySelected</code> on the chart instance.</p>
+  <p v-else-if="$clicks === 1">The host sends Stock, November, and the reply ID to <code>publish()</code>.</p>
+  <p v-else>The host unsubscribes before the effect reruns or the host is destroyed.</p>
+</div>
+</div>
+</div>
+
+<!-- 37–41. NgComponentOutlet exposes the rendered instance. The host subscribes to the chart after render and attaches the originating reply ID and month. Angular cleans up the host’s subscription before rebinding or on destruction. -->
+
+---
+class: workshop-code component-walkthrough
+---
+
+# 6. Wire the bus to chat
 
 <div class="scene-grid reversed">
 <div>
 <p class="label"><a href="https://github.com/skein-js/angular-a2ui-demo/blob/main/apps/angular-native/src/app/app.ts">app.ts</a> · Chat subscription</p>
 
 <!-- demo-source: apps/angular-native/src/app/app.ts -->
-```ts {1-2|4-5|3}
-constructor() {
-  inject(NativeUi).events$
-    .pipe(takeUntilDestroyed())
-    .subscribe((event) =>
-      this.chat().requestCategory(event),
-    );
+```ts {1-6|8-9|7}
+export class App {
+  private readonly chat =
+    viewChild.required(ShopChat);
+
+  constructor() {
+    inject(NativeUi).events$
+      .pipe(takeUntilDestroyed())
+      .subscribe((event) =>
+        this.chat().requestCategory(event),
+      );
+  }
 }
 ```
 
@@ -605,7 +714,7 @@ constructor() {
 <ShopFlow scene="native-events" />
 </div>
 
-<!-- 42–44. Follow the event from the service to requestCategory. This is the point where a local UI event becomes a request for the next chat turn. -->
+<!-- 41–44. Follow the event from the service to requestCategory. This is the point where a local UI event becomes a request for the next chat turn. -->
 
 ---
 class: workshop-code component-walkthrough
@@ -619,22 +728,36 @@ class: workshop-code component-walkthrough
 <div>
 
 <!-- demo-source: libs/chat-ui/src/chat.ts -->
-```ts {2|3|4}
-request: {
-  renderer: this.format(),
-  requestId: crypto.randomUUID(),
-  turn: { kind: 'category', detail: parsed.data },
-},
+```ts {8|9|10-13}
+export class ShopChat implements OnInit {
+  // …
+  readonly requestCategory = (value: unknown) => {
+    const parsed = categoryAction.safeParse(value);
+    if (!parsed.success || this.blocked()) return;
+    void this.start({
+      request: {
+        renderer: this.format(),
+        requestId: crypto.randomUUID(),
+        turn: {
+          kind: 'category', detail: parsed.data,
+        },
+      },
+      // …
+    });
+  };
+  // …
+}
 ```
 
-<div class="notice component-steps" aria-live="polite">
-  <p v-if="$clicks === 0">The request carries the active renderer so the reply comes back in the format this app displays.</p>
-  <p v-else-if="$clicks === 1">A fresh request ID lets chat match the saved result to this turn.</p>
-  <p v-else>The graph checks the reply ID, month, and category before looking up Asha’s Stock expenses.</p>
 </div>
-
-</div>
+<div>
 <ShopPreview view="stock" />
+<div class="notice component-steps" aria-live="polite">
+  <p v-if="$clicks === 0">Chat includes the active renderer so the reply uses the right format.</p>
+  <p v-else-if="$clicks === 1">A fresh request ID lets chat match the saved result to this turn.</p>
+  <p v-else>The graph checks the reply ID, month, and category before the lookup.</p>
+</div>
+</div>
 </div>
 
 <!-- 44–47. Show the request in the inspector, then open the graph’s start node. It checks the reply ID and month before returning the requested category to the model as a human message. The chart and table are part of the same thread. -->
@@ -659,24 +782,30 @@ onThreadId: (id) => {
 ```
 
 <!-- demo-source: libs/chat-ui/src/chat.ts -->
-```ts {none|1-3|4-5}{at:1}
-ngOnInit() {
-  const saved = localStorage.getItem(this.storageKey);
-  if (saved) {
-    this.threadId.set(saved);
-    void this.restore(saved);
+```ts {none|3-6|7-8}{at:1}
+export class ShopChat implements OnInit {
+  // …
+  ngOnInit() {
+    const saved =
+      localStorage.getItem(this.storageKey);
+    if (saved) {
+      this.threadId.set(saved);
+      void this.restore(saved);
+    }
   }
+  // …
 }
 ```
 
+</div>
+<div>
+<ShopFlow scene="queue" />
 <div class="notice component-steps" aria-live="polite">
   <p v-if="$clicks === 0">When the SDK receives a thread ID, chat saves it in <code>localStorage</code>.</p>
   <p v-else-if="$clicks === 1">When Asha reopens the chat, Angular looks up the ID it saved.</p>
   <p v-else><code>restore</code> loads the same thread from Skein and shows the Stock table once the queued run finishes.</p>
 </div>
-
 </div>
-<ShopFlow scene="queue" />
 </div>
 
 <!-- 47–50. Choose Stock again from a fresh chart and reload the tab as the request runs. On reopen, match the saved thread ID to the Stock table. -->
