@@ -1,5 +1,5 @@
 <script setup lang="ts">
-defineProps<{ scene: 'runtime' | 'calculate' | 'validate' | 'queue' | 'surface' | 'report' }>()
+defineProps<{ scene: 'runtime' | 'native-events' | 'calculate' | 'validate' | 'queue' | 'surface' | 'report' }>()
 
 const scenes = {
   runtime: {
@@ -9,6 +9,14 @@ const scenes = {
       ['Skein JS', 'Queues the turn and keeps the thread'],
       ['Gemini + tools', 'Read the shop database'],
       ['Angular', 'Shows the reply in chat'],
+    ],
+  },
+  'native-events': {
+    title: 'From Stock to chat',
+    rows: [
+      ['ExpenseChart', 'Emits categorySelected'],
+      ['NativeUi', 'Validates and publishes the event'],
+      ['Chat', 'Submits the next turn'],
     ],
   },
   calculate: {

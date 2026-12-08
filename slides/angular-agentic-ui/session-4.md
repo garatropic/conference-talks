@@ -32,7 +32,15 @@ fonts:
 
 <ShopDemoLink renderer="A2UI" :port="4202" />
 
-<!-- 00–08. Open A2UI and ask the same November expenses question. Point to the chart and open its messages in the inspector. The familiar result makes the surface lifecycle easier to see. -->
+<!-- 00–05. Open A2UI and ask the same November expenses question. Point to the chart and open its messages in the inspector. The familiar result makes the surface lifecycle easier to see. -->
+
+---
+clicks: 2
+---
+
+<RendererConcept renderer="a2ui" />
+
+<!-- 05–08. Use the shelf display as the analogy. Advance through the three messages one by one. The demo applies the message batch together. -->
 
 ---
 class: workshop-code component-walkthrough

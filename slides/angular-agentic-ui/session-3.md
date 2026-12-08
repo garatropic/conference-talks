@@ -32,7 +32,15 @@ fonts:
 
 <ShopDemoLink renderer="json-render" :port="4201" />
 
-<!-- 00–08. Open the json-render app and ask the same November expenses question. Point out the Stock button, then open Inspect messages to see the spec. -->
+<!-- 00–05. Open the json-render app and ask the same November expenses question. Point out the Stock button, then open Inspect messages to see the spec. -->
+
+---
+clicks: 2
+---
+
+<RendererConcept renderer="json" />
+
+<!-- 05–08. Start with the shelf plan. Play the layout, rendered chart, and button action. The app will use the same Stock follow-up as Session 2. -->
 
 ---
 class: workshop-code component-walkthrough

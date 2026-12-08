@@ -66,6 +66,14 @@ fonts:
 <!-- 10–15. In the browser, use the query trace and the wire reply together. Gemini chooses the view. The expense query and percentage calculation supply the numbers. -->
 
 ---
+clicks: 2
+---
+
+<RendererConcept renderer="native" />
+
+<!-- 15–19. Start with the familiar form at the counter. Play the three steps, then inspect the actual reply and code. The chart marks her selection before the agent responds. -->
+
+---
 class: workshop-code
 ---
 
@@ -92,33 +100,44 @@ class: workshop-code
   <ShopPreview selected />
 </div>
 
-<!-- 15–19. The slide excerpt shows one category. The running trace shows all four. Attribute the 55% display to formatting the numeric share. -->
+<!-- 19–21. The slide excerpt shows one category. The running trace shows all four. Attribute the 55% display to formatting the numeric share. -->
 
 ---
 class: workshop-code component-walkthrough
 ---
 
-# The component catalogue
+# One service owns the catalog
 
-<div class="scene-grid balanced">
-<div class="stack">
-<p class="label"><a href="https://github.com/skein-js/angular-a2ui-demo/blob/main/apps/angular-native/src/app/native-result.ts">native-result.ts</a> · Reply key → Angular class</p>
+<div class="scene-grid reversed">
+<div>
+<p class="label"><a href="https://github.com/skein-js/angular-a2ui-demo/blob/main/apps/angular-native/src/app/native-ui.ts">native-ui.ts</a> · Component and input schema</p>
 
-<!-- demo-source: apps/angular-native/src/app/native-result.ts -->
-```ts {2|3|4}
-const registry = {
-  ExpenseChart,
-  DataTable,
-  ApprovalSummary,
+<!-- demo-source: apps/angular-native/src/app/native-ui.ts -->
+```ts {2-8|9-12|13-16}
+const catalog = {
+  ExpenseChart: {
+    component: ExpenseChart,
+    inputs: z.object({
+      data: breakdown,
+      interactive: z.boolean().default(true),
+    }),
+  },
+  DataTable: {
+    component: DataTable,
+    inputs: z.object({ data: table }),
+  },
+  ApprovalSummary: {
+    component: ApprovalSummary,
+    inputs: z.object({ data: approval }),
+  },
 };
 ```
 
-<p>The app looks up the reply’s component key in this map.</p>
 </div>
 <ShopCataloguePreview />
 </div>
 
-<!-- 19–24. Advance through the three replies. The property shorthand uses the same name for the reply key and the class. In the inspector, match the value of component to the highlighted key. The earlier flight demo used a two-entry map. -->
+<!-- 21–25. Open NativeUi. Match the reply key to one catalog entry, then point out the Angular class and its Zod input schema. Advance through chart, table, and approval. -->
 
 ---
 class: workshop-code component-walkthrough
@@ -126,18 +145,24 @@ class: workshop-code component-walkthrough
 
 # Validate the key and the amount
 
-<p class="label"><a href="https://github.com/skein-js/angular-a2ui-demo/blob/main/apps/angular-native/src/app/native-result.ts">native-result.ts</a> · Excerpt</p>
+<p class="label"><a href="https://github.com/skein-js/angular-a2ui-demo/blob/main/apps/angular-native/src/app/native-ui.ts">native-ui.ts</a> · <code>resolve</code> excerpt</p>
 
 <div class="scene-grid reversed">
 <div>
 
-<!-- demo-source: apps/angular-native/src/app/native-result.ts -->
-```ts {1|2-5|all}
-const instruction = native.parse(response.wire);
-const decoded = view.parse({
-  kind: componentKinds[instruction.component],
-  data: instruction.inputs.data,
-});
+<!-- demo-source: apps/angular-native/src/app/native-ui.ts -->
+```ts {1-3|4-7|all}
+const reply = instruction.safeParse(wire);
+if (!reply.success) return null;
+const entry = catalog[reply.data.component];
+const inputs = entry.inputs.safeParse(
+  reply.data.inputs,
+);
+if (!inputs.success) return null;
+return {
+  component: entry.component,
+  inputs: inputs.data,
+};
 ```
 
 <p>What if Stock arrives as <code>"KSh 66,000"</code>?</p>
@@ -146,7 +171,7 @@ const decoded = view.parse({
 <div v-click><ShopFlow scene="validate" /></div>
 </div>
 
-<!-- 24–28. native.parse checks the component key against the catalogue’s supported keys. The second parse validates the data shape for that component. Ask the audience what happens to a formatted amount. -->
+<!-- 25–28. The first parse checks that the reply names a catalog entry. Each entry then checks its own inputs. A bad result shows a short message in chat. -->
 
 ---
 class: workshop-code component-walkthrough
@@ -154,64 +179,126 @@ class: workshop-code component-walkthrough
 
 # NgComponentOutlet renders the chart
 
-<p class="label"><a href="https://github.com/skein-js/angular-a2ui-demo/blob/main/apps/angular-native/src/app/native-result.ts">native-result.ts</a> · Template</p>
+<p class="label"><a href="https://github.com/skein-js/angular-a2ui-demo/blob/main/apps/angular-native/src/app/native-result.ts">native-result.ts</a> · Template excerpt</p>
 
 <div class="scene-grid reversed">
 <div>
 
 <!-- demo-source: apps/angular-native/src/app/native-result.ts -->
-```html {1|2-3|4-5|all}
-@let current = card();
-<ng-container
-  *ngComponentOutlet="current.component;
-                      inputs: current.inputs"
-/>
+```html {1|2-4|all}
+@if (card(); as current) {
+  <ng-container
+    *ngComponentOutlet="current.component;
+                        inputs: current.inputs"
+  />
+}
 ```
 
-<p>The catalogue supplies the class. Angular passes the validated <code>data</code> and the chart’s <code>interactive</code> input.</p>
+<p>The host gets the class and validated inputs from <code>NativeUi.resolve</code>.</p>
 </div>
 <ShopPreview />
 </div>
 
-<!-- 28–34. Open card() in the live demo source. Match current.component to the class from the catalogue. Show how the outlet passes data to each view and interactive only to ExpenseChart. -->
+<!-- 28–34. Open card() in the source. Angular receives data for every card and interactive for the chart. The outlet renders the class chosen by the catalog. -->
 
 ---
 class: workshop-code component-walkthrough
 ---
 
-# Asha opens Stock
+# The chart owns its selection
 
-<p class="label">native-result.ts · Excerpt</p>
+<p class="label"><a href="https://github.com/skein-js/angular-a2ui-demo/blob/main/libs/chat-ui/src/result-cards.ts">result-cards.ts</a> · ExpenseChart</p>
+
+<div class="scene-grid reversed">
+<div>
+
+<!-- demo-source: libs/chat-ui/src/result-cards.ts -->
+```ts
+readonly data = input.required<Breakdown>();
+readonly interactive = input(false);
+readonly categorySelected = output<ExpenseCategory>();
+```
+
+<!-- demo-source: libs/chat-ui/src/result-cards.ts -->
+```ts {2|3|all}
+protected selectCategory(category: ExpenseCategory) {
+  this.selectedCategory.set(category);
+  this.categorySelected.emit(category);
+}
+```
+
+<p>The chart highlights Stock locally and emits the category.</p>
+</div>
+<ShopPreview selected />
+</div>
+
+<!-- 34–37. Start with the chart input and the interactive flag. Choose Stock with the keyboard. The selection lives on this chart instance and resets if its month changes. The output supplies the category only. -->
+
+---
+class: workshop-code component-walkthrough
+---
+
+# The host adds the reply context
+
+<p class="label"><a href="https://github.com/skein-js/angular-a2ui-demo/blob/main/apps/angular-native/src/app/native-result.ts">native-result.ts</a> · Output subscription excerpt</p>
 
 <div class="scene-grid reversed">
 <div>
 
 <!-- demo-source: apps/angular-native/src/app/native-result.ts -->
-```ts {1-5|6-14|15-17|all}
-afterRenderEffect({
-  read: (onCleanup) => {
-    const { id } = this.result();
-    const chart = this.outlet().componentInstance;
-    if (!(chart instanceof ExpenseChart)) return;
-    const selection =
-      chart.categorySelected.subscribe((category) => {
-        this.selected.emit({
-          action: 'open_category',
-          replyId: id,
-          month: chart.data().month,
-          category,
-        });
-      });
-    onCleanup(() => selection.unsubscribe());
+```ts {1|2-7|all}
+const selection = chart.categorySelected.subscribe(
+  (category) => {
+    this.nativeUi.publish({
+      action: 'open_category',
+      replyId,
+      month: chart.data().month,
+      category,
+    });
   },
-});
+);
+onCleanup(() => selection.unsubscribe());
 ```
 
 </div>
 <ShopPreview view="stock" />
 </div>
 
-<!-- 34–39. NgComponentOutlet gives the host the rendered instance. Subscribe after render so the chart instance is available, then clean up the subscription when the reply changes or the host is destroyed. Use the keyboard to choose Stock and inspect the resulting DataTable reply. -->
+<!-- 37–41. NgComponentOutlet exposes the rendered instance. The host subscribes to the chart after render and attaches the originating reply ID and month. Angular cleans up the host’s subscription before rebinding or on destruction. -->
+
+---
+class: workshop-code component-walkthrough
+---
+
+# Chat listens to the service
+
+<div class="scene-grid reversed">
+<div>
+<p class="label"><a href="https://github.com/skein-js/angular-a2ui-demo/blob/main/apps/angular-native/src/app/native-ui.ts">native-ui.ts</a> · Event stream</p>
+
+<!-- demo-source: apps/angular-native/src/app/native-ui.ts -->
+```ts
+private readonly events = new Subject<NativeEvent>();
+readonly events$ = this.events.asObservable();
+```
+
+<p class="label"><a href="https://github.com/skein-js/angular-a2ui-demo/blob/main/apps/angular-native/src/app/app.ts">app.ts</a> · Chat subscription</p>
+
+<!-- demo-source: apps/angular-native/src/app/app.ts -->
+```ts {1|2-5|all}
+inject(NativeUi).events$
+  .pipe(takeUntilDestroyed())
+  .subscribe((event) =>
+    this.chat().requestCategory(event),
+  );
+```
+
+<p>The app provides one <code>NativeUi</code> for its chat and cards.</p>
+</div>
+<ShopFlow scene="native-events" />
+</div>
+
+<!-- 41–44. Show providers in app.ts. The same service instance resolves the cards and publishes validated events. The root subscribes once and forwards the event to chat. -->
 
 ---
 class: workshop-code component-walkthrough
@@ -239,7 +326,7 @@ request: {
 <ShopPreview view="stock" />
 </div>
 
-<!-- 39–44. Show the request in the inspector, then open the graph’s start node. It checks the reply ID and month before returning the requested category to the model as a human message. The chart and table are part of the same thread. -->
+<!-- 44–47. Show the request in the inspector, then open the graph’s start node. It checks the reply ID and month before returning the requested category to the model as a human message. The chart and table are part of the same thread. -->
 
 ---
 class: workshop-code component-walkthrough
@@ -274,7 +361,7 @@ private readonly stream =
 <ShopFlow scene="queue" />
 </div>
 
-<!-- 44–49. Choose Stock again from a fresh chart and reload the tab as the request runs. On reopen, match the saved thread ID to the Stock table. -->
+<!-- 47–50. Choose Stock again from a fresh chart and reload the tab as the request runs. On reopen, match the saved thread ID to the Stock table. -->
 
 ---
 class: workshop-code component-walkthrough
@@ -303,7 +390,7 @@ const choice = decision.parse(
 <ShopPreview view="approval" />
 </div>
 
-<!-- 49–55. Run Low stock, Compare rice suppliers, and Draft rice order. Match the supplier, quantity, and KSh 6,720 total to the interrupt payload. Leave the proposal visible for the handoff. -->
+<!-- 50–55. Run Low stock, Compare rice suppliers, and Draft rice order. Match the supplier, quantity, and KSh 6,720 total to the interrupt payload. Leave the proposal visible for the handoff. -->
 
 ---
 layout: center
