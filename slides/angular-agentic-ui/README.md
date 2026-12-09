@@ -29,7 +29,7 @@ Follow the [Shop Companion quickstart](https://github.com/skein-js/angular-a2ui-
 
 | Session | Presenter action |
 | --- | --- |
-| 2 | Open [Native Angular](http://127.0.0.1:4200), trace the LangGraph tool loop and Skein host, then follow the shared Zod reply through `NativeUi` and `NgComponentOutlet`. Follow the Stock output through `events$` to the next agent turn. Leave the rice order proposal visible at the end. |
+| 2 | Before presenting, open [Native Angular](http://127.0.0.1:4200) in a fresh chat and load **November expenses**. Click **Stock** live. Show the seeded ledger and its tool call, then trace the chart through `NativeUi` and `NgComponentOutlet` and the click through `events$` back to Skein. Compare rice offers and leave the order waiting for approval. |
 | 3 | Open [json-render](http://127.0.0.1:4201), trace the catalog, spec, and action binding, then revise the rice order from 24 to 25 bags before approving. |
 | 4 | Open [A2UI](http://127.0.0.1:4202), inspect its messages, and restart the backend while the original 24-bag order is waiting for approval. |
 
