@@ -12,9 +12,9 @@ const frames = {
     ['A2UI', 'In Session 4, A2UI messages create the surface, place the chart component, and update its data.', 'chart'],
   ],
   3: [
-    ['Asha sees a chart from a spec', 'The catalog names the chart and its action.', 'chart'],
-    ['The same action opens Stock', 'The chat asks the agent for the Stock entries.', 'stock'],
-    ['The reply becomes surface messages', 'Session 4 uses A2UI to create a surface and give it data.', 'chart'],
+    ['Asha revised the order', 'The JSON Render chat showed the new draft, then the receipt for 25 bags.', 'receipt'],
+    ['Revisit the original draft', 'In a fresh A2UI chat, Asha brings back the 24-bag proposal.', 'approval'],
+    ['Restart while it waits', 'Session 4 follows the approval from its A2UI surface back to the saved Skein thread.', 'approval'],
   ],
   4: [
     ['Asha investigates spending', 'Gemini chooses the tools. PostgreSQL supplies the figures.', 'chart'],
@@ -50,7 +50,7 @@ const heading = { 2: 'Coming up · Sessions 3 and 4', 3: 'Next · Session 4 of 4
       </div>
       <ShopFlow v-if="part === 2 && index === 1" scene="json-spec" class="handoff-frame" />
       <ShopFlow v-else-if="part === 2 && index === 2" scene="surface" class="handoff-frame" />
-      <ShopPreview v-else :key="frame[0]" :view="frame[2]" class="handoff-frame" />
+      <ShopPreview v-else :key="frame[0]" :view="frame[2]" :quantity="part === 3 && index === 0 ? 25 : 24" class="handoff-frame" />
     </div>
   </section>
 </template>

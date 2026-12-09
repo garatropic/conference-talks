@@ -20,19 +20,19 @@ fonts:
 
 ---
 
-# The same chart, driven by JSON
+# Asha wants one more bag of rice
 
 <div class="scene-grid balanced">
   <div class="stack">
-    <p class="question">Can a JSON spec describe the chart and its buttons?</p>
-    <p>We’ll trace the catalog, the spec, and the Stock action in <code>ngx-json-render</code>.</p>
+    <p>Session 2 left a 24-bag rice order waiting for approval. Asha wants 25 from the same supplier.</p>
+    <p>We’ll retrace the Stock click in JSON Render, then change the order and approve it.</p>
   </div>
-  <ShopPreview selected />
+  <ShopPreview view="approval" />
 </div>
 
 <ShopDemoLink renderer="json-render" :port="4201" />
 
-<!-- 00–05. Open the json-render app and ask the same November expenses question. Point out the Stock button, then open Inspect messages to see the spec. -->
+<!-- 00–05. Start at the decision we left open in Session 2. East Market Wholesale quoted 24 bags at KSh 280 each, KSh 6,720 total. Before presenting, open a fresh json-render chat and load November expenses. Switch to it now to retrace how Asha got here. Point to Show Stock and open Inspect messages. Leave the click for the action walkthrough. -->
 
 ---
 clicks: 2
@@ -40,7 +40,7 @@ clicks: 2
 
 <RendererConcept renderer="json" />
 
-<!-- 05–08. Start with the shelf plan. Play the layout, rendered chart, and button action. The app will use the same Stock follow-up as Session 2. -->
+<!-- 05–08. Start with the shelf plan. Play the layout, rendered chart, and button action. The same components and agent are available. This time a spec describes the layout and binds the action. -->
 
 ---
 class: workshop-code component-walkthrough
@@ -81,7 +81,7 @@ export const registry = {
 </div>
 
 <div class="notice component-steps" aria-live="polite">
-  <p v-if="$clicks === 0">The catalog checks <code>props.data</code> against the same expense breakdown schema used in Session 2.</p>
+  <p v-if="$clicks === 0">The catalog declares what a chart accepts. <code>props.data</code> uses the expense breakdown schema from Session 2.</p>
   <p v-else>The registry maps <code>ExpenseChart</code> to <code>ChartElement</code>, which passes the parsed data to the shared Angular chart.</p>
 </div>
 
@@ -125,7 +125,7 @@ class ChartElement {
 <ShopPreview />
 </div>
 
-<!-- 12–16. Open ChartElement and show its data input binding. Point out strict validation in the json-render binding. -->
+<!-- 12–16. Open ChartElement and show its data input binding. The renderer validates the spec in strict mode, and the adapter parses the chart data before binding it. -->
 
 ---
 class: workshop-code component-walkthrough
@@ -164,7 +164,7 @@ elements: {
 <ShopPreview selected />
 </div>
 
-<!-- 16–25. Read root and elements in the inspector. Follow result to ExpenseChart and category_0 to the first button. These are element IDs. Stack, ExpenseChart, and CategoryButton are catalog types. -->
+<!-- 16–25. Read root and elements in the inspector. Follow result to ExpenseChart and category_0 to Show Stock. Point out the difference between the element IDs in this reply and their catalog types. -->
 
 ---
 class: workshop-code component-walkthrough
@@ -193,7 +193,7 @@ class: workshop-code component-walkthrough
 
 <div class="notice component-steps" aria-live="polite">
   <p v-if="$clicks === 0">The spec picks <code>CategoryButton</code> and gives it the label <strong>Show Stock</strong>.</p>
-  <p v-else-if="$clicks === 1">The Angular button emits <code>press</code>. The spec binds that event to the category action.</p>
+  <p v-else-if="$clicks === 1">The button emits <code>press</code> through its render context. The spec binds that event to <code>open_category</code>.</p>
   <p v-else>The renderer calls <code>open_category</code> with the category, month, and reply ID in <code>params</code>.</p>
 </div>
 
@@ -256,22 +256,30 @@ class JsonResult {
 <ShopPreview view="stock" />
 </div>
 
-<!-- 34–43. Click Show Stock. Start with onAction in the renderer binding, then follow selected to the chat callback. Point out that the previous session already covered the shared agent loop. -->
+<!-- 34–43. Click Show Stock and show the three ledger rows in the same chat. Trace onAction to handle, then selected to the shared requestCategory callback. Next, use the Draft rice order shortcut to return to the 24-bag proposal from Session 2. -->
 
+---
+clicks: 2
 ---
 
 # Asha asks for one more bag
 
 <div class="scene-grid balanced">
   <div class="stack">
-    <p class="question">Make it 25 bags from the same supplier.</p>
-    <p>Which proposal can Asha approve?</p>
-    <p v-click class="notice">The revised proposal has its own approval ID and totals KSh 7,000.</p>
+    <div aria-live="polite">
+      <template v-if="$clicks === 0">
+        <p class="question">“Make it 25 bags from the same supplier.”</p>
+        <p>Asha selects <strong>Request changes</strong> on the 24-bag proposal.</p>
+      </template>
+      <p v-else-if="$clicks === 1">Skein resumes the graph. The agent drafts a new proposal for KSh 7,000. Only this proposal can be approved.</p>
+      <p v-else>Asha approves 25 bags. The receipt shows the saved order number and KSh 7,000 total.</p>
+    </div>
+    <p class="notice">The JSON spec selects the approval card. Chat handles the decision.</p>
   </div>
-  <div v-click="1"><ShopPreview view="approval" :quantity="25" /></div>
+  <ShopPreview :view="$clicks === 2 ? 'receipt' : 'approval'" :quantity="$clicks === 0 ? 24 : 25" />
 </div>
 
-<!-- 43–54. Draft the order, then enter the revision in the app. Show the old 24-bag proposal still in chat, the new 25-bag approval, and the saved receipt after approval. -->
+<!-- 43–54. Show the KSh 6,720 draft. Use Request changes, type “Make it 25 bags from the same supplier,” and send the revision. Reveal the new card. Point to the old 24-bag card in history and the controls on the new proposal only. In Inspect messages match the result element’s ApprovalSummary type to the catalog. Approve once and read the real order number and KSh 7,000 receipt. Advance to the receipt illustration. -->
 
 ---
 layout: center
@@ -279,7 +287,7 @@ layout: center
 
 <ThankYou :part="3" />
 
-<!-- 54–58. Compare the chart and approval in the inspector. Both use the same catalog and renderer, with different specs. -->
+<!-- 54–58. Recap that one catalog rendered the chart and the order. The Stock action started a new turn on the same thread. The approval decision resumed an interrupted run. Share the slides and take questions. -->
 
 ---
 clicks: 2
@@ -287,4 +295,4 @@ clicks: 2
 
 <ShopHandoff :part="3" title="Next, render the reply on an A2UI surface" />
 
-<!-- 58–60. Replay the handoff and bring the audience back to the same shop workflow. -->
+<!-- 58–60. Preview how A2UI uses a surface and its own messages for the same results. The next session will replay the original 24-bag draft and restart Skein while it’s waiting. The approved 25-bag order stays in this session’s chat. -->

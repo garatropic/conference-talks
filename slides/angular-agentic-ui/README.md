@@ -1,6 +1,6 @@
 # Agentic UI with Angular
 
-Four 60-minute sessions for Angular developers. Session 1 introduces structured replies with Asha’s flight search. Sessions 2–4 apply the same idea to Asha’s Shop Companion, following one live Gemini conversation through three Angular renderers.
+Four 60-minute sessions for Angular developers. Session 1 introduces structured replies with Asha’s flight search. Sessions 2–4 apply the same idea to Asha’s Shop Companion. Each renderer revisits the same Stock lookup and starts from the same rice order draft.
 
 | Session | Published slides | Slidev source | Click-step PDF |
 | --- | --- | --- | --- |
@@ -30,8 +30,8 @@ Follow the [Shop Companion quickstart](https://github.com/skein-js/angular-a2ui-
 | Session | Presenter action |
 | --- | --- |
 | 2 | Before presenting, open [Native Angular](http://127.0.0.1:4200) in a fresh chat and load **November expenses**. Click **Stock** live. Show the seeded ledger and its tool call, then trace the chart through `NativeUi` and `NgComponentOutlet` and the click through `events$` back to Skein. Compare rice offers and leave the order waiting for approval. |
-| 3 | Open [json-render](http://127.0.0.1:4201), trace the catalog, spec, and action binding, then revise the rice order from 24 to 25 bags before approving. |
-| 4 | Open [A2UI](http://127.0.0.1:4202), inspect its messages, and restart the backend while the original 24-bag order is waiting for approval. |
+| 3 | Recap the pending 24-bag draft. In a fresh [json-render](http://127.0.0.1:4201) chat, trace **Show Stock** through the catalog, spec and action binding. Draft the same order, request 25 bags and approve the KSh 7,000 revision. |
+| 4 | Recap the revision, then replay the original 24-bag draft in a fresh [A2UI](http://127.0.0.1:4202) chat. Inspect the chart's surface messages. Restart Skein with the draft pending, reload the same tab and approve the restored KSh 6,720 order. |
 
 The [presenter walkthrough](https://github.com/skein-js/angular-a2ui-demo/blob/main/docs/presenter.md) includes the exact prompts and source locations.
 

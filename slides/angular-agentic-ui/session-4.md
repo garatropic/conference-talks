@@ -20,19 +20,19 @@ fonts:
 
 ---
 
-# Asha opens the chart in an A2UI surface
+# The rice order is still waiting
 
 <div class="scene-grid balanced">
   <div class="stack">
-    <p class="question">How does Angular know which part of the chat to update?</p>
-    <p>A2UI uses a surface ID. Each inline reply gets its own surface and its own data.</p>
+    <p>In Session 3, Asha revised the order to 25 bags and approved it.</p>
+    <p>We’ll replay the original 24-bag draft in a fresh A2UI chat. What happens if Skein restarts before she approves?</p>
   </div>
-  <ShopPreview />
+  <ShopPreview view="approval" />
 </div>
 
 <ShopDemoLink renderer="A2UI" :port="4202" />
 
-<!-- 00–05. Open A2UI and ask the same November expenses question. Point to the chart and open its messages in the inspector. The familiar result makes the surface lifecycle easier to see. -->
+<!-- 00–05. Recap the approved KSh 7,000 revision in Session 3, then point to the original KSh 6,720 draft we’ll replay today. Before presenting, open a fresh A2UI chat and load November expenses. Switch to the chart and inspect its A2UI messages. We’ll follow the chart’s Stock click before drafting the order again. -->
 
 ---
 clicks: 2
@@ -40,7 +40,7 @@ clicks: 2
 
 <RendererConcept renderer="a2ui" />
 
-<!-- 05–08. Use the shelf display as the analogy. Advance through the three messages one by one. The demo applies the message batch together. -->
+<!-- 05–08. Use the shelf display as the analogy. In Session 3 one spec arranged the result and bound its action. Here, three A2UI messages build a named surface. Reveal the steps one by one. The demo applies the batch together. -->
 
 ---
 class: workshop-code component-walkthrough
@@ -89,7 +89,7 @@ class: workshop-code component-walkthrough
 </div>
 </div>
 
-<!-- 08–17. The app turns the saved shop reply into A2UI messages with wire.ts. Show the three complete messages in Inspect messages. The catalog gives ShopResult a native Angular implementation. Each inline result has a surface ID. -->
+<!-- 08–17. The app turns the saved shop reply into A2UI messages with wire.ts. Show the three complete messages in Inspect messages. Match ShopResult to its Angular implementation in the catalog. The Stock table and pending order use the same three message types with their own surface IDs and data. -->
 
 ---
 class: workshop-code component-walkthrough
@@ -135,7 +135,7 @@ class A2uiResult implements OnDestroy {
 <div>
 <ShopPreview />
 <div class="notice component-steps" aria-live="polite">
-  <p v-if="$clicks === 0">The <code>v09</code> selector mounts the reply’s v1.0 surface.</p>
+  <p v-if="$clicks === 0">The Angular outlet uses the reply’s surface ID. Its selector has <code>v09</code> in the name. The messages use v1.0.</p>
   <p v-else-if="$clicks === 1">For the current surface, skip <code>createSurface</code> and apply the updates.</p>
   <p v-else>For a new ID, remove the old surface and apply the full batch.</p>
 </div>
@@ -190,11 +190,11 @@ class ShopResult
 </div>
 </div>
 
-<!-- 23–30. Follow the dispatch through the renderer’s action handler and the shared chat. Press Stock and show the next table inline. -->
+<!-- 23–30. Press Stock. Follow the dispatch through the renderer’s action handler and the shared chat. Show the three transactions in a new inline surface. Point out that the surface ID identifies a rendered result, while the Skein thread ID identifies the whole chat. The next step will test the thread across a restart. -->
 
 ---
 
-# Asha asks how many entries there were
+# Asha checks the November ledger
 
 <div class="scene-grid balanced">
   <div class="stack">
@@ -204,37 +204,65 @@ class ShopResult
   <div v-click><ShopFlow scene="report" /></div>
 </div>
 
-<!-- 30–37. Ask the assistant to use the reporting SQL tool. Inspect its query and returned rows. Show the SQL role and the separate approved-write path. -->
+<!-- 30–37. Follow up on the three Stock rows by asking about every category. Inspect the read-only reporting query and its six matching ledger entries. Then click Draft rice order. The SQL tool is for reading reports. The order is a separate, approval-gated write. -->
 
+---
+clicks: 2
 ---
 
 # The order survives a restart
 
 <div class="scene-grid balanced">
   <div class="stack">
-    <p>Draft the rice order and wait for approval.</p>
-    <p>Restart the Skein backend and reopen the same chat.</p>
-    <p v-click class="notice">Approve the restored proposal and check the KSh 6,720 receipt.</p>
+    <div aria-live="polite">
+      <p v-if="$clicks === 0">Draft 24 bags from East Market Wholesale. Leave the KSh 6,720 proposal waiting for Asha.</p>
+      <p v-else-if="$clicks === 1">Restart Skein and reload the same tab. The saved thread brings back the pending proposal.</p>
+      <p v-else>Approve the restored proposal. Asha sees the order number and the KSh 6,720 receipt.</p>
+    </div>
+    <p class="notice">Skein restores the thread and its interrupt. Angular rebuilds the surface from the saved reply.</p>
   </div>
-  <ShopPreview view="approval" />
+  <ShopPreview :view="$clicks === 2 ? 'receipt' : 'approval'" />
 </div>
 
-<!-- 37–48. Restart only the backend. Leave PostgreSQL and Redis running. The approval card returns from the same thread. Approve and show the new receipt. The Angular SDK calls stream.respond with the restored interrupt ID. -->
+<!-- 37–48. Leave the draft pending in the A2UI chat. Stop and restart only pnpm dev:agent in its own terminal. Leave PostgreSQL and Redis running. Reload the same browser tab and show the same approval ID and 24-bag card. Approve once and read the live order number and total. The Angular SDK calls stream.respond with the restored interrupt ID. Advance the slide through the restart and the receipt. -->
 
+---
+class: workshop-code component-walkthrough
 ---
 
 # Asha gets one receipt
 
-<div class="scene-grid balanced">
-  <div class="stack">
-    <p><strong>Which proposal?</strong> The approval ID matches the checkpoint.</p>
-    <p><strong>Still current?</strong> The shop data matches the reviewed details.</p>
-    <p><strong>Already applied?</strong> Reuse the saved receipt if the worker retries.</p>
-  </div>
-  <ShopPreview view="receipt" />
+<p class="label"><a href="https://github.com/skein-js/angular-a2ui-demo/blob/main/apps/expense-agent/src/approval.ts">approval.ts</a> · Receipt and approval checks</p>
+
+<div class="scene-grid reversed" style="--slidev-code-font-size: 14px">
+<div>
+
+<!-- demo-source: apps/expense-agent/src/approval.ts -->
+```ts {1-5|6-9|11-12}
+const existing = rows[0]?.receipt;
+if (existing) {
+  await client.query('COMMIT');
+  return receipt.parse(existing);
+}
+const current = await describe(client, pending.proposal);
+if (current.observed !== pending.observed) {
+  // …
+}
+// …
+await client.query('COMMIT');
+return result;
+```
+
+<div class="notice component-steps" aria-live="polite">
+  <p v-if="$clicks === 0">The transaction looks up the receipt by approval ID. A retry returns that receipt.</p>
+  <p v-else-if="$clicks === 1">If the shop data changed during review, the graph tells Asha to ask for a fresh proposal.</p>
+  <p v-else>The order and its receipt are saved together. The chat shows the result after the commit.</p>
+</div>
+</div>
+<ShopPreview view="receipt" />
 </div>
 
-<!-- 48–54. Show commitChange and the receipt record. Discuss a price change that arrives while Asha is reviewing an earlier price. -->
+<!-- 48–54. Read the live receipt, then trace commitChange. The transaction locks before checking for a saved receipt for that approval ID. If there is no receipt, it rechecks the reviewed details before writing. Use a supplier price change as an example of when a fresh approval is needed. -->
 
 ---
 clicks: 2
