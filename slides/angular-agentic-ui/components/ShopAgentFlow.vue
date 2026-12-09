@@ -1,87 +1,140 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useSlidePlayback } from '../composables/useSlidePlayback'
-import ShopPreview from './ShopPreview.vue'
-
-defineProps<{ lookup?: boolean }>()
 
 const steps = [
-  { label: 'Question', detail: 'Asha asks about November. The graph passes her question to Gemini.' },
-  { label: 'Tool call', detail: 'Gemini calls monthly_expenses for November.' },
-  { label: 'Tool result', detail: 'The shop ledger returns KSh 120,000 in expenses. Gemini reads the breakdown.' },
-  { label: 'Chart reply', detail: 'Gemini calls show_result. The graph returns the chart data to Angular.' },
-] as const
-const { index, playing, showControls, togglePlayback, stepForward, stepBack } = useSlidePlayback(3, 1250, 2350)
+  { node: 'model', edge: 'entry', call: 'Tool call', detail: 'start adds Asha’s question to the messages. The model node sends them to Gemini.' },
+  { node: 'tools', edge: 'call', call: 'monthly_expenses', detail: 'Gemini calls monthly_expenses with November as the month. The graph moves to tools.' },
+  { node: 'model', edge: 'result', call: 'monthly_expenses', detail: 'The ledger returns KSh 120,000 in expenses. A ToolMessage takes the breakdown back to the model.' },
+  { node: 'tools', edge: 'call', call: 'show_result', detail: 'Gemini calls show_result using the expense breakdown. The tools node builds the chart reply.' },
+  { node: 'end', edge: 'exit', call: 'show_result', detail: 'The reply is ready, so the graph reaches END. Angular renders the chart in chat.' },
+]
+
+const last = steps.length - 1
+const { index, playing, showControls, togglePlayback, stepForward, stepBack } = useSlidePlayback(last, 1250, 2350)
 const step = computed(() => steps[index.value])
 </script>
 
 <template>
-  <div :class="{ 'lookup-result': lookup }">
-    <section class="app-card agent-flow" :aria-label="lookup ? 'November expense lookup' : 'LangGraph model and tool loop'">
-      <header>
-        <h2>{{ lookup ? 'Inside one chat turn' : 'LangGraph.js workflow' }}</h2>
-        <button v-if="showControls" type="button" class="flight-button handoff-player"
-          @click.stop="togglePlayback" @keydown.enter.stop @keydown.space.stop
-          @keydown.right.stop.prevent="stepForward" @keydown.left.stop.prevent="stepBack">
-          {{ playing ? 'Pause animation' : index === 3 ? 'Replay animation' : 'Play animation' }}
-        </button>
-      </header>
-      <ol v-if="lookup" class="lookup-steps">
-        <li v-for="(item, position) in steps" :key="item.label" :aria-current="position === index ? 'step' : undefined">
-          {{ item.label }}
-        </li>
-      </ol>
-      <div v-else class="agent-graph" aria-hidden="true">
-        <div class="source" :class="{ active: index === 0 }">Question<span>↓</span></div>
-        <div class="node model-node" :class="{ active: index === 0 || index === 2 }">Gemini</div>
-        <div class="edges">
-          <div class="edge forward" :class="{ active: index === 1 }">Tool call<span></span></div>
-          <div class="edge backward" :class="{ active: index === 2 }">Tool result<span></span></div>
-        </div>
-        <div class="node tools-node" :class="{ active: index === 1 || index === 3 }">Shop tools</div>
-        <div class="result" :class="{ active: index === 3 }"><span>↓</span>Chart reply</div>
-      </div>
-      <p class="agent-detail" aria-live="polite">{{ step.detail }}</p>
-    </section>
-    <ShopPreview v-if="lookup && index === 3" class="lookup-chart" />
-  </div>
+  <section class="app-card agent-flow" aria-labelledby="november-path-title">
+    <header>
+      <h2 id="november-path-title">LangGraph.js · November read path</h2>
+      <button v-if="showControls" type="button" class="flight-button handoff-player"
+        @click.stop="togglePlayback" @keydown.enter.stop @keydown.space.stop
+        @keydown.right.stop.prevent="stepForward" @keydown.left.stop.prevent="stepBack">
+        {{ playing ? 'Pause animation' : index === last ? 'Replay animation' : 'Play animation' }}
+      </button>
+    </header>
+    <div class="agent-graph" role="img" aria-label="START to start to model. The model calls tools. The tool result loops back to model, which calls tools again. When the reply is ready, tools goes to END.">
+      <span class="node terminal entry">START</span>
+      <span class="edge down entry-edge" :class="{ active: step.edge === 'entry' }"></span>
+      <span class="node start">start<small>Read question</small></span>
+      <span class="edge down model-edge" :class="{ active: step.edge === 'entry' }"></span>
+
+      <span class="node model" :class="{ active: step.node === 'model' }">model<small>Gemini</small></span>
+      <span class="edge call" :class="{ active: step.edge === 'call' }"><span>{{ step.call }}</span></span>
+      <span class="node tools" :class="{ active: step.node === 'tools' }">tools<small>Shop tools</small></span>
+
+      <span class="edge loop" :class="{ active: step.edge === 'result' }"><span>Tool result</span></span>
+      <span class="edge down exit-edge" :class="{ active: step.edge === 'exit' }"></span>
+      <span class="node terminal end" :class="{ active: step.node === 'end' }">END</span>
+    </div>
+    <p class="agent-detail" aria-live="polite">{{ step.detail }}</p>
+  </section>
 </template>
 
 <style scoped>
-.agent-flow header { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 12px 14px; background: var(--wash); }
-.agent-flow header h2 { font-size: 20px; }
-.agent-graph { display: grid; grid-template-columns: 1fr 1.17fr 1fr; grid-template-areas: 'source . .' 'model edges tools' '. . result'; gap: 0 8px; align-items: center; padding: 10px 14px 2px; }
-.source, .result { display: grid; justify-items: center; color: var(--muted); font-size: 16px; font-weight: 720; }
-.source { grid-area: source; }
-.result { grid-area: result; }
-.source span, .result span { font-size: 23px; line-height: 1; }
-.node { border: 1px solid var(--line); border-radius: 9px; background: var(--wash); padding: 11px 4px; font-size: 17px; font-weight: 750; text-align: center; }
-.model-node { grid-area: model; }
-.tools-node { grid-area: tools; }
-.node.active { background: var(--deep); border-color: var(--deep); color: white; }
-.source.active, .result.active { color: var(--deep); }
-.edges { grid-area: edges; display: grid; gap: 7px; }
-.edge { color: var(--muted); font-size: 14px; font-weight: 700; text-align: center; line-height: 1.2; }
-.edge.active { color: var(--deep); }
-.edge span { display: block; position: relative; height: 8px; border-bottom: 2px solid currentColor; }
-.edge.active span { animation: edge-in 320ms ease both; }
-.edge span::after { position: absolute; bottom: -5px; width: 7px; height: 7px; border: 2px solid currentColor; border-left: 0; border-bottom: 0; content: ''; }
-.forward span::after { right: 1px; transform: rotate(45deg); }
-.backward span::after { left: 1px; transform: rotate(225deg); }
-.agent-flow .agent-detail { margin: 8px 14px 12px; min-height: 42px; color: var(--muted); font-size: 16px; line-height: 1.3; }
-.lookup-steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 7px 10px 0; margin: 0; list-style: none; }
-.lookup-steps li { text-align: center; padding: 4px 2px; font-size: 13px; font-weight: 730; color: var(--deep); background: var(--wash); border-radius: 5px; }
-.lookup-steps li[aria-current='step'] { background: var(--deep); color: white; }
-.lookup-result .agent-detail { min-height: 38px; margin: 6px 10px 7px; font-size: 15px; }
-.lookup-chart { margin-top: 9px; animation: chart-in 280ms ease both; }
-.lookup-chart :deep(header) { padding: 7px 12px; }
-.lookup-chart :deep(.shop-chart) { padding: 9px 12px; }
-.lookup-chart :deep(.shop-chart li) { padding: 3px 0; }
-.lookup-chart :deep(.shop-ring) { max-width: 120px; }
-@keyframes edge-in { from { opacity: .35; } }
-@keyframes chart-in { from { opacity: .4; transform: translateY(5px); } }
-@media (prefers-reduced-motion: reduce) {
-  .edge.active span, .lookup-chart { animation: none; }
+.agent-flow header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 14px;
+  background: var(--wash);
 }
+.agent-flow header h2 { font-size: 20px; }
+.agent-graph {
+  display: grid;
+  grid-template-columns: 30% 40% 30%;
+  grid-template-rows: auto 17px auto 17px auto 46px auto;
+  padding: 15px 16px 4px;
+}
+.node {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  min-height: 48px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--wash);
+  color: var(--ink);
+  font: 700 18px/1.1 Menlo, Consolas, monospace;
+}
+.node small { margin-top: 3px; font: 650 12px/1.1 Arial, sans-serif; }
+.terminal {
+  min-height: 27px;
+  padding-inline: 13px;
+  border-radius: 18px;
+  justify-self: center;
+  font-size: 14px;
+}
+.entry { grid-area: 1 / 1; }
+.entry-edge { grid-area: 2 / 1; }
+.start { grid-area: 3 / 1; }
+.model-edge { grid-area: 4 / 1; }
+.model { grid-area: 5 / 1; }
+.call { grid-area: 5 / 2; }
+.tools { grid-area: 5 / 3; }
+.loop { grid-area: 6 / 1 / 7 / 4; }
+.exit-edge { grid-area: 6 / 3; }
+.end { grid-area: 7 / 3; }
+
+.edge { position: relative; color: var(--muted); }
+.edge::after {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  content: '';
+}
+.down {
+  width: 2px;
+  justify-self: center;
+  background: currentColor;
+}
+.down::after { left: -3px; bottom: 3px; transform: rotate(45deg); }
+.call {
+  display: grid;
+  align-self: center;
+  justify-items: center;
+  height: 24px;
+  margin: 0 5px;
+  border-bottom: 2px solid currentColor;
+}
+.call span, .loop span { font-size: 15px; font-weight: 700; }
+.call::after { right: 1px; bottom: -5px; transform: rotate(-45deg); }
+.loop {
+  display: grid;
+  justify-items: center;
+  align-items: end;
+  margin: 0 22% 9px 15%;
+  border: 2px solid currentColor;
+  border-top: 0;
+  border-radius: 0 0 9px 9px;
+}
+.loop span { margin-left: 12%; padding-bottom: 4px; }
+.loop::after { top: 2px; left: -5px; transform: rotate(225deg); }
+.node.active { border-color: var(--deep); background: var(--deep); color: white; }
+.edge.active { color: var(--deep); animation: edge-in 320ms ease both; }
+.agent-flow .agent-detail {
+  min-height: 42px;
+  margin: 8px 14px 12px;
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1.3;
+}
+@keyframes edge-in { from { opacity: .4; } }
+@media (prefers-reduced-motion: reduce) { .edge.active { animation: none; } }
 :global(.print-slide-container) .handoff-player { display: none; }
 </style>

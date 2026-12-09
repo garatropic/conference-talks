@@ -69,27 +69,25 @@ clicks: 1
 <!-- 05–07. Point to these three rows and match them to the live Stock table. They’re one category out of six November ledger entries. The database also has sales and budgets for October and November, plus the stock and supplier records we’ll use for the order. Ask: “What does Gemini get to see when it needs those numbers?” -->
 
 ---
-clicks: 3
+clicks: 4
 ---
 
 # How the agent looks up November
 
-<div class="scene-grid balanced">
+<div class="scene-grid" style="grid-template-columns: minmax(0, .76fr) minmax(0, 1.24fr)">
   <div class="stack">
     <dl class="session-recap">
-      <dt>Skein JS</dt><dd>Runs the shop graph for Angular and streams updates.</dd>
-      <dt>LangGraph.js</dt><dd>Routes the turn between Gemini and the shop tools.</dd>
-      <dt>Gemini</dt><dd>Requests a lookup and uses the result to choose a reply.</dd>
+      <dt>Skein JS</dt><dd>Hosts the shop graph for Angular.</dd>
+      <dt>LangGraph.js</dt><dd>Routes between model and tools.</dd>
+      <dt>Gemini</dt><dd>Chooses tools and reads their results.</dd>
     </dl>
-    <p class="source-label"><a href="https://skein.js.org/">Skein JS</a> · <a href="https://docs.langchain.com/oss/javascript/langgraph/thinking-in-langgraph">LangGraph.js</a></p>
-  </div>
-  <div class="stack">
-    <ShopAgentFlow />
+    <p class="source-label"><a href="https://skein.js.org/">Skein JS</a> · <a href="https://github.com/skein-js/angular-a2ui-demo/blob/main/apps/expense-agent/src/graph.ts">Shop graph source</a></p>
     <a class="skein-repo-qr" href="https://github.com/skein-js/skein-js">
       <img src="./assets/skein-github-qr.png" alt="" width="116" height="116" />
       <span>Star Skein JS on GitHub</span>
     </a>
   </div>
+  <ShopAgentFlow />
 </div>
 
 <style scoped>
@@ -97,7 +95,7 @@ clicks: 3
 .skein-repo-qr img { display: block; width: 116px; height: 116px; }
 </style>
 
-<!-- 07–10. Say that you created Skein JS and that the Angular SDK talks directly to it. The QR code opens the Skein JS repository. Advance through Gemini requesting monthly_expenses, the tools node returning the breakdown, then Gemini choosing the chart with show_result. Point to the two arrows. In this trace, Gemini makes two model calls in the first chat turn. The Stock click starts a separate turn. -->
+<!-- 07–10. Say that you created Skein JS and that the Angular SDK talks directly to it. The QR code opens the Skein JS repository. Follow START to start to model. Advance to monthly_expenses and point to the curved edge returning the tool result to model. Advance again for show_result, then follow the exit from tools to END. This is the read path for one question. The Stock click starts a new turn, and the rice order later takes the approval branch. -->
 
 ---
 class: workshop-code component-walkthrough
@@ -733,24 +731,21 @@ clicks: 2
 <!-- 55–57. Keep Asha’s question and Stock click as the bridge. In Session 3, the JSON Render spec arranges the same components and binds the action. In Session 4, A2UI sends surface updates. These are previews. Return to Asha’s pending order for questions. -->
 
 ---
-layout: center
----
-
-<ThankYou :part="2" />
-
-<!-- 57–60. Share the slides and demo source. If you’re still sharing the app, leave the approval card on screen during questions. -->
-
----
 
 # Setup and reference
 
 <div class="stack">
   <p>Run the Skein server and open the Native Angular app before presenting.</p>
   <p>The following slides cover the server, client dependencies, SDK connection and saved conversation.</p>
+  <p class="appendix-navigation"><Link :to="$nav.total">Skip to Q&amp;A</Link></p>
   <ShopDemoLink renderer="Native Angular" :port="4200" />
 </div>
 
-<!-- Optional reference. Return here for questions about setup or implementation details. -->
+<style scoped>
+:global(.print-slide-container) .appendix-navigation { display: none; }
+</style>
+
+<!-- Optional reference. Use Skip to Q&A to go directly to the closing slide. Return here for questions about setup or implementation details. -->
 
 ---
 
@@ -1047,3 +1042,11 @@ export class ShopChat implements OnInit {
 </div>
 
 <!-- Optional. Choose Stock on a fresh chart and reload the tab as the request runs. Match the restored thread to the Stock table. -->
+
+---
+layout: center
+---
+
+<ThankYou :part="2" />
+
+<!-- 57–60. Share the slides and demo source. If you’re still sharing the app, leave the approval card on screen during questions. -->
