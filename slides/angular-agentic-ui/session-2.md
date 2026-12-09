@@ -27,8 +27,8 @@ clicks: 1
 <div class="scene-grid balanced">
   <div class="stack">
     <p>Asha runs a small shop in Nairobi. She’s looking back at November’s expenses.</p>
-    <p class="question" v-if="$clicks === 0">What did the shop spend on Stock?</p>
-    <p class="question" v-else>How did Angular show this reply, and what did it send when Asha clicked?</p>
+    <p class="question" v-if="$clicks === 0">What makes up the KSh 66,000 spent on Stock?</p>
+    <p class="question" v-else>How did the chart get here? How did one click bring back this table?</p>
     <p class="source-label"><a href="http://127.0.0.1:4200" target="_blank" rel="noopener">Open the live Native Angular demo ↗</a></p>
   </div>
   <ShopPreview :view="$clicks === 0 ? 'chart' : 'stock'" />
@@ -175,7 +175,7 @@ tool(
 <div class="notice component-steps" aria-live="polite">
   <p v-if="$clicks === 0">Gemini sees the tool’s name and description so it can choose when to call it.</p>
   <p v-else-if="$clicks === 1">The Zod schema requires a month. For Asha’s question, Gemini passes <code>2026-11</code>.</p>
-  <p v-else>The handler reads PostgreSQL and returns the total, amounts, and shares for Gemini to use.</p>
+  <p v-else>The handler returns the category amounts, total and shares. Gemini then asks for a chart from those results.</p>
 </div>
 
 </div>
@@ -224,9 +224,9 @@ class: workshop-code component-walkthrough
 ```
 
 <div class="notice component-steps" aria-live="polite">
-  <p v-if="$clicks === 0"><code>component</code> names the Angular card the app should look up.</p>
+  <p v-if="$clicks === 0">The backend builds the reply from the tool result. <code>component</code> tells Angular which card to show.</p>
   <p v-else-if="$clicks === 1">The card receives November’s total of KSh 120,000 as a number.</p>
-  <p v-else>The chart displays <code>0.55</code> as 55%. With <code>interactive</code> enabled, Asha can click Stock.</p>
+  <p v-else>Stock’s share of <code>0.55</code> displays as 55%. <code>interactive</code> makes the categories clickable. The live reply includes all four.</p>
 </div>
 </div>
 <ShopPreview :selected="$clicks === 2" />
@@ -697,11 +697,11 @@ class: workshop-code component-walkthrough
 
 <p class="label"><a href="https://github.com/skein-js/angular-a2ui-demo/blob/main/apps/expense-agent/src/graph.ts">graph.ts</a> · Approval excerpt</p>
 
-<div class="scene-grid reversed">
+<div class="scene-grid reversed" style="--slidev-code-font-size: 14px">
 <div>
 
 <!-- demo-source: apps/expense-agent/src/graph.ts -->
-```ts {2|3-5|1}
+```ts {2|3-5|1,8-11}
 const choice = decision.parse(
   interrupt({
     approvalId: pending.approvalId,
@@ -709,6 +709,10 @@ const choice = decision.parse(
     details: pending.details,
   }),
 );
+if (choice.approvalId !== pending.approvalId)
+  throw new Error(
+    'That approval no longer matches the pending change.',
+  );
 ```
 
 <div class="notice component-steps" aria-live="polite">
@@ -716,28 +720,26 @@ const choice = decision.parse(
   <p v-else-if="$clicks === 1">The interrupt carries the approval ID and the exact order details shown to Asha.</p>
   <p v-else>On resume, the graph parses Asha’s decision and checks that it matches the pending proposal.</p>
 </div>
+
+<p class="appendix-navigation source-label" v-if="$clicks === 2"><Link :to="$nav.total - 1">Continue to Q&amp;A</Link></p>
 </div>
 <ShopPreview view="approval" />
 </div>
 
-<!-- 51–55. Open the live approval and read the supplier, 24 bags at KSh 280, and KSh 6,720 total. In the code, show that interrupt pauses before the order is saved. Leave the proposal pending. “Asha can approve it, ask for changes, or reject it.” -->
+<style scoped>
+:global(.print-slide-container) .appendix-navigation { display: none; }
+</style>
 
----
-clicks: 2
----
-
-<ShopHandoff :part="2" title="From Angular cards to JSON Render and A2UI" />
-
-<!-- 55–57. Keep Asha’s question and Stock click as the bridge. In Session 3, the JSON Render spec arranges the same components and binds the action. In Session 4, A2UI sends surface updates. These are previews. Return to Asha’s pending order for questions. -->
+<!-- 51–55. Open the live approval and read the supplier, 24 bags at KSh 280, and KSh 6,720 total. Show where interrupt pauses the graph and leave the proposal pending. “Asha can approve it, ask for changes, or reject it.” After the final highlight, choose Continue to Q&A. The next slides are setup references you can use during questions. -->
 
 ---
 
-# Setup and reference
+# Optional setup and reference
 
 <div class="stack">
   <p>Run the Skein server and open the Native Angular app before presenting.</p>
   <p>The following slides cover the server, client dependencies, SDK connection and saved conversation.</p>
-  <p class="appendix-navigation"><Link :to="$nav.total">Skip to Q&amp;A</Link></p>
+  <p class="appendix-navigation"><Link :to="$nav.total - 1">Skip to Q&amp;A</Link></p>
   <ShopDemoLink renderer="Native Angular" :port="4200" />
 </div>
 
@@ -856,7 +858,7 @@ class: workshop-code component-walkthrough
 <p class="label"><a href="https://github.com/skein-js/angular-a2ui-demo/blob/main/libs/chat-ui/src/chat.ts">chat.ts</a> · ShopChat class excerpt</p>
 
 <!-- demo-source: libs/chat-ui/src/chat.ts -->
-```ts {8|1,6-7,9|none}{at:1}
+```ts {8|1,6-7,9|10}{at:1}
 export class ShopChat implements OnInit {
   // …
   private readonly threadId =
@@ -866,6 +868,7 @@ export class ShopChat implements OnInit {
       assistantId: 'shop',
       apiUrl: skeinUrl,
       fetch: shopFetch,
+      threadId: this.threadId,
       // …
     });
   // …
@@ -897,7 +900,7 @@ await this.stream.submit({
 <div class="notice component-steps" aria-live="polite">
   <p v-if="$clicks === 0"><code>apiUrl</code> points the Angular SDK at the running Skein server.</p>
   <p v-else-if="$clicks === 1"><code>injectStream</code> from <code>@langchain/angular</code> targets <code>shop</code>, the ID from <code>langgraph.json</code>. The demo’s <code>shopFetch</code> adds rules for when a turn can start.</p>
-  <p v-else>When Asha sends her question, <code>submit</code> starts a run. Chat reads the saved reply from the same thread.</p>
+  <p v-else><code>submit</code> sends the request. The SDK uses the selected <code>threadId</code> to keep follow-ups in the same conversation.</p>
 </div>
 
 <!-- Optional. Show how injectStream uses the HTTP endpoint and the shop assistant ID. submit sends the typed request. shopFetch applies thread status guards to new turns and approval decisions. -->
@@ -1035,7 +1038,7 @@ export class ShopChat implements OnInit {
 <ShopFlow scene="queue" />
 <div class="notice component-steps" aria-live="polite">
   <p v-if="$clicks === 0">When the SDK receives a thread ID, chat saves it in <code>localStorage</code>.</p>
-  <p v-else-if="$clicks === 1">When Asha reopens the chat, Angular looks up the ID it saved.</p>
+  <p v-else-if="$clicks === 1">When Asha reopens chat, Angular reads the last thread ID saved in this browser.</p>
   <p v-else><code>restore</code> loads the same thread from Skein and shows the Stock table once the queued run finishes.</p>
 </div>
 </div>
@@ -1049,4 +1052,12 @@ layout: center
 
 <ThankYou :part="2" />
 
-<!-- 57–60. Share the slides and demo source. If you’re still sharing the app, leave the approval card on screen during questions. -->
+<!-- 55–57. Give the audience a moment to scan the slides. Recap the three steps: validate the reply, mount the card, and send the click back on the same thread. Then advance to preview what changes in Sessions 3 and 4. -->
+
+---
+clicks: 2
+---
+
+<ShopHandoff :part="2" title="From Angular cards to JSON Render and A2UI" />
+
+<!-- 57–60. Keep Asha’s question and Stock click as the bridge. In Session 3, the JSON Render spec arranges the same components and binds the action. In Session 4, A2UI sends surface updates. -->

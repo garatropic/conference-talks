@@ -6,7 +6,7 @@ const steps = [
   { node: 'model', edge: 'entry', call: 'Tool call', detail: 'start adds Asha’s question to the messages. The model node sends them to Gemini.' },
   { node: 'tools', edge: 'call', call: 'monthly_expenses', detail: 'Gemini calls monthly_expenses with November as the month. The graph moves to tools.' },
   { node: 'model', edge: 'result', call: 'monthly_expenses', detail: 'The ledger returns KSh 120,000 in expenses. A ToolMessage takes the breakdown back to the model.' },
-  { node: 'tools', edge: 'call', call: 'show_result', detail: 'Gemini calls show_result using the expense breakdown. The tools node builds the chart reply.' },
+  { node: 'tools', edge: 'call', call: 'show_result', detail: 'Gemini asks for a chart with monthly_expenses as its source. The tools node builds the reply from that result.' },
   { node: 'end', edge: 'exit', call: 'show_result', detail: 'The reply is ready, so the graph reaches END. Angular renders the chart in chat.' },
 ]
 
