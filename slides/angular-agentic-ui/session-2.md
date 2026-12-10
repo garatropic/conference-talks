@@ -30,11 +30,20 @@ clicks: 1
     <p class="question" v-if="$clicks === 0">What makes up the KSh 66,000 spent on Stock?</p>
     <p class="question" v-else>How did the chart get here? How did one click bring back this table?</p>
     <p class="source-label"><a href="http://127.0.0.1:4200" target="_blank" rel="noopener">Open the live Native Angular demo ↗</a></p>
+    <a class="demo-repo-qr" href="https://github.com/skein-js/angular-a2ui-demo#run-it-locally">
+      <img src="./assets/shop-demo-qr.png" alt="" width="116" height="116" />
+      <span>Scan for demo code and setup</span>
+    </a>
   </div>
   <ShopPreview :view="$clicks === 0 ? 'chart' : 'stock'" />
 </div>
 
-<!-- 00–05. Before people join, start the demo and use a fresh chat. Click November expenses and leave its chart open so the first onstage action is Stock. Point out KSh 120,000 total and Stock at 55%. Click Stock live and keep the new table in the conversation. Then return to the deck and advance once. If the connection stalls, advance to the seeded preview. Say: “You’ve seen the chart and what happens when Asha clicks. Let’s follow the data first.” -->
+<style scoped>
+.demo-repo-qr { display: flex; align-items: center; gap: 12px; width: fit-content; font-size: 16px; }
+.demo-repo-qr img { display: block; width: 116px; height: 116px; }
+</style>
+
+<!-- 00–05. Before people join, start the demo and open November expenses in a fresh chat. Give people a moment to scan the demo repository. Point out KSh 120,000 total and Stock at 55%. Click Stock live and keep the new table in the conversation. Then return to the deck and advance once. If the connection stalls, advance to the seeded preview. Say: “You’ve seen the chart and what happens when Asha clicks. Let’s follow the data first.” -->
 
 ---
 
@@ -645,10 +654,11 @@ export class ShopChat implements OnInit {
 <p class="label" style="font-size: 15px; margin-top: 10px">ShopChat.start()</p>
 
 <!-- demo-source: libs/chat-ui/src/chat.ts -->
-```ts {none|none|none|1-3}{at:1}
-await this.stream.submit({
-  request: operation.request,
-});
+```ts {none|none|none|1-4}{at:1}
+await this.stream.submit(
+  { request: operation.request },
+  { threadId: this.threadId() },
+);
 ```
 </div>
 
@@ -823,10 +833,7 @@ class: workshop-code component-walkthrough
   <div class="stack">
     <p class="label">In the demo repo</p>
     <pre class="code-box compact"><code>pnpm install --frozen-lockfile</code></pre>
-    <a class="demo-repo-qr" href="https://github.com/skein-js/angular-a2ui-demo#run-it-locally">
-      <img src="./assets/shop-demo-qr.png" alt="" width="136" height="136" />
-      <span>Scan for demo code and setup</span>
-    </a>
+    <p class="source-label"><a href="https://github.com/skein-js/angular-a2ui-demo#run-it-locally">Demo quickstart</a></p>
   </div>
   <dl class="session-recap">
     <dt>LangChain Angular SDK</dt><dd><code>injectStream</code> connects chat to Skein.</dd>
@@ -840,12 +847,7 @@ class: workshop-code component-walkthrough
   <pre class="code-box compact"><code>pnpm add @langchain/angular @langchain/core @langchain/langgraph-sdk rxjs zod</code></pre>
 </div>
 
-<style scoped>
-.demo-repo-qr { display: grid; justify-items: center; gap: 5px; width: fit-content; font-size: 16px; }
-.demo-repo-qr img { display: block; width: 136px; height: 136px; }
-</style>
-
-<!-- Optional. Scan for the demo source and setup. Use the lockfile for the demo. In another Angular app, check the Angular and SDK peer dependency ranges before choosing versions. -->
+<!-- Optional. Open the demo quickstart. Use the lockfile for the demo. In another Angular app, check the Angular and SDK peer dependency ranges before choosing versions. -->
 
 ---
 class: workshop-code component-walkthrough
@@ -876,7 +878,7 @@ export class ShopChat implements OnInit {
 ```
 
 </div>
-<div>
+<div style="--slidev-code-font-size: 15px">
 <p class="label"><a href="https://github.com/skein-js/angular-a2ui-demo/blob/main/libs/chat-ui/src/shop-stream.ts">shop-stream.ts</a> · Local API URL</p>
 
 <!-- demo-source: libs/chat-ui/src/shop-stream.ts -->
@@ -888,10 +890,11 @@ export const skeinUrl =
 <p class="label"><a href="https://github.com/skein-js/angular-a2ui-demo/blob/main/libs/chat-ui/src/chat.ts">ShopChat.start()</a> · Send a turn</p>
 
 <!-- demo-source: libs/chat-ui/src/chat.ts -->
-```ts {none|none|1-3}{at:1}
-await this.stream.submit({
-  request: operation.request,
-});
+```ts {none|none|1-4}{at:1}
+await this.stream.submit(
+  { request: operation.request },
+  { threadId: this.threadId() },
+);
 ```
 
 </div>
@@ -1006,7 +1009,7 @@ class: workshop-code component-walkthrough
 
 <p class="label"><a href="https://github.com/skein-js/angular-a2ui-demo/blob/main/libs/chat-ui/src/chat.ts">chat.ts</a> · Save and restore the thread ID</p>
 
-<div class="scene-grid reversed">
+<div class="scene-grid reversed" style="--slidev-code-font-size: 14px">
 <div>
 
 <!-- demo-source: libs/chat-ui/src/chat.ts -->
@@ -1018,16 +1021,17 @@ onThreadId: (id) => {
 ```
 
 <!-- demo-source: libs/chat-ui/src/chat.ts -->
-```ts {none|3-6|7-8}{at:1}
+```ts {none|5-9|10}{at:1}
 export class ShopChat implements OnInit {
   // …
   ngOnInit() {
-    const saved =
-      localStorage.getItem(this.storageKey);
-    if (saved) {
-      this.threadId.set(saved);
-      void this.restore(saved);
-    }
+    // …
+    const params =
+      new URL(window.location.href).searchParams;
+    const saved = params.has(threadIdParam)
+      ? params.get(threadIdParam)
+      : localStorage.getItem(this.storageKey);
+    void this.changeThread(parseThreadId(saved), true);
   }
   // …
 }
@@ -1038,8 +1042,8 @@ export class ShopChat implements OnInit {
 <ShopFlow scene="queue" />
 <div class="notice component-steps" aria-live="polite">
   <p v-if="$clicks === 0">When the SDK receives a thread ID, chat saves it in <code>localStorage</code>.</p>
-  <p v-else-if="$clicks === 1">When Asha reopens chat, Angular reads the last thread ID saved in this browser.</p>
-  <p v-else><code>restore</code> loads the same thread from Skein and shows the Stock table once the queued run finishes.</p>
+  <p v-else-if="$clicks === 1">Angular checks the thread ID in the URL first. If there is no link, it uses the last ID saved in this renderer.</p>
+  <p v-else><code>changeThread</code> opens the saved Skein thread. Chat shows the Stock table once the queued run finishes.</p>
 </div>
 </div>
 </div>
