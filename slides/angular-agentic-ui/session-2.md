@@ -451,12 +451,12 @@ class: workshop-code component-walkthrough
 
 # The chart owns its selection
 
-<p class="label"><a href="https://github.com/skein-js/angular-a2ui-demo/blob/main/libs/chat-ui/src/result-cards.ts">result-cards.ts</a> · ExpenseChart</p>
+<p class="label"><a href="https://github.com/skein-js/angular-a2ui-demo/blob/main/apps/angular-native/src/app/cards/expense-chart.ts">expense-chart.ts</a> · ExpenseChart</p>
 
 <div class="scene-grid reversed">
 <div>
 
-<!-- demo-source: libs/chat-ui/src/result-cards.ts -->
+<!-- demo-source: apps/angular-native/src/app/cards/expense-chart.ts -->
 ```ts {1-5|10|4-5,11}
 export class ExpenseChart {
   readonly data = input.required<Breakdown>();
@@ -619,12 +619,12 @@ class: workshop-code component-walkthrough
 
 # The click becomes the next turn
 
-<p class="label"><a href="https://github.com/skein-js/angular-a2ui-demo/blob/main/libs/chat-ui/src/chat.ts">chat.ts</a> · Excerpt</p>
+<p class="label"><a href="https://github.com/skein-js/angular-a2ui-demo/blob/main/apps/angular-native/src/app/chat/chat.ts">chat.ts</a> · Excerpt</p>
 
 <div class="scene-grid" style="grid-template-columns: minmax(0, 1.12fr) minmax(0, .88fr); --slidev-code-font-size: 14px">
 <div>
 
-<!-- demo-source: libs/chat-ui/src/chat.ts -->
+<!-- demo-source: apps/angular-native/src/app/chat/chat.ts -->
 ```ts {8|9|10-13|none}{at:1}
 export class ShopChat implements OnInit {
   // …
@@ -653,7 +653,7 @@ export class ShopChat implements OnInit {
 <div v-show="$clicks === 3">
 <p class="label" style="font-size: 15px; margin-top: 10px">ShopChat.start()</p>
 
-<!-- demo-source: libs/chat-ui/src/chat.ts -->
+<!-- demo-source: apps/angular-native/src/app/chat/chat.ts -->
 ```ts {none|none|none|1-4}{at:1}
 await this.stream.submit(
   { request: operation.request },
@@ -711,7 +711,7 @@ class: workshop-code component-walkthrough
 <div>
 
 <!-- demo-source: apps/expense-agent/src/graph.ts -->
-```ts {2|3-5|1,8-11}
+```ts {2|3-5|1,9-12}
 const choice = decision.parse(
   interrupt({
     approvalId: pending.approvalId,
@@ -719,6 +719,7 @@ const choice = decision.parse(
     details: pending.details,
   }),
 );
+// …
 if (choice.approvalId !== pending.approvalId)
   throw new Error(
     'That approval no longer matches the pending change.',
@@ -857,9 +858,9 @@ class: workshop-code component-walkthrough
 
 <div class="scene-grid" style="grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr)">
 <div>
-<p class="label"><a href="https://github.com/skein-js/angular-a2ui-demo/blob/main/libs/chat-ui/src/chat.ts">chat.ts</a> · ShopChat class excerpt</p>
+<p class="label"><a href="https://github.com/skein-js/angular-a2ui-demo/blob/main/apps/angular-native/src/app/chat/chat.ts">chat.ts</a> · ShopChat class excerpt</p>
 
-<!-- demo-source: libs/chat-ui/src/chat.ts -->
+<!-- demo-source: apps/angular-native/src/app/chat/chat.ts -->
 ```ts {8|1,6-7,9|10}{at:1}
 export class ShopChat implements OnInit {
   // …
@@ -887,9 +888,9 @@ export const skeinUrl =
   'http://127.0.0.1:2024';
 ```
 
-<p class="label"><a href="https://github.com/skein-js/angular-a2ui-demo/blob/main/libs/chat-ui/src/chat.ts">ShopChat.start()</a> · Send a turn</p>
+<p class="label"><a href="https://github.com/skein-js/angular-a2ui-demo/blob/main/apps/angular-native/src/app/chat/chat.ts">ShopChat.start()</a> · Send a turn</p>
 
-<!-- demo-source: libs/chat-ui/src/chat.ts -->
+<!-- demo-source: apps/angular-native/src/app/chat/chat.ts -->
 ```ts {none|none|1-4}{at:1}
 await this.stream.submit(
   { request: operation.request },
@@ -1007,12 +1008,12 @@ class: workshop-code component-walkthrough
 
 # What if Asha closes the tab?
 
-<p class="label"><a href="https://github.com/skein-js/angular-a2ui-demo/blob/main/libs/chat-ui/src/chat.ts">chat.ts</a> · Save and restore the thread ID</p>
+<p class="label"><a href="https://github.com/skein-js/angular-a2ui-demo/blob/main/apps/angular-native/src/app/chat/chat.ts">chat.ts</a> · Save and restore the thread ID</p>
 
 <div class="scene-grid reversed" style="--slidev-code-font-size: 14px">
 <div>
 
-<!-- demo-source: libs/chat-ui/src/chat.ts -->
+<!-- demo-source: apps/angular-native/src/app/chat/chat.ts -->
 ```ts {1-4|none|none}{at:1}
 onThreadId: (id) => {
   this.threadId.set(id);
@@ -1020,7 +1021,7 @@ onThreadId: (id) => {
 }
 ```
 
-<!-- demo-source: libs/chat-ui/src/chat.ts -->
+<!-- demo-source: apps/angular-native/src/app/chat/chat.ts -->
 ```ts {none|5-9|10}{at:1}
 export class ShopChat implements OnInit {
   // …
