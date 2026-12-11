@@ -3,18 +3,19 @@ import { computed } from 'vue'
 import { useSlidePlayback } from '../composables/useSlidePlayback'
 import ShopFlow from './ShopFlow.vue'
 import ShopPreview from './ShopPreview.vue'
+import ShopReport from './ShopReport.vue'
 
 const props = defineProps<{ part: 2 | 3 | 4; title: string }>()
 const frames = {
   2: [
     ['Native Angular', 'A validated reply selects the chart. Its Angular output sends Stock back to chat.', 'chart'],
-    ['JSON Render', 'In Session 3, a JSON spec arranges the chart and binds the Stock button to an action.', 'chart'],
-    ['A2UI', 'In Session 4, A2UI messages create the surface, place the chart component, and update its data.', 'chart'],
+    ['JSON Render', 'In Session 3, a JSON spec arranges a sales chart and table. A generated form lets Asha edit the order.', 'chart'],
+    ['A2UI', 'In Session 4, A2UI messages build a budget report and bind its month filter on one surface.', 'chart'],
   ],
   3: [
-    ['Asha revised the order', 'The JSON Render chat showed the new draft, then the receipt for 25 bags.', 'receipt'],
-    ['Revisit the original draft', 'In a fresh A2UI chat, Asha brings back the 24-bag proposal.', 'approval'],
-    ['Restart while it waits', 'Session 4 follows the approval from its A2UI surface back to the saved Skein thread.', 'approval'],
+    ['Asha approved 25 bags', 'The JSON Render form sent the adjusted quantity for review. Asha approved the proposal.', 'receipt'],
+    ['Filter the budget report', 'In a fresh A2UI chat, Asha switches the report to October using the month filter.', 'approval'],
+    ['Restart while it waits', 'Asha drafts the original 24-bag order and reopens the saved approval after a restart.', 'approval'],
   ],
   4: [
     ['Asha investigates spending', 'Gemini chooses the tools. PostgreSQL supplies the figures.', 'chart'],
@@ -50,6 +51,7 @@ const heading = { 2: 'Coming up · Sessions 3 and 4', 3: 'Next · Session 4 of 4
       </div>
       <ShopFlow v-if="part === 2 && index === 1" scene="json-spec" class="handoff-frame" />
       <ShopFlow v-else-if="part === 2 && index === 2" scene="surface" class="handoff-frame" />
+      <ShopReport v-else-if="part === 3 && index === 1" kind="budget" month="October" class="handoff-frame" />
       <ShopPreview v-else :key="frame[0]" :view="frame[2]" :quantity="part === 3 && index === 0 ? 25 : 24" class="handoff-frame" />
     </div>
   </section>

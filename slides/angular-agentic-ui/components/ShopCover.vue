@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import SpeakerLinks from './SpeakerLinks.vue'
 import ShopPreview from './ShopPreview.vue'
+import ShopReport from './ShopReport.vue'
 
 defineProps<{ part: 2 | 3 | 4; title: string }>()
 </script>
@@ -17,7 +18,8 @@ defineProps<{ part: 2 | 3 | 4; title: string }>()
       </div>
     </div>
     <figure class="shop-cover" aria-label="Asha’s Shop Companion">
-      <ShopPreview :view="part === 2 ? 'chart' : part === 3 ? 'stock' : 'approval'" />
+      <ShopReport v-if="part === 3" kind="sales" />
+      <ShopPreview v-else :view="part === 2 ? 'chart' : 'approval'" />
       <figcaption>Agentic UI with Angular</figcaption>
     </figure>
   </div>

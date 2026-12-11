@@ -1,6 +1,6 @@
 # Agentic UI with Angular
 
-Four 60-minute sessions for Angular developers. Session 1 introduces structured replies with Asha’s flight search. Sessions 2–4 apply the same idea to Asha’s Shop Companion. Each renderer revisits the same Stock lookup and starts from the same rice order draft.
+Four 60-minute sessions for Angular developers. Session 1 introduces structured replies with Asha’s flight search. Sessions 2–4 apply the same idea to Asha’s Shop Companion. Native Angular investigates the Stock category with fixed cards. JSON Render composes a sales report and editable purchase form. A2UI adds a budget report with a month filter. All three teach the same rice order approval flow.
 
 | Session | Published slides | Slidev source | Click-step PDF |
 | --- | --- | --- | --- |
@@ -21,21 +21,27 @@ npm run dev -- session-3.md --port 3043
 npm run dev -- session-4.md --port 3044
 ~~~
 
-Share the 16:9 audience window and keep `/presenter` private. The speaker notes include timing, code excerpts, and audience questions. Use **Play animation** on each outro, or advance with the right arrow.
+Keep the 16:9 audience window, the demo, and your editor ready to share. Keep `/presenter` private. The speaker notes include timing and the transitions between them. Use **Play animation** on each outro, or advance with the right arrow.
+
+### Present the code from your editor
+
+Before presenting, open the demo checkout and put the files from each **Switch to the editor** slide in the order you’ll show them. Each stop gives the file path, a term to find inside the file, and the point to show. Leave the handoff slide open while you share the editor. Return to it and advance to the slide named under **Back in the deck**.
+
+Use **Continue to Q&A** at the end of the live walkthrough. The code reference section contains the full excerpts for questions and PDF readers.
 
 ## Run the shop demo
 
-Follow the [Shop Companion quickstart](https://github.com/skein-js/angular-a2ui-demo#run-it-locally). Start the Skein server and the Angular apps before presenting. The Angular SDK connects directly to Skein. The live demo uses Gemini on Vertex AI, PostgreSQL for shop records and Skein checkpoints, and Redis for queued runs.
+Follow the [Shop Companion quickstart](https://github.com/skein-js/angular-a2ui-demo#run-it-locally). Start the Skein server and the Angular apps before presenting. The Angular SDK connects directly to Skein. The apps use separate graphs and threads with the same shop data. The live demo uses Gemini on Vertex AI, PostgreSQL for shop records and Skein checkpoints, and Redis for queued runs.
 
 | Session | Presenter action |
 | --- | --- |
-| 2 | Before presenting, open [Native Angular](http://127.0.0.1:4200) in a fresh chat and load **November expenses**. Click **Stock** live. Show the seeded ledger and its tool call, then trace the chart through `NativeUi` and `NgComponentOutlet` and the click through `events$` back to Skein. Compare rice offers and leave the order waiting for approval. |
-| 3 | Recap the pending 24-bag draft. In a fresh [json-render](http://127.0.0.1:4201) chat, trace **Show Stock** through the catalog, spec and action binding. Draft the same order, request 25 bags and approve the KSh 7,000 revision. |
-| 4 | Recap the revision, then replay the original 24-bag draft in a fresh [A2UI](http://127.0.0.1:4202) chat. Inspect the chart's surface messages. Restart Skein with the draft pending, reload the same tab and approve the restored KSh 6,720 order. |
+| 2 | Before presenting, open [Native Angular](http://127.0.0.1:4200) in a fresh chat and load **November expenses**. Click **Stock** live. Show the seeded ledger, then trace the chart through `NativeUi` and `NgComponentOutlet` and the click through `events$` back to Skein. Compare rice offers and leave the order waiting for approval. |
+| 3 | Recap the pending 24-bag draft. In a fresh [JSON Render](http://127.0.0.1:4201) chat, ask for November daily sales as a revenue and gross-profit line chart and table. Ask for an editable rice purchase form from East Market Wholesale with 24 bags initially. Change it to 25 and approve the KSh 7,000 proposal. |
+| 4 | In a fresh [A2UI](http://127.0.0.1:4202) chat, ask for an actual-vs-budget chart and table with a month filter. Switch from November to October. Submit the rice purchase form with 24 bags, restart Skein with the proposal pending, reload the same tab and approve the KSh 6,720 order. |
 
-The [presenter walkthrough](https://github.com/skein-js/angular-a2ui-demo/blob/main/docs/presenter.md) includes the exact prompts and source locations.
+Use **Inspect** on an assistant reply to see its saved data and renderer payload. Open **Shop Pulse** above the composer to see tool activity while a request runs.
 
-The TypeScript, Angular template, and configuration excerpts in Sessions 2–4 are checked against the demo checkout. With its dependencies installed, run `node verify-demo-excerpts.mjs /path/to/angular-a2ui-demo` from this directory.
+The source links in Sessions 2–4 point to [demo revision `5662960`](https://github.com/skein-js/angular-a2ui-demo/tree/5662960164beced2ab4f4ff669c6b0c1125252a1). The TypeScript, Angular template, and configuration excerpts are checked against that source. With its dependencies installed, run `node verify-demo-excerpts.mjs /path/to/angular-a2ui-demo` from this directory.
 
 ### Angular demo
 
@@ -64,7 +70,7 @@ Repeat with `session-2.md`, `session-3.md`, and `session-4.md` for the remaining
 - [Four-session teaching plan](https://docs.google.com/document/d/1YmowVrTDTe8Ji2bXVoRiT17LNrIz6Q5EJKmLQv1-o50/edit?tab=t.0#heading=h.6pdtad5hmh4q)
 - [DevFest Kisumu talk](https://gdg.community.dev/events/details/google-gdg-kisumu-presents-devfest-kisumu-2026/) and [local slide source](../devfest-a2ui-2026/slides.md)
 - [Angular press kit](https://angular.dev/press-kit), [programmatic rendering](https://angular.dev/guide/components/programmatic-rendering), and [component inputs](https://angular.dev/guide/components/inputs)
-- [A2UI client setup](https://a2ui.org/guides/client-integration/), [v1.0 schemas](https://a2ui.org/specification/v1.0/schemas/), and [json-render catalogs](https://json-render.dev/docs/catalog)
+- [A2UI client setup](https://a2ui.org/guides/client-integration/), [v1.0 schemas](https://a2ui.org/specification/v1.0/schemas/), [JSON Render catalog](https://json-render.dev/docs/catalog), and [data binding](https://json-render.dev/docs/data-binding)
 
 The slide footer uses the shield from the [Angular Kenya organizer profile](https://angular-kenya.vabu.app/). The [Angular icon by Emma Twersky](https://commons.wikimedia.org/wiki/File:Angular_icon.svg) is used unmodified under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 

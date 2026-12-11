@@ -16,6 +16,7 @@ fonts:
   mono: Menlo
 ---
 
+
 <ShopCover :part="2" title="Dynamic Angular components and user actions" />
 
 ---
@@ -43,7 +44,7 @@ clicks: 1
 .demo-repo-qr img { display: block; width: 116px; height: 116px; }
 </style>
 
-<!-- 00–05. Before people join, start the demo and open November expenses in a fresh chat. Give people a moment to scan the demo repository. Point out KSh 120,000 total and Stock at 55%. Click Stock live and keep the new table in the conversation. Then return to the deck and advance once. If the connection stalls, advance to the seeded preview. Say: “You’ve seen the chart and what happens when Asha clicks. Let’s follow the data first.” -->
+<!-- 00–05. Before people join, start the demo and open November expenses in a fresh chat. Give people a moment to scan the demo repository. Point out KSh 120,000 total and Stock at 55%. Click Stock live and keep the new table in the conversation. If the request is still running, open Shop Pulse to show the tool activity. Then return to the deck and advance once. If the connection stalls, advance to the seeded preview. Say “You’ve seen the chart and what happens when Asha clicks. Let’s follow the data first.” -->
 
 ---
 
@@ -57,7 +58,7 @@ clicks: 1
       <dt>Inventory and supplier offers</dt><dd>Check stock, prices and delivery times.</dd>
       <dt>Invoices and customer orders</dt><dd>Find balances due and order status.</dd>
     </dl>
-    <p class="source-label"><a href="https://github.com/skein-js/angular-a2ui-demo/blob/main/database/02-seed.sql">Shop seed data</a> · <a href="https://github.com/skein-js/angular-a2ui-demo/blob/main/docs/tools.md">Tool reference</a></p>
+    <p class="source-label"><a href="https://github.com/skein-js/angular-a2ui-demo/blob/5662960164beced2ab4f4ff669c6b0c1125252a1/database/02-seed.sql">Shop seed data</a> · <a href="https://github.com/skein-js/angular-a2ui-demo/blob/5662960164beced2ab4f4ff669c6b0c1125252a1/docs/tools.md">Tool reference</a></p>
   </div>
   <div class="app-card">
     <header style="padding: 15px; background: var(--wash)">
@@ -90,7 +91,7 @@ clicks: 4
       <dt>LangGraph.js</dt><dd>Routes between model and tools.</dd>
       <dt>Gemini</dt><dd>Chooses tools and reads their results.</dd>
     </dl>
-    <p class="source-label"><a href="https://skein.js.org/">Skein JS</a> · <a href="https://github.com/skein-js/angular-a2ui-demo/blob/main/apps/expense-agent/src/graph.ts">Shop graph source</a></p>
+    <p class="source-label"><a href="https://skein.js.org/">Skein JS</a> · <a href="https://github.com/skein-js/angular-a2ui-demo/blob/5662960164beced2ab4f4ff669c6b0c1125252a1/apps/expense-agent/src/graph.ts">Shop graph source</a></p>
     <a class="skein-repo-qr" href="https://github.com/skein-js/skein-js">
       <img src="./assets/skein-github-qr.png" alt="" width="116" height="116" />
       <span>Star Skein JS on GitHub</span>
@@ -107,37 +108,207 @@ clicks: 4
 <!-- 07–10. Say that you created Skein JS and that the Angular SDK talks directly to it. The QR code opens the Skein JS repository. Follow START to start to model. Advance to monthly_expenses and point to the curved edge returning the tool result to model. Advance again for show_result, then follow the exit from tools to END. This is the read path for one question. The Stock click starts a new turn, and the rice order later takes the approval branch. -->
 
 ---
+
+<EditorWalkthrough
+  title="The graph reads November’s expenses"
+  resume="Stock accounts for 55%"
+  :stops='[
+    {"file": "apps/expense-agent/src/graph.ts", "anchor": "addNode(", "detail": "Follow the loop from the model to the tools and back."},
+    {"file": "apps/expense-agent/src/workflow/model.ts", "anchor": "callModel", "detail": "Find where the model sees the tool definitions and conversation."},
+    {"file": "apps/expense-agent/src/tools.ts", "anchor": "monthly_expenses", "detail": "Show the month input and where the expense amounts come from."}
+  ]'
+/>
+
+<!-- 10–16. Say “We’ve seen the Stock rows. Let’s trace how the chart got its numbers.” Pause here and share the editor. Start at graph.ts, then follow callModel and monthly_expenses. In the tool definition point out the name, Zod month schema and monthlyExpenses call. Keep the SQL detail for questions. Return to this slide and advance to Stock accounts for 55%. Open the saved renderer payload in the same chat if useful. -->
+
+
+---
+class: workshop-code component-walkthrough
+---
+
+# Stock accounts for 55%
+
+<div class="scene-grid balanced">
+<div>
+
+```json {2|4-6|7-13}
+{
+  "component": "ExpenseChart",
+  "inputs": {
+    "data": {
+      "month": "2026-11",
+      "total": 120000,
+      "categories": [
+        { "category": "Stock",
+          "amount": 66000,
+          "share": 0.55 }
+      ]
+    },
+    "interactive": true
+  }
+}
+```
+
+<div class="notice component-steps" aria-live="polite">
+  <p v-if="$clicks === 0">The backend builds the reply from the tool result. <code>component</code> tells Angular which card to show.</p>
+  <p v-else-if="$clicks === 1">The card receives November’s total of KSh 120,000 as a number.</p>
+  <p v-else>Stock’s share of <code>0.55</code> displays as 55%. <code>interactive</code> makes the categories clickable. The live reply includes all four.</p>
+</div>
+</div>
+<ShopPreview :selected="$clicks === 2" />
+</div>
+
+<!-- 16–18. Select Inspect on the November chart reply and open Renderer payload. The saved chart contains all four categories. Once the Stock table arrives, the older chart becomes read-only, so its payload may show interactive set to false. Ask “What keeps this payload from mounting the wrong component?” -->
+
+---
+
+# The two NativeUi building blocks
+
+<div class="stack">
+  <div>
+    <p class="label">When November’s reply arrives</p>
+    <ol class="flow-strip overview-flow" style="--steps: 3">
+      <li><strong>Chat reply</strong><span class="flow-detail">Names <code>ExpenseChart</code> and includes November’s data.</span></li>
+      <li class="flow-current"><span class="flow-arrow" aria-hidden="true">→</span><strong>Component catalog</strong><span class="flow-detail"><code>resolve()</code> checks the reply and maps its name to an Angular class.</span></li>
+      <li><span class="flow-arrow" aria-hidden="true">→</span><strong>Angular renders</strong><span class="flow-detail">The outlet mounts the chart with the validated inputs.</span></li>
+    </ol>
+  </div>
+  <div v-click>
+    <p class="label">When Asha clicks Stock</p>
+    <ol class="flow-strip overview-flow" style="--steps: 3">
+      <li><strong>Chart host</strong><span class="flow-detail">Adds the month and reply ID to Stock.</span></li>
+      <li class="flow-current"><span class="flow-arrow" aria-hidden="true">→</span><strong>Event bus</strong><span class="flow-detail">A <code>BehaviorSubject</code> carries validated actions to chat.</span></li>
+      <li><span class="flow-arrow" aria-hidden="true">→</span><strong>Chat sends</strong><span class="flow-detail">Starts a new turn to look up the Stock expenses.</span></li>
+    </ol>
+  </div>
+</div>
+
+<!-- 18–20. Introduce the catalog and the event bus as the two parts of NativeUi. Stick with the top row for now. Reveal the bottom row as a preview of where the Stock click will go. -->
+
+---
+
+<EditorWalkthrough
+  title="A card becomes a conversation turn"
+  resume="Asha needs to restock rice"
+  :stops='[
+    {"file": "apps/angular-native/src/app/native-ui.ts", "anchor": "resolve(", "detail": "Validate the reply and look up its component. Find the event stream in the same service."},
+    {"file": "apps/angular-native/src/app/native-result.ts", "anchor": "ngComponentOutlet", "detail": "Mount the chart. Add the month and reply ID when it emits Stock."},
+    {"file": "apps/angular-native/src/app/chat/chat.ts", "anchor": "readonly requestCategory", "detail": "Turn the validated action into a request on Asha’s thread."}
+  ]'
+/>
+
+<!-- 20–44. Pause here and switch to the editor. In NativeUi show resolve, publish and events$. In NativeResult point to the outlet inputs and categorySelected subscription. If you want to show where the category comes from, open cards/expense-chart.ts at selectCategory. In app.ts follow the subscription to requestCategory and stop in chat/chat.ts. ChatConnection.send is a useful optional stop for the thread ID. Return to this slide. Say “We know what Stock cost. What’s actually running low?” Advance to Asha needs to restock rice. -->
+
+
+---
+
+# Asha needs to restock rice
+
+<div class="scene-grid balanced">
+  <div class="stack">
+    <p class="question">Stock was our biggest expense. What are we actually running low on?</p>
+    <p>Six bags of rice are available. Asha’s reorder threshold is twelve.</p>
+    <p class="source-label"><a href="https://github.com/skein-js/angular-a2ui-demo/blob/5662960164beced2ab4f4ff669c6b0c1125252a1/database/02-seed.sql">Seeded inventory and supplier offers</a></p>
+  </div>
+  <div class="app-card">
+    <header style="padding: 15px; background: var(--wash)">
+      <h2 style="font-size: 22px">Supplier offers · Rice 2 kg</h2>
+    </header>
+    <table aria-label="Supplier offers for rice" style="margin: 0; font-size: 17px">
+      <thead><tr><th scope="col">Supplier</th><th scope="col">Per bag</th><th scope="col">Minimum</th><th scope="col">Lead time</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">East Market</th><td>KSh 280</td><td>24 bags</td><td>2 days</td></tr>
+        <tr><th scope="row">West Market</th><td>KSh 295</td><td>12 bags</td><td>4 days</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- 44–50. Return to the same live chat. Click Low stock, then Compare rice suppliers. East Market has the lower price per bag and shorter lead time, with a 24-bag minimum. Ask for the draft with the Draft rice order shortcut, then return to the deck to show how it pauses. -->
+
+---
+
+<EditorWalkthrough
+  title="The graph pauses before saving"
+  resume="The rice order waits for Asha"
+  :stops='[
+    {"file": "apps/expense-agent/src/approval.ts", "anchor": "prepareChange", "detail": "Read the supplier details and create the proposal Asha will review."},
+    {"file": "apps/expense-agent/src/workflow/approval.ts", "anchor": "reviewChange", "detail": "Pause with the approval ID and the exact order details."}
+  ]'
+/>
+
+<!-- 50–54. When the live draft is visible, pause here and switch to the editor. Show prepareChange reading current details, then show the interrupt in reviewChange. Point out the separate applyApprovedChange function and stop before the write. Return to the deck and advance to The rice order waits for Asha. -->
+
+
+---
+
+# The rice order waits for Asha
+
+<div class="scene-grid balanced">
+  <div class="stack">
+    <p>Asha can approve, request changes, or reject the 24-bag draft.</p>
+    <p>Leave the KSh 6,720 proposal waiting. In Session 3, we’ll start a new draft with the same supplier and edit its quantity.</p>
+    <p class="appendix-navigation source-label"><Link :to="$nav.total - 1">Continue to Q&amp;A</Link></p>
+  </div>
+  <ShopPreview view="approval" />
+</div>
+
+<!-- 54–55. Point to the live approval and leave it pending. Return to this slide and choose Continue to Q&A. The reference slides are available if someone wants to revisit the code. -->
+
+---
+
+# Code and setup reference
+
+<div class="stack">
+  <p>Run the Skein server and open the Native Angular app before presenting.</p>
+  <p>The following slides cover the live editor tour, setup, and saved conversation.</p>
+  <p class="appendix-navigation"><Link :to="$nav.total - 1">Skip to Q&amp;A</Link></p>
+  <ShopDemoLink renderer="Native Angular" :port="4200" />
+</div>
+
+<style scoped>
+:global(.print-slide-container) .appendix-navigation { display: none; }
+</style>
+
+<!-- Optional reference. Use Skip to Q&A to go directly to the closing slide. Return here for questions about setup or implementation details. -->
+
+---
 class: workshop-code component-walkthrough
 ---
 
 # Connect the shop tools to Gemini
 
-<p class="label"><a href="https://github.com/skein-js/angular-a2ui-demo/blob/main/apps/expense-agent/src/graph.ts">graph.ts</a> · Binding, execution and result</p>
+<p class="label"><a href="https://github.com/skein-js/angular-a2ui-demo/blob/5662960164beced2ab4f4ff669c6b0c1125252a1/apps/expense-agent/src/workflow/model.ts">model.ts</a> · The model call and the tool step</p>
 
-<div class="scene-grid reversed">
+<div class="scene-grid reversed" style="--slidev-code-font-size: 14px">
 <div>
 
-<!-- demo-source: apps/expense-agent/src/graph.ts -->
-```ts {1,3,5|8-13|15-19}
-function model() {
-  // …
-  return new ChatGoogle({
-    // …
-  }).bindTools(tools);
-}
-// …
-const selected = readTools.find(
+<!-- demo-source: apps/expense-agent/src/workflow/model.ts -->
+```ts {1-3|none|none}{at:1}
+const answer = await createModel()
+  .bindTools(tools)
+  .invoke([instructions, ...state.messages]);
+```
+
+<p class="label"><a href="https://github.com/skein-js/angular-a2ui-demo/blob/5662960164beced2ab4f4ff669c6b0c1125252a1/apps/expense-agent/src/workflow/tools.ts">tools.ts</a> · Execute and record</p>
+
+<!-- demo-source: apps/expense-agent/src/workflow/tools.ts -->
+```ts {none|1-9|11-15}{at:1}
+const selected = readableTools.find(
   (entry) => entry.name === call.name,
 );
-if (!selected) throw new Error('Unknown shop tool.');
-result = await (selected as StructuredToolInterface)
-  .invoke(call.args);
+if (!selected)
+  throw new Error('Unknown shop tool.');
+return {
+  kind: 'read',
+  result: await selected.invoke(call.args),
+};
 // …
-notes.push(new ToolMessage({
+return new ToolMessage({
   tool_call_id: call.id ?? call.name,
   name: call.name,
-  content: JSON.stringify(safe),
-}));
+  content,
+});
 ```
 
 </div>
@@ -150,7 +321,7 @@ notes.push(new ToolMessage({
 </div>
 </div>
 
-<!-- 10–13. The top excerpt comes from model(). The other two come from useTools(). The database connection belongs to the server-side handlers. Open Inspect messages if helpful and match the call name and result to the two sides of the loop. -->
+<!-- Reference. Open callModel in workflow/model.ts and executeTool and recordToolResult in workflow/tools.ts. The database connection belongs to the server-side handlers. Shop Pulse can show the tool name while a request runs. Use Inspect on the finished reply to show the saved result. -->
 
 ---
 class: workshop-code component-walkthrough
@@ -158,7 +329,7 @@ class: workshop-code component-walkthrough
 
 # A tool reads November’s expenses
 
-<p class="label"><a href="https://github.com/skein-js/angular-a2ui-demo/blob/main/apps/expense-agent/src/tools.ts">tools.ts</a> · LangChain tool definition</p>
+<p class="label"><a href="https://github.com/skein-js/angular-a2ui-demo/blob/5662960164beced2ab4f4ff669c6b0c1125252a1/apps/expense-agent/src/tools.ts">tools.ts</a> · LangChain tool definition</p>
 
 <div class="scene-grid" style="grid-template-columns: minmax(0, 1.45fr) minmax(0, .55fr); --slidev-code-font-size: 14px">
 <div>
@@ -198,75 +369,12 @@ tool(
   <div v-click="2" class="stack">
     <p class="label">The tool returns</p>
     <p>KSh 120,000 total<br>Stock at 55%</p>
-    <p class="source-label"><a href="https://github.com/skein-js/angular-a2ui-demo/blob/main/apps/expense-agent/src/analysis.ts">PostgreSQL calculation</a></p>
+    <p class="source-label"><a href="https://github.com/skein-js/angular-a2ui-demo/blob/5662960164beced2ab4f4ff669c6b0c1125252a1/apps/expense-agent/src/analysis.ts">PostgreSQL calculation</a></p>
   </div>
 </div>
 </div>
 
-<!-- 13–16. Match the month argument to the live inspector. PostgreSQL groups the ledger entries by category. The handler computes the total and divides each amount by that total. Gemini then calls show_result to select the chart, using the amounts from this tool result. -->
-
----
-class: workshop-code component-walkthrough
----
-
-# Stock accounts for 55%
-
-<div class="scene-grid balanced">
-<div>
-
-```json {2|4-6|7-13}
-{
-  "component": "ExpenseChart",
-  "inputs": {
-    "data": {
-      "month": "2026-11",
-      "total": 120000,
-      "categories": [
-        { "category": "Stock",
-          "amount": 66000,
-          "share": 0.55 }
-      ]
-    },
-    "interactive": true
-  }
-}
-```
-
-<div class="notice component-steps" aria-live="polite">
-  <p v-if="$clicks === 0">The backend builds the reply from the tool result. <code>component</code> tells Angular which card to show.</p>
-  <p v-else-if="$clicks === 1">The card receives November’s total of KSh 120,000 as a number.</p>
-  <p v-else>Stock’s share of <code>0.55</code> displays as 55%. <code>interactive</code> makes the categories clickable. The live reply includes all four.</p>
-</div>
-</div>
-<ShopPreview :selected="$clicks === 2" />
-</div>
-
-<!-- 16–18. Open the native renderer payload in Inspect messages. This slide shows one category so the shape is easy to read. The live reply contains all four. Ask: “What keeps this payload from mounting the wrong component?” -->
-
----
-
-# The two NativeUi building blocks
-
-<div class="stack">
-  <div>
-    <p class="label">When November’s reply arrives</p>
-    <ol class="flow-strip overview-flow" style="--steps: 3">
-      <li><strong>Chat reply</strong><span class="flow-detail">Names <code>ExpenseChart</code> and includes November’s data.</span></li>
-      <li class="flow-current"><span class="flow-arrow" aria-hidden="true">→</span><strong>Component catalog</strong><span class="flow-detail"><code>resolve()</code> checks the reply and maps its name to an Angular class.</span></li>
-      <li><span class="flow-arrow" aria-hidden="true">→</span><strong>Angular renders</strong><span class="flow-detail">The outlet mounts the chart with the validated inputs.</span></li>
-    </ol>
-  </div>
-  <div v-click>
-    <p class="label">When Asha clicks Stock</p>
-    <ol class="flow-strip overview-flow" style="--steps: 3">
-      <li><strong>Chart host</strong><span class="flow-detail">Adds the month and reply ID to Stock.</span></li>
-      <li class="flow-current"><span class="flow-arrow" aria-hidden="true">→</span><strong>Event bus</strong><span class="flow-detail">A <code>BehaviorSubject</code> carries validated actions to chat.</span></li>
-      <li><span class="flow-arrow" aria-hidden="true">→</span><strong>Chat sends</strong><span class="flow-detail">Starts a new turn to look up the Stock expenses.</span></li>
-    </ol>
-  </div>
-</div>
-
-<!-- 18–20. Introduce the catalog and the event bus as the two parts of NativeUi. Stick with the top row for now. Reveal the bottom row as a preview of where the Stock click will go. -->
+<!-- Reference. Match the month in the tool example to the month in the saved chart data. PostgreSQL groups the ledger entries by category. The handler computes the total and divides each amount by that total. Gemini then calls show_result to select the chart, using the amounts from this tool result. -->
 
 ---
 class: workshop-code component-walkthrough
@@ -276,7 +384,7 @@ class: workshop-code component-walkthrough
 
 <div class="scene-grid reversed">
 <div>
-<p class="label"><a href="https://github.com/skein-js/angular-a2ui-demo/blob/main/apps/angular-native/src/app/native-ui.ts">native-ui.ts</a> · Service excerpt</p>
+<p class="label"><a href="https://github.com/skein-js/angular-a2ui-demo/blob/5662960164beced2ab4f4ff669c6b0c1125252a1/apps/angular-native/src/app/native-ui.ts">native-ui.ts</a> · Service excerpt</p>
 
 <!-- demo-source: apps/angular-native/src/app/native-ui.ts -->
 ```ts {1-2|none}{at:1}
@@ -293,7 +401,7 @@ export class NativeUi {
 
 </div>
 <div>
-<p class="label"><a href="https://github.com/skein-js/angular-a2ui-demo/blob/main/apps/angular-native/src/app/app.ts">app.ts</a> · Component provider</p>
+<p class="label"><a href="https://github.com/skein-js/angular-a2ui-demo/blob/5662960164beced2ab4f4ff669c6b0c1125252a1/apps/angular-native/src/app/app.ts">app.ts</a> · Component provider</p>
 
 <!-- demo-source: apps/angular-native/src/app/app.ts -->
 ```ts {none|3,6}{at:1}
@@ -309,7 +417,7 @@ export class App {
 </div>
 </div>
 
-<!-- 20–22. The provider on App gives chat and each card host one NativeUi instance. Point out why providing the service on an individual card would give it its own event bus. -->
+<!-- Reference. The provider on App gives chat and each card host one NativeUi instance. Point out why providing the service on an individual card would give it its own event bus. -->
 
 ---
 class: workshop-code component-walkthrough
@@ -319,7 +427,7 @@ class: workshop-code component-walkthrough
 
 <div class="scene-grid reversed">
 <div>
-<p class="label"><a href="https://github.com/skein-js/angular-a2ui-demo/blob/main/libs/contracts/src/shop.ts">shop.ts</a> · Complete native card union</p>
+<p class="label"><a href="https://github.com/skein-js/angular-a2ui-demo/blob/5662960164beced2ab4f4ff669c6b0c1125252a1/libs/contracts/src/shop.ts">shop.ts</a> · Complete native card union</p>
 
 <!-- demo-source: libs/contracts/src/shop.ts -->
 ```ts {1-9|10-13|14-17}
@@ -356,7 +464,7 @@ export const nativeReply =
 </div>
 </div>
 
-<!-- 22–25. Show the three allowed names and their matching inputs. The live chart and Stock table already gave the audience two of those cards. Point to ApprovalSummary as the card they’ll see when Asha drafts the order. -->
+<!-- Reference. Show the three allowed names and their matching inputs. The live chart and Stock table already gave the audience two of those cards. Point to ApprovalSummary as the card they’ll see when Asha drafts the order. -->
 
 ---
 class: workshop-code component-walkthrough
@@ -364,7 +472,7 @@ class: workshop-code component-walkthrough
 
 # The catalog resolves the card
 
-<p class="label"><a href="https://github.com/skein-js/angular-a2ui-demo/blob/main/apps/angular-native/src/app/native-ui.ts">native-ui.ts</a> · Angular service</p>
+<p class="label"><a href="https://github.com/skein-js/angular-a2ui-demo/blob/5662960164beced2ab4f4ff669c6b0c1125252a1/apps/angular-native/src/app/native-ui.ts">native-ui.ts</a> · Angular service</p>
 
 <div class="scene-grid reversed">
 <div>
@@ -398,7 +506,7 @@ export class NativeUi {
 <div v-click="1"><ShopFlow scene="validate" /></div>
 </div>
 
-<!-- 25–28. Follow the actual ExpenseChart payload into resolve(). Show a formatted amount failing validation, then map the valid card name to the Angular class and pass through the inputs. -->
+<!-- Reference. Follow the actual ExpenseChart payload into resolve(). Show a formatted amount failing validation, then map the valid card name to the Angular class and pass through the inputs. -->
 
 ---
 class: workshop-code component-walkthrough
@@ -406,7 +514,7 @@ class: workshop-code component-walkthrough
 
 # Angular mounts the chart
 
-<p class="label"><a href="https://github.com/skein-js/angular-a2ui-demo/blob/main/apps/angular-native/src/app/native-result.ts">native-result.ts</a> · NativeResult class and template</p>
+<p class="label"><a href="https://github.com/skein-js/angular-a2ui-demo/blob/5662960164beced2ab4f4ff669c6b0c1125252a1/apps/angular-native/src/app/native-result.ts">native-result.ts</a> · NativeResult class and template</p>
 
 <div class="scene-grid reversed" style="--slidev-code-font-size: 15px">
 <div>
@@ -443,7 +551,7 @@ export class NativeResult {
 <ShopPreview />
 </div>
 
-<!-- 28–31. Follow the host’s input through its computed card to NgComponentOutlet. Then ask: “What does this chart send when Asha clicks Stock?” -->
+<!-- Reference. Follow the host’s input through its computed card to NgComponentOutlet. Then ask: “What does this chart send when Asha clicks Stock?” -->
 
 ---
 class: workshop-code component-walkthrough
@@ -451,7 +559,7 @@ class: workshop-code component-walkthrough
 
 # The chart owns its selection
 
-<p class="label"><a href="https://github.com/skein-js/angular-a2ui-demo/blob/main/apps/angular-native/src/app/cards/expense-chart.ts">expense-chart.ts</a> · ExpenseChart</p>
+<p class="label"><a href="https://github.com/skein-js/angular-a2ui-demo/blob/5662960164beced2ab4f4ff669c6b0c1125252a1/apps/angular-native/src/app/cards/expense-chart.ts">expense-chart.ts</a> · ExpenseChart</p>
 
 <div class="scene-grid reversed">
 <div>
@@ -482,7 +590,7 @@ export class ExpenseChart {
 <ShopPreview :selected="$clicks > 0" />
 </div>
 
-<!-- 31–34. Revisit what the audience saw in the opener. The chart highlights Stock immediately using its own state. It emits just the category. The host supplies the context that lets the agent look up the correct rows. -->
+<!-- Reference. Revisit what the audience saw in the opener. The chart highlights Stock immediately using its own state. It emits just the category. The host supplies the context that lets the agent look up the correct rows. -->
 
 ---
 class: workshop-code component-walkthrough
@@ -490,7 +598,7 @@ class: workshop-code component-walkthrough
 
 # The host adds the click’s context
 
-<p class="label"><a href="https://github.com/skein-js/angular-a2ui-demo/blob/main/apps/angular-native/src/app/native-result.ts">native-result.ts</a> · NativeResult class excerpt</p>
+<p class="label"><a href="https://github.com/skein-js/angular-a2ui-demo/blob/5662960164beced2ab4f4ff669c6b0c1125252a1/apps/angular-native/src/app/native-result.ts">native-result.ts</a> · NativeResult class excerpt</p>
 
 <div class="scene-grid reversed" style="--slidev-code-font-size: 14px">
 <div>
@@ -532,7 +640,7 @@ export class NativeResult {
 </div>
 </div>
 
-<!-- 34–38. Trace the chart instance and the output subscription in afterRenderEffect. Show how the host turns Stock into open_category by adding the reply ID and month. The cleanup releases the old subscription. -->
+<!-- Reference. Trace the chart instance and the output subscription in afterRenderEffect. Show how the host turns Stock into open_category by adding the reply ID and month. The cleanup releases the old subscription. -->
 
 ---
 class: workshop-code component-walkthrough
@@ -540,7 +648,7 @@ class: workshop-code component-walkthrough
 
 # The event bus delivers new clicks
 
-<p class="label"><a href="https://github.com/skein-js/angular-a2ui-demo/blob/main/apps/angular-native/src/app/native-ui.ts">native-ui.ts</a> · NativeUi class excerpt</p>
+<p class="label"><a href="https://github.com/skein-js/angular-a2ui-demo/blob/5662960164beced2ab4f4ff669c6b0c1125252a1/apps/angular-native/src/app/native-ui.ts">native-ui.ts</a> · NativeUi class excerpt</p>
 
 <div class="scene-grid reversed">
 <div>
@@ -574,7 +682,7 @@ export class NativeUi {
 </dl>
 </div>
 
-<!-- 38–41. The host calls publish(). It validates the action before writing to the private BehaviorSubject. Show why skip(1) prevents a subscriber from receiving the previous click. The publish method is in the reference slides. -->
+<!-- Reference. The host calls publish(). It validates the action before writing to the private BehaviorSubject. Show why skip(1) prevents a subscriber from receiving the previous click. The publish method is in the reference slides. -->
 
 ---
 class: workshop-code component-walkthrough
@@ -584,7 +692,7 @@ class: workshop-code component-walkthrough
 
 <div class="scene-grid reversed">
 <div>
-<p class="label"><a href="https://github.com/skein-js/angular-a2ui-demo/blob/main/apps/angular-native/src/app/app.ts">app.ts</a> · Chat subscription</p>
+<p class="label"><a href="https://github.com/skein-js/angular-a2ui-demo/blob/5662960164beced2ab4f4ff669c6b0c1125252a1/apps/angular-native/src/app/app.ts">app.ts</a> · Chat subscription</p>
 
 <!-- demo-source: apps/angular-native/src/app/app.ts -->
 ```ts {1-6|8-9|7}
@@ -611,7 +719,7 @@ export class App {
 <ShopFlow scene="native-events" />
 </div>
 
-<!-- 41–43. Follow events$ into requestCategory on the chat component. The service publishes the category action. Chat owns the network request. -->
+<!-- Reference. Follow events$ into requestCategory on the chat component. The service publishes the category action. Chat owns the network request. -->
 
 ---
 class: workshop-code component-walkthrough
@@ -619,31 +727,26 @@ class: workshop-code component-walkthrough
 
 # The click becomes the next turn
 
-<p class="label"><a href="https://github.com/skein-js/angular-a2ui-demo/blob/main/apps/angular-native/src/app/chat/chat.ts">chat.ts</a> · Excerpt</p>
+<p class="label"><a href="https://github.com/skein-js/angular-a2ui-demo/blob/5662960164beced2ab4f4ff669c6b0c1125252a1/apps/angular-native/src/app/chat/chat.ts">chat.ts</a> · Excerpt</p>
 
-<div class="scene-grid" style="grid-template-columns: minmax(0, 1.12fr) minmax(0, .88fr); --slidev-code-font-size: 14px">
+<div class="scene-grid" style="grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr); --slidev-code-font-size: 14px">
 <div>
 
 <!-- demo-source: apps/angular-native/src/app/chat/chat.ts -->
-```ts {8|9|10-13|none}{at:1}
-export class ShopChat implements OnInit {
+```ts {1-4|7|8-10|none}{at:1}
+const parsed = categoryAction.safeParse(value);
+if (!parsed.success || this.chat.blocked())
+  return;
+void this.chat.runOperation({
+  request: {
+    renderer: this.format(),
+    requestId: crypto.randomUUID(),
+    turn: {
+      kind: 'category', detail: parsed.data,
+    },
+  },
   // …
-  readonly requestCategory = (value: unknown) => {
-    const parsed = categoryAction.safeParse(value);
-    if (!parsed.success || this.blocked()) return;
-    void this.start({
-      request: {
-        renderer: this.format(),
-        requestId: crypto.randomUUID(),
-        turn: {
-          kind: 'category', detail: parsed.data,
-        },
-      },
-      // …
-    });
-  };
-  // …
-}
+});
 ```
 
 </div>
@@ -651,9 +754,9 @@ export class ShopChat implements OnInit {
 <ShopPreview v-if="$clicks < 3" view="stock" />
 
 <div v-show="$clicks === 3">
-<p class="label" style="font-size: 15px; margin-top: 10px">ShopChat.start()</p>
+<p class="label" style="font-size: 15px; margin-top: 10px">ChatConnection.send()</p>
 
-<!-- demo-source: apps/angular-native/src/app/chat/chat.ts -->
+<!-- demo-source: apps/angular-native/src/app/chat/chat-connection.ts -->
 ```ts {none|none|none|1-4}{at:1}
 await this.stream.submit(
   { request: operation.request },
@@ -663,7 +766,7 @@ await this.stream.submit(
 </div>
 
 <div class="notice component-steps" aria-live="polite">
-  <p v-if="$clicks === 0">Chat includes the active renderer so the reply uses the right format.</p>
+  <p v-if="$clicks === 0">The chat shell checks the category action before handing it to ChatSession.</p>
   <p v-else-if="$clicks === 1">A fresh request ID lets chat match the saved result to this turn.</p>
   <p v-else-if="$clicks === 2">The category turn carries Stock, November, and the reply ID. The graph checks all three before the lookup.</p>
   <p v-else><code>injectStream</code> submits the request to Skein on the same thread. The reply adds the Stock table.</p>
@@ -671,46 +774,20 @@ await this.stream.submit(
 </div>
 </div>
 
-<!-- 43–46. The second excerpt is from start() in the same class. The stream connects directly to Skein with assistantId shop and the active thread ID. Reopen the Stock turn in Inspect messages. The graph checks the originating reply, month and category. Gemini requests expense_details and the next reply renders DataTable. Say: “We know what we spent. Now let’s check what’s on the shelf.” -->
-
----
-
-# Asha needs to restock rice
-
-<div class="scene-grid balanced">
-  <div class="stack">
-    <p class="question">Stock was our biggest expense. What are we actually running low on?</p>
-    <p>Six bags of rice are available. Asha’s reorder threshold is twelve.</p>
-    <p class="source-label"><a href="https://github.com/skein-js/angular-a2ui-demo/blob/main/database/02-seed.sql">Seeded inventory and supplier offers</a></p>
-  </div>
-  <div class="app-card">
-    <header style="padding: 15px; background: var(--wash)">
-      <h2 style="font-size: 22px">Supplier offers · Rice 2 kg</h2>
-    </header>
-    <table aria-label="Supplier offers for rice" style="margin: 0; font-size: 17px">
-      <thead><tr><th scope="col">Supplier</th><th scope="col">Per bag</th><th scope="col">Minimum</th><th scope="col">Lead time</th></tr></thead>
-      <tbody>
-        <tr><th scope="row">East Market</th><td>KSh 280</td><td>24 bags</td><td>2 days</td></tr>
-        <tr><th scope="row">West Market</th><td>KSh 295</td><td>12 bags</td><td>4 days</td></tr>
-      </tbody>
-    </table>
-  </div>
-</div>
-
-<!-- 46–51. Return to the same live chat. Click Low stock, then Compare rice suppliers. East Market has the lower price per bag and shorter lead time, with a 24-bag minimum. Ask for the draft with the Draft rice order shortcut, then return to the deck to show how it pauses. -->
+<!-- Reference. The shell passes the operation to ChatSession. ChatConnection sends it. The stream connects directly to Skein with assistantId shop and the active thread ID. The graph checks the originating reply, month and category. Gemini requests expense_details. Select Inspect on the Stock reply to see the DataTable payload. -->
 
 ---
 class: workshop-code component-walkthrough
 ---
 
-# The rice order waits for Asha
+# How the graph pauses for approval
 
-<p class="label"><a href="https://github.com/skein-js/angular-a2ui-demo/blob/main/apps/expense-agent/src/graph.ts">graph.ts</a> · Approval excerpt</p>
+<p class="label"><a href="https://github.com/skein-js/angular-a2ui-demo/blob/5662960164beced2ab4f4ff669c6b0c1125252a1/apps/expense-agent/src/workflow/approval.ts">workflow/approval.ts</a> · Review step</p>
 
-<div class="scene-grid reversed" style="--slidev-code-font-size: 14px">
+<div class="scene-grid reversed" style="--slidev-code-font-size: 13px">
 <div>
 
-<!-- demo-source: apps/expense-agent/src/graph.ts -->
+<!-- demo-source: apps/expense-agent/src/workflow/approval.ts -->
 ```ts {2|3-5|1,9-12}
 const choice = decision.parse(
   interrupt({
@@ -732,7 +809,6 @@ if (choice.approvalId !== pending.approvalId)
   <p v-else>On resume, the graph parses Asha’s decision and checks that it matches the pending proposal.</p>
 </div>
 
-<p class="appendix-navigation source-label" v-if="$clicks === 2"><Link :to="$nav.total - 1">Continue to Q&amp;A</Link></p>
 </div>
 <ShopPreview view="approval" />
 </div>
@@ -741,24 +817,7 @@ if (choice.approvalId !== pending.approvalId)
 :global(.print-slide-container) .appendix-navigation { display: none; }
 </style>
 
-<!-- 51–55. Open the live approval and read the supplier, 24 bags at KSh 280, and KSh 6,720 total. Show where interrupt pauses the graph and leave the proposal pending. “Asha can approve it, ask for changes, or reject it.” After the final highlight, choose Continue to Q&A. The next slides are setup references you can use during questions. -->
-
----
-
-# Optional setup and reference
-
-<div class="stack">
-  <p>Run the Skein server and open the Native Angular app before presenting.</p>
-  <p>The following slides cover the server, client dependencies, SDK connection and saved conversation.</p>
-  <p class="appendix-navigation"><Link :to="$nav.total - 1">Skip to Q&amp;A</Link></p>
-  <ShopDemoLink renderer="Native Angular" :port="4200" />
-</div>
-
-<style scoped>
-:global(.print-slide-container) .appendix-navigation { display: none; }
-</style>
-
-<!-- Optional reference. Use Skip to Q&A to go directly to the closing slide. Return here for questions about setup or implementation details. -->
+<!-- Reference. Follow interrupt and the approval ID in reviewChange. -->
 
 ---
 
@@ -775,7 +834,7 @@ if (choice.approvalId !== pending.approvalId)
   </div>
 </div>
 
-<p class="vspace">All three Angular apps talk to the same Skein server.</p>
+<p class="vspace">One Skein server hosts all three graphs. Each Angular app opens threads for its own graph.</p>
 
 <p class="vspace source-label"><a href="https://docs.langchain.com/oss/javascript/langgraph/overview">LangGraph.js</a> · <a href="https://skein.js.org/">Skein JS</a></p>
 
@@ -787,23 +846,25 @@ class: workshop-code component-walkthrough
 
 # Serve the shop graph with Skein JS
 
-<div class="scene-grid reversed">
+<div class="scene-grid" style="grid-template-columns: minmax(0, 1.85fr) minmax(0, .65fr); --slidev-code-font-size: 12px">
 <div>
 
-<p class="label"><a href="https://github.com/skein-js/angular-a2ui-demo/blob/main/langgraph.json">langgraph.json</a> · Excerpt</p>
+<p class="label"><a href="https://github.com/skein-js/angular-a2ui-demo/blob/5662960164beced2ab4f4ff669c6b0c1125252a1/langgraph.json">langgraph.json</a> · Excerpt</p>
 
 <!-- demo-source: langgraph.json -->
-```json {3|2-4}
+```json {3|4-5}
 {
   "graphs": {
-    "shop": "./apps/expense-agent/src/graph.ts:graph"
+    "shop": "./apps/expense-agent/src/graph.ts:graph",
+    "shop-json-render": "./apps/expense-agent/src/json-render-graph.ts:graph",
+    "shop-a2ui": "./apps/expense-agent/src/a2ui-graph.ts:graph"
   }
 }
 ```
 
 <div class="notice component-steps" aria-live="polite">
   <p v-if="$clicks === 0">The path points to <code>graph.ts</code>. The suffix names the <code>graph</code> export Skein loads.</p>
-  <p v-else>Skein registers that export under <code>shop</code>, the ID clients use to request a run.</p>
+  <p v-else>Each app targets its own graph ID. The three graphs share the shop data and approval workflow.</p>
 </div>
 
 </div>
@@ -814,7 +875,7 @@ class: workshop-code component-walkthrough
 </div>
 </div>
 
-<!-- Optional. Show how the file registers graph.ts under shop. The dev command starts Skein with Redis for the queue and PostgreSQL for storage. -->
+<!-- Optional. Show the Native Angular graph ID first. Point out the two composition graphs used in the next sessions. The dev command starts Skein with Redis for the queue and PostgreSQL for storage. -->
 
 ---
 clicks: 2
@@ -858,14 +919,14 @@ class: workshop-code component-walkthrough
 
 <div class="scene-grid" style="grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr)">
 <div>
-<p class="label"><a href="https://github.com/skein-js/angular-a2ui-demo/blob/main/apps/angular-native/src/app/chat/chat.ts">chat.ts</a> · ShopChat class excerpt</p>
+<p class="label"><a href="https://github.com/skein-js/angular-a2ui-demo/blob/5662960164beced2ab4f4ff669c6b0c1125252a1/apps/angular-native/src/app/chat/chat-connection.ts">chat-connection.ts</a> · SDK connection</p>
 
-<!-- demo-source: apps/angular-native/src/app/chat/chat.ts -->
+<!-- demo-source: apps/angular-native/src/app/chat/chat-connection.ts -->
 ```ts {8|1,6-7,9|10}{at:1}
-export class ShopChat implements OnInit {
-  // …
-  private readonly threadId =
+export class ChatConnection {
+  readonly threadId =
     signal<string | null>(null);
+  // …
   private readonly stream =
     injectStream<{ request: ChatRequest }>({
       assistantId: 'shop',
@@ -880,7 +941,7 @@ export class ShopChat implements OnInit {
 
 </div>
 <div style="--slidev-code-font-size: 15px">
-<p class="label"><a href="https://github.com/skein-js/angular-a2ui-demo/blob/main/libs/chat-ui/src/shop-stream.ts">shop-stream.ts</a> · Local API URL</p>
+<p class="label"><a href="https://github.com/skein-js/angular-a2ui-demo/blob/5662960164beced2ab4f4ff669c6b0c1125252a1/libs/chat-ui/src/shop-stream.ts">shop-stream.ts</a> · Local API URL</p>
 
 <!-- demo-source: libs/chat-ui/src/shop-stream.ts -->
 ```ts {1-2|none|none}{at:1}
@@ -888,9 +949,9 @@ export const skeinUrl =
   'http://127.0.0.1:2024';
 ```
 
-<p class="label"><a href="https://github.com/skein-js/angular-a2ui-demo/blob/main/apps/angular-native/src/app/chat/chat.ts">ShopChat.start()</a> · Send a turn</p>
+<p class="label"><a href="https://github.com/skein-js/angular-a2ui-demo/blob/5662960164beced2ab4f4ff669c6b0c1125252a1/apps/angular-native/src/app/chat/chat-connection.ts">ChatConnection.send()</a> · Send a turn</p>
 
-<!-- demo-source: apps/angular-native/src/app/chat/chat.ts -->
+<!-- demo-source: apps/angular-native/src/app/chat/chat-connection.ts -->
 ```ts {none|none|1-4}{at:1}
 await this.stream.submit(
   { request: operation.request },
@@ -915,12 +976,12 @@ class: workshop-code component-walkthrough
 
 # The graph shares the schema with Gemini
 
-<p class="label"><a href="https://github.com/skein-js/angular-a2ui-demo/blob/main/apps/expense-agent/src/graph.ts">graph.ts</a> · Excerpts</p>
+<p class="label"><a href="https://github.com/skein-js/angular-a2ui-demo/blob/5662960164beced2ab4f4ff669c6b0c1125252a1/apps/expense-agent/src/workflow/model.ts">workflow/model.ts</a> · Instructions and model call</p>
 
 <div class="scene-grid reversed">
 <div>
 
-<!-- demo-source: apps/expense-agent/src/graph.ts -->
+<!-- demo-source: apps/expense-agent/src/workflow/model.ts -->
 ```ts {1-5|none}{at:1}
 const instructions = new SystemMessage(
   shopInstructions +
@@ -929,11 +990,11 @@ const instructions = new SystemMessage(
 );
 ```
 
-<!-- demo-source: apps/expense-agent/src/graph.ts -->
+<!-- demo-source: apps/expense-agent/src/workflow/model.ts -->
 ```ts {none|1-3}{at:1}
-const answer = await model().invoke([
-  instructions, ...state.messages,
-]);
+const answer = await createModel()
+  .bindTools(tools)
+  .invoke([instructions, ...state.messages]);
 ```
 
 <div class="notice component-steps" aria-live="polite">
@@ -965,7 +1026,7 @@ class: workshop-code component-walkthrough
 
 <div class="scene-grid reversed">
 <div>
-<p class="label"><a href="https://github.com/skein-js/angular-a2ui-demo/blob/main/libs/contracts/src/shop.ts">shop.ts</a> · Action contract</p>
+<p class="label"><a href="https://github.com/skein-js/angular-a2ui-demo/blob/5662960164beced2ab4f4ff669c6b0c1125252a1/libs/contracts/src/shop.ts">shop.ts</a> · Action contract</p>
 
 <!-- demo-source: libs/contracts/src/shop.ts -->
 ```ts {1-6|none|none}{at:1}
@@ -977,7 +1038,7 @@ export const categoryAction = z.object({
 });
 ```
 
-<p class="label"><a href="https://github.com/skein-js/angular-a2ui-demo/blob/main/apps/angular-native/src/app/native-ui.ts">native-ui.ts</a> · Publish method</p>
+<p class="label"><a href="https://github.com/skein-js/angular-a2ui-demo/blob/5662960164beced2ab4f4ff669c6b0c1125252a1/apps/angular-native/src/app/native-ui.ts">native-ui.ts</a> · Publish method</p>
 
 <!-- demo-source: apps/angular-native/src/app/native-ui.ts -->
 ```ts {none|3-4|5}{at:1}
@@ -1008,31 +1069,31 @@ class: workshop-code component-walkthrough
 
 # What if Asha closes the tab?
 
-<p class="label"><a href="https://github.com/skein-js/angular-a2ui-demo/blob/main/apps/angular-native/src/app/chat/chat.ts">chat.ts</a> · Save and restore the thread ID</p>
+<p class="label"><a href="https://github.com/skein-js/angular-a2ui-demo/blob/5662960164beced2ab4f4ff669c6b0c1125252a1/apps/angular-native/src/app/chat/chat-connection.ts">ChatConnection</a> and <a href="https://github.com/skein-js/angular-a2ui-demo/blob/5662960164beced2ab4f4ff669c6b0c1125252a1/apps/angular-native/src/app/chat/thread-location.ts">ThreadLocation</a></p>
 
 <div class="scene-grid reversed" style="--slidev-code-font-size: 14px">
 <div>
 
-<!-- demo-source: apps/angular-native/src/app/chat/chat.ts -->
+<!-- demo-source: apps/angular-native/src/app/chat/chat-connection.ts -->
 ```ts {1-4|none|none}{at:1}
 onThreadId: (id) => {
   this.threadId.set(id);
-  localStorage.setItem(this.storageKey, id);
+  this.location.remember(id);
 }
 ```
 
-<!-- demo-source: apps/angular-native/src/app/chat/chat.ts -->
-```ts {none|5-9|10}{at:1}
-export class ShopChat implements OnInit {
+<!-- demo-source: apps/angular-native/src/app/chat/thread-location.ts -->
+```ts {none|7-9|10}{at:1}
+export class ThreadLocation {
   // …
-  ngOnInit() {
+  initialize(format: Renderer): string | null {
     // …
     const params =
       new URL(window.location.href).searchParams;
-    const saved = params.has(threadIdParam)
-      ? params.get(threadIdParam)
+    const saved = params.has(threadParam)
+      ? params.get(threadParam)
       : localStorage.getItem(this.storageKey);
-    void this.changeThread(parseThreadId(saved), true);
+    return threadId.safeParse(saved).data ?? null;
   }
   // …
 }
@@ -1044,7 +1105,7 @@ export class ShopChat implements OnInit {
 <div class="notice component-steps" aria-live="polite">
   <p v-if="$clicks === 0">When the SDK receives a thread ID, chat saves it in <code>localStorage</code>.</p>
   <p v-else-if="$clicks === 1">Angular checks the thread ID in the URL first. If there is no link, it uses the last ID saved in this renderer.</p>
-  <p v-else><code>changeThread</code> opens the saved Skein thread. Chat shows the Stock table once the queued run finishes.</p>
+  <p v-else><code>ChatSession</code> opens the validated thread ID. Chat shows the Stock table once the queued run finishes.</p>
 </div>
 </div>
 </div>
@@ -1065,4 +1126,4 @@ clicks: 2
 
 <ShopHandoff :part="2" title="From Angular cards to JSON Render and A2UI" />
 
-<!-- 57–60. Keep Asha’s question and Stock click as the bridge. In Session 3, the JSON Render spec arranges the same components and binds the action. In Session 4, A2UI sends surface updates. -->
+<!-- 57–60. Keep Asha’s 24-bag approval as the bridge. Session 3 composes a sales report and an editable rice form. Session 4 composes a budget report and uses a month filter before returning to the original draft. -->

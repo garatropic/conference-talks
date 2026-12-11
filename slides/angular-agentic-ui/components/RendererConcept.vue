@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import { useSlidePlayback } from '../composables/useSlidePlayback'
 import ShopPreview from './ShopPreview.vue'
+import ShopReport from './ShopReport.vue'
 
 type Renderer = 'native' | 'json' | 'a2ui'
 const props = defineProps<{ renderer: Renderer }>()
@@ -17,21 +18,21 @@ const concepts = {
     ],
   },
   json: {
-    title: 'Arrange the view from a JSON spec',
+    title: 'Arrange the report from a JSON spec',
     analogy: 'A shelf plan tells Asha what goes where. The catalog lists what she can put on it.',
     steps: [
-      { label: 'Read the plan', source: 'JSON spec', rows: [['Root', 'Stack'], ['First child', 'ExpenseChart'], ['Next child', 'Show Stock button']], result: 'catalog', detail: 'The spec names the pieces and their order. The catalog checks each one.' },
-      { label: 'Render the pieces', source: 'The chart and its button', rows: [['Chart data', 'KSh 120,000'], ['Button label', 'Show Stock']], result: 'chart', detail: 'The registry supplies the Angular components. The renderer puts them in the order described.' },
-      { label: 'Follow the action', source: 'Asha presses Show Stock', rows: [['Button event', 'press'], ['Bound action', 'Open Stock']], result: 'stock', detail: 'The spec binds the button press to an action. Chat sends it to the same agent.' },
+      { label: 'Discover the pieces', source: 'get_ui_catalog', rows: [['Layout', 'Card'], ['Visuals', 'Chart and Table'], ['Controls', 'Form and NumberInput']], result: 'catalog', detail: 'Gemini requests descriptions or exact prop schemas from the catalog.' },
+      { label: 'Describe the layout', source: 'render_ui', rows: [['Root', 'A Card element'], ['Child IDs', 'Sales chart and table'], ['Source', 'The saved sales dataset']], result: 'outline', detail: 'The spec names the elements, their order and the data source each needs.' },
+      { label: 'Bind the data', source: 'JSON Render in Angular', rows: [['$state', 'Resolve the saved dataset'], ['Registry', 'Mount Chart and Table']], result: 'sales', detail: 'Both visuals read the same tool rows. The Angular app supplies the components.' },
     ],
   },
   a2ui: {
     title: 'Build an A2UI surface',
     analogy: 'Asha reserves a spot on a shelf, sets up a display, then fills in its labels.',
     steps: [
-      { label: 'Reserve the spot', source: 'Create a surface', rows: [['Surface ID', 'One reply in the chat'], ['Catalog', 'Shop components']], result: 'empty', detail: 'The first message reserves a named surface for this reply.' },
-      { label: 'Add the display', source: 'Add the chart', rows: [['Component', 'ShopResult'], ['Data source', 'The result on this surface']], result: 'outline', detail: 'The second message says what component belongs on that same surface.' },
-      { label: 'Supply its data', source: 'Fill in the numbers', rows: [['Total', 'KSh 120,000'], ['Stock', 'KSh 66,000 · 55%']], result: 'chart', detail: 'The third message fills in the data on the same surface.' },
+      { label: 'Reserve the spot', source: 'createSurface', rows: [['Surface ID', 'One reply in the chat'], ['Catalog', 'Shop primitives']], result: 'empty', detail: 'The first message reserves a named surface and names its catalog.' },
+      { label: 'Arrange the parts', source: 'updateComponents', rows: [['Root', 'A container with child IDs'], ['Children', 'Chart, Table and Form']], result: 'outline', detail: 'The next message places the validated parts on that same surface.' },
+      { label: 'Supply its data', source: 'updateDataModel', rows: [['Dataset', 'Actual expenses and budgets'], ['Form values', 'November to start']], result: 'budget', detail: 'The renderer resolves data and form values from paths on the surface.' },
     ],
   },
 } as const
@@ -73,22 +74,22 @@ const step = computed(() => concept.value.steps[index.value])
       </div>
       <div :key="index" class="concept-arrow" aria-hidden="true">→</div>
       <div class="destination" :class="{ surface: renderer === 'a2ui' }">
-        <p v-if="renderer === 'a2ui'" class="surface-label">November expenses surface</p>
+        <p v-if="renderer === 'a2ui'" class="surface-label">Budget report surface</p>
         <article v-if="step.result === 'catalog'" class="app-card catalog">
           <h2>{{ renderer === 'native' ? 'NativeUi catalog' : 'JSON Render catalog' }}</h2>
           <ul>
-            <li>ExpenseChart</li>
-            <li>{{ renderer === 'native' ? 'DataTable' : 'CategoryButton' }}</li>
-            <li>{{ renderer === 'native' ? 'ApprovalSummary' : 'Stack' }}</li>
+            <li>{{ renderer === 'native' ? 'ExpenseChart' : 'Chart' }}</li>
+            <li>{{ renderer === 'native' ? 'DataTable' : 'Table' }}</li>
+            <li>{{ renderer === 'native' ? 'ApprovalSummary' : 'Form' }}</li>
           </ul>
         </article>
         <div v-else-if="step.result === 'empty'" class="placeholder" aria-label="Empty chart surface" />
         <div v-else-if="step.result === 'outline'" class="placeholder outline" aria-label="Chart and legend outline">
-          <span class="empty-ring" aria-hidden="true"></span>
-          <span class="empty-legend" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+          <span class="empty-chart" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="empty-legend" aria-hidden="true"><i></i><i></i><i></i></span>
         </div>
+        <ShopReport v-else-if="step.result === 'sales' || step.result === 'budget'" :kind="step.result" />
         <ShopPreview v-else :key="step.result" :view="step.result" />
-        <span v-if="renderer === 'json' && step.result === 'chart'" class="concept-action">Show Stock</span>
       </div>
     </div>
   </section>
@@ -119,12 +120,14 @@ const step = computed(() => concept.value.steps[index.value])
 .destination :deep(.shop-preview header) { padding: 9px 13px; }
 .destination :deep(.shop-chart) { padding: 10px 13px; }
 .destination :deep(.shop-chart li) { padding: 4px 0; }
-.concept-action { display: inline-block; margin-top: 7px; padding: 3px 10px; border: 1px solid var(--line); border-radius: 7px; background: var(--white); color: var(--deep); font-size: 15px; font-weight: 750; }
 .surface { padding: 9px; border: 1px solid var(--line); border-radius: 12px; }
 .surface .surface-label { margin: 0 0 6px; color: var(--deep); font-size: 14px; font-weight: 750; }
 .placeholder { min-height: 182px; border: 1px dashed var(--line); border-radius: 10px; background: #fff; }
 .outline { display: grid; grid-template-columns: 1fr 1.25fr; gap: 16px; align-items: center; padding: 18px; }
-.empty-ring { justify-self: center; width: 95px; aspect-ratio: 1; border-radius: 50%; border: 16px solid var(--wash); }
+.empty-chart { display: flex; align-items: end; gap: 7px; height: 90px; padding: 0 7px; border-bottom: 1px solid var(--line); }
+.empty-chart i { flex: 1; height: 75%; background: var(--wash); border-radius: 3px 3px 0 0; }
+.empty-chart i:nth-child(2) { height: 45%; }
+.empty-chart i:nth-child(3) { height: 30%; }
 .empty-legend { display: grid; gap: 12px; }
 .empty-legend i { display: block; height: 9px; border-radius: 9px; background: var(--wash); }
 .concept .concept-caption { margin-top: 12px; color: var(--muted); font-size: 19px; }

@@ -36,17 +36,17 @@ const scenes = {
   'json-spec': {
     title: 'A JSON spec describes the reply',
     rows: [
-      ['Layout', 'Stack with the chart and buttons'],
-      ['Data', 'November’s expense breakdown'],
-      ['Action', 'Show Stock → open_category'],
+      ['Layout', 'Card with a chart and table'],
+      ['Data', 'Rows from the sales trend tool'],
+      ['Form', 'Send edited values for a saved action'],
     ],
   },
   surface: {
     title: 'The chart appears in chat',
     rows: [
       ['createSurface', 'Open a surface for this reply'],
-      ['updateComponents', 'Add ShopResult to that surface'],
-      ['updateDataModel', 'Supply November’s expense data'],
+      ['updateComponents', 'Add the chart, table and form nodes'],
+      ['updateDataModel', 'Set datasets and initial form values'],
     ],
   },
   report: {

@@ -16,23 +16,23 @@ fonts:
   mono: Menlo
 ---
 
+
 <ShopCover :part="4" title="A2UI surfaces and actions in Angular" />
 
 ---
 
-# The rice order is still waiting
+# Asha compares expenses with budget
 
 <div class="scene-grid balanced">
   <div class="stack">
-    <p>In Session 3, Asha revised the order to 25 bags and approved it.</p>
-    <p>We’ll replay the original 24-bag draft in a fresh A2UI chat. What happens if Skein restarts before she approves?</p>
+    <p class="question">Compare November actual expenses to budget in a grouped bar chart and table. Add a month filter.</p>
+    <p>Start in a fresh A2UI chat. November’s stock spending was KSh 6,000 over budget.</p>
+    <ShopDemoLink renderer="A2UI" :port="4202" />
   </div>
-  <ShopPreview view="approval" />
+  <ShopReport kind="budget" />
 </div>
 
-<ShopDemoLink renderer="A2UI" :port="4202" />
-
-<!-- 00–05. Recap the approved KSh 7,000 revision in Session 3, then point to the original KSh 6,720 draft we’ll replay today. Before presenting, open a fresh A2UI chat and load November expenses. Switch to the chart and inspect its A2UI messages. We’ll follow the chart’s Stock click before drafting the order again. -->
+<!-- 00–07. Recap that Session 3 approved 25 bags. Open a fresh A2UI chat on shop-a2ui and ask for the budget comparison. If the request is still running, open Shop Pulse to show the tool activity. Point to Stock at KSh 66,000 against KSh 60,000. Keep the month filter for later. Select Inspect on the reply to show its surface messages under Renderer payload. -->
 
 ---
 clicks: 2
@@ -40,171 +40,54 @@ clicks: 2
 
 <RendererConcept renderer="a2ui" />
 
-<!-- 05–08. Use the shelf display as the analogy. In Session 3 one spec arranged the result and bound its action. Here, three A2UI messages build a named surface. Reveal the steps one by one. The demo applies the batch together. -->
-
----
-class: workshop-code component-walkthrough
----
-
-# Three messages build the chart
-
-<p class="label"><a href="https://github.com/skein-js/angular-a2ui-demo/blob/main/libs/contracts/src/wire.ts">wire.ts</a> · A2UI v1.0 excerpt</p>
-
-<div class="scene-grid reversed">
-<div>
-
-<!-- demo-source: libs/contracts/src/wire.ts -->
-```ts {2-6|7-12|13-18|all}
-[
-  { version: '1.0',
-    createSurface: {
-      surfaceId, catalogId: shopCatalogId,
-    },
-  },
-  { version: '1.0',
-    updateComponents: { surfaceId, components: [{
-      id: 'root', component: 'ShopResult',
-      dataPath: '/result',
-    }] },
-  },
-  { version: '1.0',
-    updateDataModel: {
-      surfaceId, path: '/result',
-      value: { replyId: reply.id, view, interactive },
-    },
-  },
-]
-```
-
-</div>
-<div>
-<ShopFlow scene="surface" />
-
-<div class="notice component-steps" aria-live="polite">
-  <p v-if="$clicks === 0"><code>createSurface</code> opens an area for this reply and picks its catalog.</p>
-  <p v-else-if="$clicks === 1"><code>updateComponents</code> puts <code>ShopResult</code> at the root and points it to <code>/result</code>.</p>
-  <p v-else-if="$clicks === 2"><code>updateDataModel</code> writes the reply ID, view data, and interactive flag at <code>/result</code>.</p>
-  <p v-else>All three messages use the same <code>surfaceId</code>. Angular applies them as one batch.</p>
-</div>
-</div>
-</div>
-
-<!-- 08–17. The app turns the saved shop reply into A2UI messages with wire.ts. Show the three complete messages in Inspect messages. Match ShopResult to its Angular implementation in the catalog. The Stock table and pending order use the same three message types with their own surface IDs and data. -->
-
----
-class: workshop-code component-walkthrough
----
-
-# Angular mounts the surface by ID
-
-<p class="label"><a href="https://github.com/skein-js/angular-a2ui-demo/blob/main/apps/angular-a2ui/src/app/app.ts">app.ts</a> · A2uiResult class and template</p>
-
-<div class="scene-grid reversed" style="--slidev-code-font-size: 14px">
-<div>
-
-<!-- demo-source: apps/angular-a2ui/src/app/app.ts -->
-```ts {1-2|none|none}{at:1}
-template:
-  '<a2ui-v09-surface [surfaceId]="surfaceId()" />'
-```
-
-<!-- demo-source: apps/angular-a2ui/src/app/app.ts -->
-```ts {1|7-11|13-15}{at:1}
-class A2uiResult implements OnDestroy {
-  // …
-  constructor() {
-    // …
-    effect(() => {
-      // …
-      if (surfaceId === this.mountedSurface) {
-        this.renderer.processMessages(
-          messages.slice(1),
-        );
-        return;
-      }
-      this.removeSurface();
-      this.renderer.processMessages(messages);
-      this.mountedSurface = surfaceId;
-    });
-  }
-  // …
-}
-```
-
-</div>
-<div>
-<ShopPreview />
-<div class="notice component-steps" aria-live="polite">
-  <p v-if="$clicks === 0">The Angular outlet uses the reply’s surface ID. Its selector has <code>v09</code> in the name. The messages use v1.0.</p>
-  <p v-else-if="$clicks === 1">For the current surface, skip <code>createSurface</code> and apply the updates.</p>
-  <p v-else>For a new ID, remove the old surface and apply the full batch.</p>
-</div>
-</div>
-</div>
-
-<!-- 17–23. Match surfaceId to createSurface from the previous slide. The renderer’s Angular selector keeps v09 in its name. The demo messages use version 1.0. On an existing surface the app skips the createSurface message and applies the updates. -->
-
----
-class: workshop-code component-walkthrough
----
-
-# Stock opens the same ledger rows
-
-<p class="label"><a href="https://github.com/skein-js/angular-a2ui-demo/blob/main/apps/angular-a2ui/src/app/catalog.ts">catalog.ts</a> · ShopResult class excerpt</p>
-
-<div class="scene-grid reversed">
-<div>
-
-<!-- demo-source: apps/angular-a2ui/src/app/catalog.ts -->
-```ts {1-6,8-10|11-15|17}
-class ShopResult
-  extends CatalogComponent<typeof component> {
-  // …
-  protected select(
-    selected: z.infer<typeof category>,
-  ) {
-    // …
-    void surface.dispatchAction(
-      {
-        name: 'open_category',
-        context: {
-          category: selected,
-          month: result.view.data.month,
-          replyId: result.replyId,
-        },
-      },
-      this.componentId(),
-    );
-  }
-}
-```
-
-</div>
-<div>
-<ShopPreview view="stock" />
-<div class="notice component-steps" aria-live="polite">
-  <p v-if="$clicks === 0">When Asha chooses Stock, <code>ShopResult</code> dispatches <code>open_category</code> on its surface.</p>
-  <p v-else-if="$clicks === 1">Stock, month, and reply ID identify the chart selection.</p>
-  <p v-else>The component ID identifies the sender on the surface.</p>
-</div>
-</div>
-</div>
-
-<!-- 23–30. Press Stock. Follow the dispatch through the renderer’s action handler and the shared chat. Show the three transactions in a new inline surface. Point out that the surface ID identifies a rendered result, while the Skein thread ID identifies the whole chat. The next step will test the thread across a restart. -->
+<!-- 07–10. Use the shelf-space analogy. The model describes chart, table and form nodes in layout.components. The server creates a surface and supplies the validated layout and data. These are the three message types used by the demo. -->
 
 ---
 
-# Asha checks the November ledger
+<EditorWalkthrough
+  title="The report lives on an A2UI surface"
+  resume="October changes the budget picture"
+  :stops='[
+    {"file": "libs/contracts/src/composition.ts", "anchor": "updateComponents:", "detail": "Follow the node list, the dataset paths, and the three messages with the same surface ID."},
+    {"file": "apps/angular-a2ui/src/app/a2ui-result.ts", "anchor": "A2uiResult", "detail": "See how Angular mounts the surface and updates a preview in place."},
+    {"file": "apps/angular-a2ui/src/app/primitives/form-element.ts", "anchor": "private activate", "detail": "Follow the month form to the action bound to that surface."}
+  ]'
+/>
+
+<!-- 10–28. Say “We can see November. Let’s follow how choosing October starts a new read.” Pause here and switch to the editor. In compositionWire show createSurface, updateComponents and updateDataModel. Point to @path and the shop_action event context. In A2uiResult show how one preview surface ID is reused while a reply arrives. The filter starts a new turn with a new reply. End at FormElement.activate. Return here and advance to October changes the budget picture. -->
+
+
+---
+clicks: 1
+---
+
+# October changes the budget picture
+
+<div class="scene-grid balanced">
+  <div class="stack" aria-live="polite">
+    <p v-if="$clicks === 0">Choose October in the month filter and submit.</p>
+    <p v-else>October’s Stock spending was KSh 5,000 under budget. November was KSh 6,000 over.</p>
+    <p class="notice">The filter starts a new read on the same chat thread.</p>
+  </div>
+  <ShopReport kind="budget" :month="$clicks === 0 ? 'November' : 'October'" />
+</div>
+
+<!-- 28–36. Switch to the app. Select October and submit. Compare the new result with November, then show that the old form is disabled. Reload to demonstrate that the saved reply reconstructs the report. Return and advance to the original rice order. -->
+
+---
+
+# Asha drafts the original rice order
 
 <div class="scene-grid balanced">
   <div class="stack">
-    <p class="question">How many expenses did I log in each category in November?</p>
-    <p>The agent can query <code>reporting.expenses</code>. The backend caps the results and uses a read-only role.</p>
+    <p class="question">Show an editable purchase form for 2 kg rice from East Market Wholesale. Start at 24 bags.</p>
+    <p>Keep 24 bags. Submit the form to prepare the KSh 6,720 proposal.</p>
+    <ShopDemoLink renderer="A2UI" :port="4202" />
   </div>
-  <div v-click><ShopFlow scene="report" /></div>
+  <ShopReport kind="rice" />
 </div>
 
-<!-- 30–37. Follow up on the three Stock rows by asking about every category. Inspect the read-only reporting query and its six matching ledger entries. Then click Draft rice order. The SQL tool is for reading reports. The order is a separate, approval-gated write. -->
+<!-- 36–42. Ask for the form in the same A2UI chat. Submit 24 bags. Show that the generated form is now historical and that Angular shows the shared approval card. Leave it pending before restarting the agent. -->
 
 ---
 clicks: 2
@@ -215,16 +98,216 @@ clicks: 2
 <div class="scene-grid balanced">
   <div class="stack">
     <div aria-live="polite">
-      <p v-if="$clicks === 0">Draft 24 bags from East Market Wholesale. Leave the KSh 6,720 proposal waiting for Asha.</p>
-      <p v-else-if="$clicks === 1">Restart Skein and reload the same tab. The saved thread brings back the pending proposal.</p>
+      <p v-if="$clicks === 0">Asha leaves the 24-bag proposal waiting for approval.</p>
+      <p v-else-if="$clicks === 1">Restart Skein and reload the same tab. The saved thread restores the pending proposal.</p>
       <p v-else>Approve the restored proposal. Asha sees the order number and the KSh 6,720 receipt.</p>
     </div>
-    <p class="notice">Skein restores the thread and its interrupt. Angular rebuilds the surface from the saved reply.</p>
+    <p class="notice">The checkpoint stores the conversation and the interrupt. The approval card uses that saved proposal.</p>
   </div>
   <ShopPreview :view="$clicks === 2 ? 'receipt' : 'approval'" />
 </div>
 
-<!-- 37–48. Leave the draft pending in the A2UI chat. Stop and restart only pnpm dev:agent in its own terminal. Leave PostgreSQL and Redis running. Reload the same browser tab and show the same approval ID and 24-bag card. Approve once and read the live order number and total. The Angular SDK calls stream.respond with the restored interrupt ID. Advance the slide through the restart and the receipt. -->
+<!-- 42–50. Stop and restart only pnpm dev:agent in its own terminal. Leave PostgreSQL and Redis running. Reload the same browser tab and show the pending 24-bag proposal. Approve it once and read the order number and total. The Angular SDK calls stream.respond with the restored interrupt ID. -->
+
+---
+
+<EditorWalkthrough
+  title="Asha gets one receipt"
+  resume="The receipt belongs to the reviewed order"
+  :stops='[
+    {"file": "apps/expense-agent/src/workflow/approval.ts", "anchor": "applyApprovedChange", "detail": "Follow the resumed approval into the database write."},
+    {"file": "apps/expense-agent/src/approval.ts", "anchor": "commitChange", "detail": "Find the receipt lookup by approval ID and the transaction that saves the order."}
+  ]'
+/>
+
+<!-- 50–54. After reading the live receipt, pause here and switch to the editor. Show that a saved receipt is returned on retry and that the transaction rechecks the reviewed details before writing. Return to the deck and advance to The receipt belongs to the reviewed order. -->
+
+
+---
+
+# The receipt belongs to the reviewed order
+
+<div class="scene-grid balanced">
+  <div class="stack">
+    <dl class="session-recap">
+      <dt>Surface ID</dt><dd>Identifies a rendered reply.</dd>
+      <dt>Thread ID</dt><dd>Reopens Asha’s saved conversation.</dd>
+      <dt>Approval ID</dt><dd>Connects the reviewed order to its receipt.</dd>
+    </dl>
+    <p class="appendix-navigation source-label"><Link :to="$nav.total - 1">Continue to Q&amp;A</Link></p>
+  </div>
+  <ShopPreview view="receipt" />
+</div>
+
+<!-- 54–55. Recap the three IDs using the report, saved chat and final receipt. Choose Continue to Q&A. -->
+
+---
+
+# Code reference
+
+<div class="stack">
+  <p>The following excerpts cover the files shown in the editor.</p>
+  <p>Use them to revisit a step during Q&amp;A or in the PDF.</p>
+  <p class="appendix-navigation source-label"><Link :to="$nav.total - 1">Skip to Q&amp;A</Link></p>
+</div>
+
+<!-- Reference. In the live session, choose Continue to Q&A from the preceding slide. Come back here if someone asks to see an excerpt. -->
+
+---
+class: workshop-code component-walkthrough
+---
+
+# Three messages build one surface
+
+<p class="label"><a href="https://github.com/skein-js/angular-a2ui-demo/blob/5662960164beced2ab4f4ff669c6b0c1125252a1/libs/contracts/src/composition.ts">composition.ts</a> · A2UI v1.0 wire messages</p>
+
+<div class="scene-grid reversed" style="--slidev-code-font-size: 12px;">
+<div>
+
+<!-- demo-source: libs/contracts/src/composition.ts -->
+```ts {2-5|6|7-14}
+return [
+  {
+    version: '1.0',
+    createSurface: { surfaceId, catalogId: primitiveCatalogId },
+  },
+  { version: '1.0', updateComponents: { surfaceId, components } },
+  {
+    version: '1.0',
+    updateDataModel: {
+      surfaceId,
+      path: '/',
+      value: { datasets: ui.datasets, forms },
+    },
+  },
+];
+```
+
+<div class="notice component-steps" aria-live="polite">
+  <p v-if="$clicks === 0"><code>createSurface</code> names the reply’s surface and selects the shop’s catalog.</p>
+  <p v-else-if="$clicks === 1"><code>updateComponents</code> adds the root and its chart, table and form nodes.</p>
+  <p v-else><code>updateDataModel</code> fills the same surface with server datasets and initial form values.</p>
+</div>
+
+</div>
+<ShopFlow scene="surface" />
+</div>
+
+<!-- Reference. Select Inspect on the budget reply and track surfaceId in Renderer payload. The shop uses a custom catalog. Each node has an ID and component name. Containers name their child IDs. The model creates the node list, and the server adds the bindings and message envelopes. -->
+
+---
+class: workshop-code component-walkthrough
+---
+
+# Paths connect components to data
+
+<p class="label"><a href="https://github.com/skein-js/angular-a2ui-demo/blob/5662960164beced2ab4f4ff669c6b0c1125252a1/libs/contracts/src/composition.ts">composition.ts</a> · Bind datasets and form values</p>
+
+<div class="scene-grid reversed" style="--slidev-code-font-size: 12px;">
+<div>
+
+<!-- demo-source: libs/contracts/src/composition.ts -->
+```ts {1-3|4-6}
+...(node.props['source']
+  ? { data: { '@path': '/datasets/' + node.props['source'] } }
+  : {}),
+...(owner
+  ? { value: { '@path': '/forms/' + owner + '/' + node.props['name'] } }
+  : {}),
+```
+
+<div class="notice component-steps" aria-live="polite">
+  <p v-if="$clicks === 0">The chart and table resolve <code>@path</code> into the surface data model. Both can read the same budget dataset.</p>
+  <p v-else>The month field binds to its form path. Angular keeps edits on that surface until Asha submits.</p>
+</div>
+
+</div>
+<ShopReport kind="budget" />
+</div>
+
+<!-- Reference. Find the budget_comparison dataset and match the source ID to the paths. Open the rendered ChartElement if helpful. It reads the bound dataset and passes it to the app’s ChartView. On reload, the browser restores the saved initial form values. -->
+
+---
+class: workshop-code component-walkthrough
+---
+
+# The preview updates the same surface
+
+<p class="label"><a href="https://github.com/skein-js/angular-a2ui-demo/blob/5662960164beced2ab4f4ff669c6b0c1125252a1/apps/angular-a2ui/src/app/a2ui-result.ts">a2ui-result.ts</a> · Mount and update in Angular</p>
+
+<div class="scene-grid reversed" style="--slidev-code-font-size: 13px;">
+<div>
+
+<!-- demo-source: apps/angular-a2ui/src/app/a2ui-result.ts -->
+```html {1|none|none}{at:1}
+<a2ui-v09-surface [surfaceId]="surfaceId()" />
+```
+
+<!-- demo-source: apps/angular-a2ui/src/app/a2ui-result.ts -->
+```ts {none|1-6|7-8}{at:1}
+const updating = id === this.mountedSurface;
+if (!updating) this.removeSurface();
+try {
+  this.renderer.processMessages(
+    updating ? reply.wire.slice(1) : reply.wire,
+  );
+  this.mountedWire = wireKey;
+  this.mountedSurface = id;
+```
+
+<div class="notice component-steps" aria-live="polite">
+  <p v-if="$clicks === 0"><code>A2uiResult</code> mounts the outlet by surface ID. The Angular selector retains <code>v09</code> in its name. The messages use v1.0.</p>
+  <p v-else-if="$clicks === 1">Previews for the current reply reuse their surface ID and skip <code>createSurface</code>.</p>
+  <p v-else>The renderer applies the changed nodes and data. The app keeps preview controls disabled until the final reply.</p>
+</div>
+
+</div>
+<dl class="session-recap">
+  <dt>New ID</dt><dd>Mount the full batch</dd>
+  <dt>Same ID</dt><dd>Update components and data</dd>
+  <dt>Reload</dt><dd>Rebuild from the saved reply</dd>
+</dl>
+</div>
+
+<!-- Reference. A2UI uses the same server preview validator as JSON Render. Show how composition/model.ts keeps one preview ID for the model response and how the browser applies the updates. The saved reply is authoritative and can be rebuilt from a checkpoint. -->
+
+---
+class: workshop-code component-walkthrough
+---
+
+# The month filter starts a new read
+
+<p class="label"><a href="https://github.com/skein-js/angular-a2ui-demo/blob/5662960164beced2ab4f4ff669c6b0c1125252a1/libs/contracts/src/composition.ts">composition.ts</a> · A2UI action context</p>
+
+<div class="scene-grid reversed" style="--slidev-code-font-size: 14px;">
+<div>
+
+<!-- demo-source: libs/contracts/src/composition.ts -->
+```ts {1-5|6-10|all}
+event: {
+  name: 'shop_action',
+  context: {
+    replyId,
+    actionId,
+    values:
+      node.type === 'Form'
+        ? { '@path': '/forms/' + actionId }
+        : {},
+  },
+}
+```
+
+<div class="notice component-steps" aria-live="polite">
+  <p v-if="$clicks === 0">The form dispatches <code>shop_action</code> with its reply and action IDs.</p>
+  <p v-else-if="$clicks === 1">A2UI resolves <code>values</code> from the form path, including Asha’s selected month.</p>
+  <p v-else>The graph validates the saved action and reads October’s budget figures.</p>
+</div>
+
+</div>
+<ShopReport kind="budget" :month="$clicks === 2 ? 'October' : 'November'" />
+</div>
+
+<!-- Reference. Select October and submit in the live app. The saved action calls budget_comparison with the new month. Show October Stock at KSh 55,000 against KSh 60,000. The old form stays visible with its controls disabled. Reload to show that the response can reconstruct its surface. -->
 
 ---
 class: workshop-code component-walkthrough
@@ -232,9 +315,9 @@ class: workshop-code component-walkthrough
 
 # Asha gets one receipt
 
-<p class="label"><a href="https://github.com/skein-js/angular-a2ui-demo/blob/main/apps/expense-agent/src/approval.ts">approval.ts</a> · Receipt and approval checks</p>
+<p class="label"><a href="https://github.com/skein-js/angular-a2ui-demo/blob/5662960164beced2ab4f4ff669c6b0c1125252a1/apps/expense-agent/src/approval.ts">approval.ts</a> · Check for a prior receipt before writing</p>
 
-<div class="scene-grid reversed" style="--slidev-code-font-size: 14px">
+<div class="scene-grid reversed" style="--slidev-code-font-size: 13px;">
 <div>
 
 <!-- demo-source: apps/expense-agent/src/approval.ts -->
@@ -244,7 +327,7 @@ if (existing) {
   await client.query('COMMIT');
   return receipt.parse(existing);
 }
-const current = await describe(client, pending.proposal);
+const current = await describeChange(client, pending.proposal);
 if (current.observed !== pending.observed) {
   // …
 }
@@ -254,23 +337,16 @@ return result;
 ```
 
 <div class="notice component-steps" aria-live="polite">
-  <p v-if="$clicks === 0">The transaction looks up the receipt by approval ID. A retry returns that receipt.</p>
-  <p v-else-if="$clicks === 1">If the shop data changed during review, the graph tells Asha to ask for a fresh proposal.</p>
-  <p v-else>The order and its receipt are saved together. The chat shows the result after the commit.</p>
+  <p v-if="$clicks === 0">The transaction looks up the receipt by approval ID. A retry can return that receipt.</p>
+  <p v-else-if="$clicks === 1">If the details have changed since review, Asha needs a fresh proposal.</p>
+  <p v-else>The order and receipt are saved together. The chat displays the result after the commit.</p>
 </div>
+
 </div>
 <ShopPreview view="receipt" />
 </div>
 
-<!-- 48–54. Read the live receipt, then trace commitChange. The transaction locks before checking for a saved receipt for that approval ID. If there is no receipt, it rechecks the reviewed details before writing. Use a supplier price change as an example of when a fresh approval is needed. -->
-
----
-clicks: 2
----
-
-<ShopHandoff :part="4" title="From the first question to an approved order" />
-
-<!-- 54–58. Replay the shop workflow and connect it back to the structured flight reply from Session 1. -->
+<!-- Reference. Trace commitChange after reading the live receipt. The transaction locks before checking the receipt and comparing what Asha reviewed. Explain the difference between a surface ID, a thread ID, and an approval ID. A surface identifies a rendered reply, a thread identifies the conversation, and the approval ID identifies the reviewed operation and receipt. -->
 
 ---
 layout: center
@@ -278,4 +354,12 @@ layout: center
 
 <ThankYou :part="4" />
 
-<!-- 58–60. Take questions and share the source. -->
+<!-- 55–58. Share the QR and recap what to choose. Use native cards for a known set of replies. Use a catalog and composed UI when a question needs a new arrangement or form. -->
+
+---
+clicks: 2
+---
+
+<ShopHandoff :part="4" title="From the first question to an approved order" />
+
+<!-- 58–60. Recap how tool data becomes a rendered report or form and how approval leads to a shop update. The three graphs reuse the same approval and write code. -->
