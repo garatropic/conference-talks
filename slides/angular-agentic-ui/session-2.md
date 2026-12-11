@@ -650,36 +650,31 @@ class: workshop-code component-walkthrough
 
 <p class="label"><a href="https://github.com/skein-js/angular-a2ui-demo/blob/5662960164beced2ab4f4ff669c6b0c1125252a1/apps/angular-native/src/app/native-ui.ts">native-ui.ts</a> · NativeUi class excerpt</p>
 
-<div class="scene-grid reversed">
+<div class="scene-grid balanced" style="--slidev-code-font-size: 14px">
 <div>
 
 <!-- demo-source: apps/angular-native/src/app/native-ui.ts -->
-```ts {1,3,5-6|7-8|9-10}
-type NativeEvent = z.infer<typeof categoryAction>;
-// …
-export class NativeUi {
-  // …
-  private readonly events =
-    new BehaviorSubject<NativeEvent | null>(null);
-  readonly events$ = this.events.pipe(
-    skip(1),
-    filter((event) => event !== null),
+```ts {1-4|5-6|7}
+private readonly events =
+  new BehaviorSubject<NativeEvent | null>(
+    null,
   );
-  // …
-}
+readonly events$ = this.events.pipe(
+  skip(1),
+  filter((event) => event !== null),
+);
 ```
 
-<div class="notice component-steps" aria-live="polite">
-  <p v-if="$clicks === 0">The private <code>BehaviorSubject</code> starts with <code>null</code>, meaning no action has happened yet.</p>
-  <p v-else-if="$clicks === 1">A new subscriber receives the current value immediately. <code>skip(1)</code> discards it so chat never repeats an earlier click.</p>
-  <p v-else><code>events$</code> exposes fresh, non-null actions. The service keeps the subject private.</p>
 </div>
-
-</div>
-<dl class="session-recap">
-  <dt>Chat subscribes</dt><dd>Skip the seed or the most recent click.</dd>
-  <dt>Asha clicks Stock</dt><dd>Deliver the new action to chat.</dd>
-</dl>
+<BranchDiagram
+  source="BehaviorSubject"
+  :branches="[
+    { input: 'Current value on subscribe', output: 'Dropped by skip(1)' },
+    { input: 'Asha clicks Stock', output: 'Chat receives Stock' },
+  ]"
+  :active="$clicks === 0 ? null : $clicks - 1"
+  caption="The current value starts as null and later holds the last click."
+/>
 </div>
 
 <!-- Reference. The host calls publish(). It validates the action before writing to the private BehaviorSubject. Show why skip(1) prevents a subscriber from receiving the previous click. The publish method is in the reference slides. -->

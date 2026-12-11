@@ -2,7 +2,12 @@
 import { fare } from '../fixtures/scenario'
 import { expenseGradient, expenseSlices, shopExpenses, totalExpenses } from '../fixtures/shop-expenses'
 
-withDefaults(defineProps<{ view?: 'chart' | 'stock' | 'approval' | 'receipt'; quantity?: number; selected?: boolean }>(), { view: 'chart', quantity: 24 })
+withDefaults(defineProps<{
+  view?: 'chart' | 'stock' | 'approval' | 'receipt'
+  quantity?: number
+  selected?: boolean
+  simulated?: boolean
+}>(), { view: 'chart', quantity: 24 })
 
 const total = totalExpenses(shopExpenses)
 const slices = expenseSlices(shopExpenses)
@@ -22,7 +27,7 @@ const stock = [
       <h2 v-if="view === 'chart'">Where the money went</h2>
       <h2 v-else-if="view === 'stock'">What Asha bought under Stock</h2>
       <h2 v-else-if="view === 'approval'">Create purchase order</h2>
-      <h2 v-else>Purchase order created</h2>
+      <h2 v-else>{{ simulated ? 'Simulated receipt' : 'Purchase order created' }}</h2>
     </header>
     <div v-if="view === 'chart'" class="shop-chart">
       <div class="shop-ring" :style="{ background: gradient }" aria-hidden="true">
@@ -46,7 +51,7 @@ const stock = [
       <p>East Market Wholesale</p>
       <strong>KSh 280 each · {{ fare(quantity * 280) }} total</strong>
       <p v-if="view === 'approval'" class="shop-decision">Waiting for Asha’s approval</p>
-      <p v-else class="shop-decision">Saved in the shop database</p>
+      <p v-else class="shop-decision">{{ simulated ? 'Approved in the simulation' : 'Saved in the shop database' }}</p>
     </div>
   </article>
 </template>

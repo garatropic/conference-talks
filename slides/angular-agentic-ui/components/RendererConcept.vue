@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useSlidePlayback } from '../composables/useSlidePlayback'
+import BranchDiagram from './BranchDiagram.vue'
 import ShopPreview from './ShopPreview.vue'
 import ShopReport from './ShopReport.vue'
 
@@ -21,9 +22,9 @@ const concepts = {
     title: 'Arrange the report from a JSON spec',
     analogy: 'A shelf plan tells Asha what goes where. The catalog lists what she can put on it.',
     steps: [
-      { label: 'Pick the pieces', source: 'November sales report', rows: [['Layout', 'Card'], ['Visuals', 'Chart and Table']], result: 'catalog', detail: 'Gemini uses the selected components to lay out the report.' },
-      { label: 'Describe the layout', source: 'render_ui', rows: [['Root', 'A Card element'], ['Child IDs', 'Sales chart and table'], ['Source', 'The saved sales dataset']], result: 'outline', detail: 'The spec names the elements, their order and the data source each needs.' },
-      { label: 'Bind the data', source: 'JSON Render in Angular', rows: [['$state', 'Resolve the saved dataset'], ['Registry', 'Mount Chart and Table']], result: 'sales', detail: 'Both visuals read the same tool rows. The Angular app supplies the components.' },
+      { label: 'Follow the spec', source: 'JSON Render spec', rows: [['root', 'A Card element'], ['Child IDs', 'Chart and Table']], result: 'outline', detail: 'The root starts the layout. Child IDs place the chart and table inside the card.' },
+      { label: 'Bind the rows', source: 'Saved sales data', rows: [['source', 'Dataset ID from the shop tool'], ['$state', 'Read the rows by path']], result: 'data', detail: 'The server binds the same rows to both elements.' },
+      { label: 'Mount Angular components', source: 'Angular registry', rows: [['Chart', 'ChartElement'], ['Table', 'TableElement']], result: 'sales', detail: 'The renderer looks up each component, passes its props and mounts it in the chat.' },
     ],
   },
   a2ui: {
@@ -44,6 +45,7 @@ const step = computed(() => concept.value.steps[index.value])
 
 <template>
   <section class="concept">
+    <p v-if="renderer !== 'native'" class="label">Step 3 · Render the reply</p>
     <header class="concept-header">
       <h1>{{ concept.title }}</h1>
       <button v-if="showControls" type="button" class="flight-button handoff-player"
@@ -76,13 +78,15 @@ const step = computed(() => concept.value.steps[index.value])
       <div class="destination" :class="{ surface: renderer === 'a2ui' }">
         <p v-if="renderer === 'a2ui'" class="surface-label">Budget report surface</p>
         <article v-if="step.result === 'catalog'" class="app-card catalog">
-          <h2>{{ renderer === 'native' ? 'NativeUi catalog' : 'JSON Render catalog' }}</h2>
+          <h2>NativeUi catalog</h2>
           <ul>
-            <li>{{ renderer === 'native' ? 'ExpenseChart' : 'Chart' }}</li>
-            <li>{{ renderer === 'native' ? 'DataTable' : 'Table' }}</li>
-            <li>{{ renderer === 'native' ? 'ApprovalSummary' : 'Form' }}</li>
+            <li>ExpenseChart</li>
+            <li>DataTable</li>
+            <li>ApprovalSummary</li>
           </ul>
         </article>
+        <BranchDiagram v-else-if="step.result === 'data'" source="/datasets/data_0"
+          :branches="[{ input: '$state', output: 'Chart' }, { input: '$state', output: 'Table' }]" :active="null" />
         <div v-else-if="step.result === 'empty'" class="placeholder" aria-label="Empty chart surface" />
         <div v-else-if="step.result === 'outline'" class="placeholder outline" aria-label="Chart and legend outline">
           <span class="empty-chart" aria-hidden="true"><i></i><i></i><i></i></span>

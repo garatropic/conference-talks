@@ -5,6 +5,7 @@ const props = withDefaults(defineProps<{
   kind: 'sales' | 'budget' | 'rice'
   month?: 'November' | 'October'
   quantity?: number
+  chartOnly?: boolean
 }>(), { month: 'November', quantity: 24 })
 
 const sales = [
@@ -18,6 +19,9 @@ const budgets = {
   October: [['Stock', 55000, 60000], ['Wages', 28500, 30000], ['Rent', 18000, 18000], ['Utilities', 5500, 5500]],
 } as const
 const format = new Intl.NumberFormat('en-KE')
+const salesSummary = sales.map(({ day, revenue, profit }) =>
+  `${day}: revenue KSh ${format.format(revenue)}, gross profit KSh ${format.format(profit)}`,
+).join('. ')
 const title = computed(() => props.kind === 'sales'
   ? 'November daily sales'
   : props.kind === 'budget' ? props.month + ' expenses vs budget' : 'Draft a rice order')
@@ -28,7 +32,8 @@ const title = computed(() => props.kind === 'sales'
     <figcaption>{{ title }}</figcaption>
     <div v-if="kind === 'sales'" class="report-body">
       <p class="legend"><span class="key actual">Revenue</span><span class="key plan">Gross profit</span><span>KSh</span></p>
-      <div class="trend" aria-hidden="true">
+      <div class="trend" :aria-hidden="!chartOnly" :role="chartOnly ? 'img' : undefined"
+        :aria-label="chartOnly ? `November daily sales. ${salesSummary}` : undefined">
         <div v-for="(row, index) in sales" :key="row.day" class="plot-day">
           <span v-for="metric in ['revenue', 'profit'] as const" :key="metric"
             class="point" :class="metric === 'revenue' ? 'actual' : 'plan'"
@@ -37,7 +42,7 @@ const title = computed(() => props.kind === 'sales'
           </span>
         </div>
       </div>
-      <table aria-label="Sales per day">
+      <table v-if="!chartOnly" aria-label="Sales per day">
         <thead><tr><th scope="col">Day</th><th scope="col">Revenue</th><th scope="col">Gross profit</th></tr></thead>
         <tbody>
           <tr v-for="row in sales" :key="row.day">
@@ -47,7 +52,7 @@ const title = computed(() => props.kind === 'sales'
       </table>
     </div>
     <div v-else-if="kind === 'budget'" class="report-body">
-      <p class="field month"><strong>Month</strong><span>{{ month }} ▾</span></p>
+      <p v-if="!chartOnly" class="field month"><strong>Month</strong><span>{{ month }} ▾</span></p>
       <p class="legend"><span class="key actual">Actual</span><span class="key plan">Budget</span><span>KSh</span></p>
       <ul class="bars">
         <li v-for="[label, actual, budget] in budgets[month]" :key="label">

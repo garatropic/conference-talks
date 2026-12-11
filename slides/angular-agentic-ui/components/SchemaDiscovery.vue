@@ -35,6 +35,7 @@ const source = 'https://github.com/skein-js/angular-a2ui-demo/blob/5662960164bec
 
 <template>
   <section class="schema-discovery">
+    <p class="label">Step 2 · Discover schemas</p>
     <header class="discovery-header">
       <h1>When does Gemini need the catalog?</h1>
       <button v-if="showControls" type="button" class="flight-button handoff-player"

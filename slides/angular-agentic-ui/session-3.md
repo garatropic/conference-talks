@@ -35,12 +35,18 @@ fonts:
 <!-- 00–07. Recap the 24-bag Native Angular proposal, which is still waiting in its own chat. Open a fresh JSON Render chat on shop-json-render and send the prompt. Watch the explanation and visual load. Compare the two lines and point out the four sales dates from the seed. Select Inspect on the reply to show its saved data and renderer payload. Later we’ll draft a new order with the same starting quantity. -->
 
 ---
+
+<CatalogWalkthrough renderer="json" />
+
+<!-- 07–09. Define a catalog as the allowed names, props and actions. Follow Chart from its schema to the registry’s ChartElement and point to the chart it renders. A Form identifies a saved action. JSON Render declares shop_action and its parameter schema in the same catalog. The app implements both components. -->
+
+---
 clicks: 3
 ---
 
 <SchemaDiscovery renderer="json" />
 
-<!-- 07–10. Ask what changes if Asha only wants a number. Gemini sees the system instructions and available tools each turn. The instructions favor a brief explanation with a useful visual and honor text-only requests. Show the chart path as an example of Gemini’s choices. Step through the catalog index, the request for specific schemas and render_ui. Point out that the number and dataset come from shop tools. If the audience asks about approvals, a complete write request uses propose_change and the app supplies the approval card. Next, show how the selected pieces fit together. -->
+<!-- 09–12. Ask what changes if Asha only wants a number. Gemini sees the system instructions and available tools each turn. The instructions favor a brief explanation with a useful visual and honor text-only requests. Show the chart path as an example of Gemini’s choices. Follow the index, the request for specific schemas and render_ui. Point out that the number and dataset come from shop tools. -->
 
 ---
 clicks: 2
@@ -48,41 +54,49 @@ clicks: 2
 
 <RendererConcept renderer="json" />
 
-<!-- 10–12. Use the shelf-plan analogy. Gemini chooses an arrangement for the pieces and names the datasets. The same backend owns shop reads and writes. This session uses shop-json-render and its own threads. -->
+<!-- 12–14. Use the shelf-plan analogy. The renderer reads the Card’s child IDs, resolves the shared dataset and mounts ChartElement and TableElement. This session uses shop-json-render and its own threads. -->
 
 ---
 
 <EditorWalkthrough
   title="The sales report takes shape"
-  resume="A preview arrives before the saved reply"
+  resume="From preview to saved reply"
   :stops='[
+    {"file": "apps/angular-json-render/src/app/catalog.ts", "anchor": "Chart: ChartElement", "detail": "Match the catalog name to the registered Angular class."},
     {"file": "apps/expense-agent/src/composition/catalog-tool.ts", "anchor": "createCatalogTool", "detail": "See how Gemini finds the chart and table schemas."},
     {"file": "libs/contracts/src/composition.ts", "anchor": "compositionWire", "detail": "Follow the spec from its root to the dataset binding."},
     {"file": "apps/angular-json-render/src/app/json-result.ts", "anchor": "JsonResult", "detail": "See where Angular mounts the spec with the catalog and registry."},
-    {"file": "apps/expense-agent/src/composition/stream-preview.ts", "anchor": "streamPreview", "detail": "Show what the server can validate and display while the document arrives."}
+    {"file": "apps/angular-json-render/src/app/primitives/chart-element.ts", "anchor": "export class ChartElement", "detail": "Show how the custom component passes chart props and data to ChartView."}
   ]'
 />
 
-<!-- 12–30. Say “The chart and table share one set of rows. Let’s find where that connection is made.” Switch to the editor. Start with createCatalogTool and compare an empty list with a request for Chart. In compositionWire go to the JSON Render branch and point to $state. In JsonResult match the spec, catalog and registry to the live inspector. End at streamPreview and distinguish validated partial layout from the complete saved reply. Return to this slide and advance to A preview arrives before the saved reply. -->
+<!-- 14–29. Switch to the editor. Point to Chart in the registry. In createCatalogTool compare an empty list with a request for Chart. In compositionWire point to $state, then follow the spec through JsonResult to ChartElement. If time allows, open streamPreview before switching back. Advance to From preview to saved reply. -->
 
 
 ---
 clicks: 2
 ---
 
-# A preview arrives before the saved reply
+# From preview to saved reply
 
+<StepDiagram :steps="['Explanation appears', 'Read-only chart preview', 'Complete reply saved']" :active="$clicks" />
 <div class="scene-grid balanced">
-  <div class="stack" aria-live="polite">
-    <p v-if="$clicks === 0">Gemini can start by explaining what it found in November’s sales.</p>
-    <p v-else-if="$clicks === 1">The chart and table can appear as their parts pass validation.</p>
-    <p v-else>The complete reply takes over when the turn finishes. Its actions are ready to use.</p>
-    <p class="notice">Next, Asha uses the same building blocks to edit a purchase form.</p>
+  <div class="assistant-bubble chat-bubble">
+    <span>Assistant</span>
+    <p>Revenue peaked at KSh 16,380 on 4 November.</p>
   </div>
-  <ShopReport kind="sales" />
+  <ShopReport v-if="$clicks > 0" kind="sales" :chart-only="$clicks === 1" />
 </div>
 
-<!-- 30–33. Come back from the editor and use the report to recap what the audience saw. If the preview happened too fast to see, advance the slide through the stages. Keep the same chat open for the form. -->
+<!-- 29–31. This is one possible streaming order. Text can appear first. A connected, validated chart can appear before the table is ready. The preview is read-only, and the final reply replaces it. Keep the same chat open for the form. -->
+
+---
+clicks: 2
+---
+
+<RendererActions renderer="json" :step="$clicks" />
+
+<!-- 31–33. Step through with the arrows, or choose Submit rice order and Approve order in the simulation. These controls only change the saved examples shown on the slide. A live form sends the reply ID, action ID and current field values. A read can return rows directly. A purchase calls interrupt before any write. On approval the graph resumes and saves the order. -->
 
 ---
 
@@ -150,41 +164,31 @@ class: workshop-code component-walkthrough
 
 # Gemini discovers the catalog
 
-<p class="label"><a href="https://github.com/skein-js/angular-a2ui-demo/blob/5662960164beced2ab4f4ff669c6b0c1125252a1/apps/expense-agent/src/composition/catalog-tool.ts">catalog-tool.ts</a> · Catalog discovery</p>
+<p class="label"><a href="https://github.com/skein-js/angular-a2ui-demo/blob/5662960164beced2ab4f4ff669c6b0c1125252a1/apps/expense-agent/src/composition/catalog-tool.ts">catalog-tool.ts</a> · Pseudocode</p>
 
-<div class="scene-grid reversed" style="--slidev-code-font-size: 13px;">
+<div class="scene-grid balanced" style="--slidev-code-font-size: 17px;">
 <div>
 
-<!-- demo-source: apps/expense-agent/src/composition/catalog-tool.ts -->
-```ts {7-12|1-6}
-components: components.length
-  ? Object.fromEntries(
-      components.map((name) => [
-        name, componentSchema(renderer, name),
-      ]),
-    )
-  : Object.fromEntries(
-      Object.entries(primitiveSchemas).map(([name, schema]) => [
-        name,
-        schema.description,
-      ]),
-    ),
+```js {1-3|5}
+if (components.length === 0) {
+  return describeAllComponents();
+}
+
+return schemasFor(components);
 ```
 
-<div class="notice component-steps" aria-live="polite">
-  <p v-if="$clicks === 0">With an empty list, <code>get_ui_catalog</code> returns the names and descriptions of the available components.</p>
-  <p v-else>Gemini requests the schemas for the components it wants to use. The tool also supplies the JSON Render document schema.</p>
+</div>
+<BranchDiagram source="get_ui_catalog"
+  :branches="[
+    { input: '[]', output: 'Names and descriptions' },
+    { input: '[&quot;Chart&quot;]', output: 'Chart schema' },
+  ]"
+  :active="$clicks"
+  caption="Both include the document schema"
+/>
 </div>
 
-</div>
-<dl class="session-recap">
-  <dt>Catalog discovery tool</dt><dd>get_ui_catalog</dd>
-  <dt>Useful pieces</dt><dd>Card, Chart, Table</dd>
-  <dt>Graph ID</dt><dd>shop-json-render</dd>
-</dl>
-</div>
-
-<!-- Reference. Show get_ui_catalog in the editor. If the live request is still running, Shop Pulse can show the tool call. A Zod schema describes which props each component accepts. The client registry maps those names to Angular components. -->
+<!-- Reference. The pseudocode shows the choice for the components field of the tool response. Follow the empty request to the component index, then advance and follow a request for Chart to that component’s schema. Both responses also include documentSchema. Open catalog-tool.ts in the editor to show the full implementation. -->
 
 ---
 class: workshop-code component-walkthrough

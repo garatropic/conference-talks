@@ -1,5 +1,8 @@
 <script setup lang="ts">
-defineProps<{ scene: 'native-events' | 'calculate' | 'validate' | 'queue' | 'json-spec' | 'surface' | 'report' }>()
+defineProps<{
+  scene: 'native-events' | 'calculate' | 'validate' | 'queue' | 'json-spec' | 'surface' | 'report' | 'restart'
+  active?: number
+}>()
 
 const scenes = {
   'native-events': {
@@ -53,6 +56,14 @@ const scenes = {
     title: 'November expense entries',
     rows: [['Stock', '3'], ['Rent', '1'], ['Utilities', '1'], ['Wages', '1']],
   },
+  restart: {
+    title: 'Same chat thread',
+    rows: [
+      ['Checkpoint', 'Proposal and interrupt saved'],
+      ['Reopen thread', 'Pending approval restored'],
+      ['Resume interrupt', 'Write order and receipt'],
+    ],
+  },
 } as const
 </script>
 
@@ -60,7 +71,7 @@ const scenes = {
   <figure class="shop-flow app-card">
     <figcaption>{{ scenes[scene].title }}</figcaption>
     <dl>
-      <div v-for="[label, value] in scenes[scene].rows" :key="value">
+      <div v-for="([label, value], index) in scenes[scene].rows" :key="label" :aria-current="index === active ? 'step' : undefined">
         <dt>{{ label }}</dt>
         <dd>{{ value }}</dd>
       </div>
@@ -74,6 +85,8 @@ const scenes = {
 .shop-flow dl { margin: 0; padding: 4px 15px; }
 .shop-flow dl div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; padding: 10px 0; align-items: baseline; }
 .shop-flow dl div + div { border-top: 1px solid var(--line); }
+.shop-flow dl [aria-current='step'] { background: var(--wash); }
+.shop-flow dl [aria-current='step'] dt { text-decoration: underline; text-underline-offset: 3px; }
 .shop-flow dt { color: var(--deep); font-size: 16px; font-weight: 730; }
 .shop-flow dd { margin: 0; color: var(--muted); font-size: 16px; }
 </style>

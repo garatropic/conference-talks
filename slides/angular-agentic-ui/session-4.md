@@ -35,12 +35,18 @@ fonts:
 <!-- 00–07. Recap that Session 3 approved 25 bags. Open a fresh A2UI chat on shop-a2ui and ask for the budget comparison. If the request is still running, open Shop Pulse to show the tool activity. Point to Stock at KSh 66,000 against KSh 60,000. Keep the month filter for later. Select Inspect on the reply to show its surface messages under Renderer payload. -->
 
 ---
+
+<CatalogWalkthrough renderer="a2ui" />
+
+<!-- 07–09. Start with Chart and Form from the same app-owned vocabulary as Session 3. A2UI registers each component definition and its Angular class together in AngularCatalog. The surface chooses the catalog by ID. The app handles the shop_action event and validates its context. -->
+
+---
 clicks: 3
 ---
 
 <SchemaDiscovery renderer="a2ui" />
 
-<!-- 07–10. Recall the same choice from Session 3. Gemini can answer a request for just the total with text. Since Asha asks for a budget visual and filter, follow the example tool calls. The month filter adds Form and Select. This time the catalog supplies the layout.components schema. Use the final reveal to hand off to the three A2UI surface messages. -->
+<!-- 09–12. Recall the same choice from Session 3. Gemini can answer a request for just the total with text. Since Asha asks for a budget visual and filter, follow the example tool calls. The month filter adds Form and Select. This time the catalog supplies the layout.components schema. Use the final reveal to hand off to the three A2UI surface messages. -->
 
 ---
 clicks: 2
@@ -48,7 +54,7 @@ clicks: 2
 
 <RendererConcept renderer="a2ui" />
 
-<!-- 10–12. Use the shelf-space analogy. The model describes chart, table and form nodes in layout.components. The server creates a surface and supplies the validated layout and data. These are the three message types used by the demo. -->
+<!-- 12–14. Use the shelf-space analogy. The model describes chart, table and form nodes in layout.components. The server creates a surface and supplies the validated layout and data. These are the three message types used by the demo. -->
 
 ---
 
@@ -56,13 +62,15 @@ clicks: 2
   title="The report lives on an A2UI surface"
   resume="October changes the budget picture"
   :stops='[
+    {"file": "apps/angular-a2ui/src/app/catalog.ts", "anchor": "primitiveDefinition(\u0027Chart\u0027)", "detail": "Match the Chart definition and its Angular class in AngularCatalog."},
     {"file": "libs/contracts/src/composition.ts", "anchor": "updateComponents:", "detail": "Follow the node list, the dataset paths, and the three messages with the same surface ID."},
     {"file": "apps/angular-a2ui/src/app/a2ui-result.ts", "anchor": "A2uiResult", "detail": "See how Angular mounts the surface and updates a preview in place."},
+    {"file": "apps/angular-a2ui/src/app/primitives/chart-element.ts", "anchor": "export class ChartElement", "detail": "Show what a custom CatalogComponent does with the bound props."},
     {"file": "apps/angular-a2ui/src/app/primitives/form-element.ts", "anchor": "private activate", "detail": "Follow the month form to the action bound to that surface."}
   ]'
 />
 
-<!-- 12–28. Say “We can see November. Let’s follow how choosing October starts a new read.” Pause here and switch to the editor. In compositionWire show createSurface, updateComponents and updateDataModel. Point to @path and the shop_action event context. In A2uiResult show how one preview surface ID is reused while a reply arrives. The filter starts a new turn with a new reply. End at FormElement.activate. Return here and advance to October changes the budget picture. -->
+<!-- 14–28. Switch to the editor. Match Chart and ChartElement in AngularCatalog. In compositionWire show all three surface messages and point to @path and shop_action. In A2uiResult show one preview surface reused while the reply arrives. Follow the bound chart props in ChartElement, then end at FormElement.activate. Advance to October changes the budget picture. -->
 
 
 ---
@@ -80,7 +88,15 @@ clicks: 1
   <ShopReport kind="budget" :month="$clicks === 0 ? 'November' : 'October'" />
 </div>
 
-<!-- 28–36. Switch to the app. Select October and submit. Compare the new result with November, then show that the old form is disabled. Reload to demonstrate that the saved reply reconstructs the report. Return and advance to the original rice order. -->
+<!-- 28–34. Switch to the app. Select October and submit. Compare the new result with November, then show that the old form is disabled. Return to the deck and follow the read and purchase branches. -->
+
+---
+clicks: 2
+---
+
+<RendererActions renderer="a2ui" :step="$clicks" />
+
+<!-- 34–36. The filter you just submitted took the read branch. Choose Submit rice order, Restart and reopen, and Approve order on this slide to simulate the purchase branch. These controls only change the slide. Next, restart the real server while the live proposal is waiting. -->
 
 ---
 
@@ -103,15 +119,9 @@ clicks: 2
 
 # The order survives a restart
 
+<StepDiagram :steps="['Approval pending', 'Restart and reopen', 'Approve and save']" :active="$clicks" />
 <div class="scene-grid balanced">
-  <div class="stack">
-    <div aria-live="polite">
-      <p v-if="$clicks === 0">Asha leaves the 24-bag proposal waiting for approval.</p>
-      <p v-else-if="$clicks === 1">Restart Skein and reload the same tab. The saved thread restores the pending proposal.</p>
-      <p v-else>Approve the restored proposal. Asha sees the order number and the KSh 6,720 receipt.</p>
-    </div>
-    <p class="notice">The checkpoint stores the conversation and the interrupt. The approval card uses that saved proposal.</p>
-  </div>
+  <ShopFlow scene="restart" :active="$clicks" />
   <ShopPreview :view="$clicks === 2 ? 'receipt' : 'approval'" />
 </div>
 
@@ -243,41 +253,33 @@ class: workshop-code component-walkthrough
 
 <p class="label"><a href="https://github.com/skein-js/angular-a2ui-demo/blob/5662960164beced2ab4f4ff669c6b0c1125252a1/apps/angular-a2ui/src/app/a2ui-result.ts">a2ui-result.ts</a> · Mount and update in Angular</p>
 
-<div class="scene-grid reversed" style="--slidev-code-font-size: 13px;">
+<div class="scene-grid balanced" style="--slidev-code-font-size: 14px;">
 <div>
 
 <!-- demo-source: apps/angular-a2ui/src/app/a2ui-result.ts -->
-```html {1|none|none}{at:1}
-<a2ui-v09-surface [surfaceId]="surfaceId()" />
-```
-
-<!-- demo-source: apps/angular-a2ui/src/app/a2ui-result.ts -->
-```ts {none|1-6|7-8}{at:1}
+```ts {1-2,7|1,6}
 const updating = id === this.mountedSurface;
 if (!updating) this.removeSurface();
-try {
-  this.renderer.processMessages(
-    updating ? reply.wire.slice(1) : reply.wire,
-  );
-  this.mountedWire = wireKey;
-  this.mountedSurface = id;
+// …
+this.renderer.processMessages(
+  updating
+    ? reply.wire.slice(1)
+    : reply.wire,
+);
 ```
 
-<div class="notice component-steps" aria-live="polite">
-  <p v-if="$clicks === 0"><code>A2uiResult</code> mounts the outlet by surface ID. The Angular selector retains <code>v09</code> in its name. The messages use v1.0.</p>
-  <p v-else-if="$clicks === 1">Previews for the current reply reuse their surface ID and skip <code>createSurface</code>.</p>
-  <p v-else>The renderer applies the changed nodes and data. The app keeps preview controls disabled until the final reply.</p>
+</div>
+<BranchDiagram source="Surface ID"
+  :branches="[
+    { input: 'New ID', output: 'Create, then update' },
+    { input: 'Same ID', output: 'Update components and data' },
+  ]"
+  :active="$clicks"
+  caption="Previews for one reply reuse the same surface."
+/>
 </div>
 
-</div>
-<dl class="session-recap">
-  <dt>New ID</dt><dd>Mount the full batch</dd>
-  <dt>Same ID</dt><dd>Update components and data</dd>
-  <dt>Reload</dt><dd>Rebuild from the saved reply</dd>
-</dl>
-</div>
-
-<!-- Reference. A2UI uses the same server preview validator as JSON Render. Show how composition/model.ts keeps one preview ID for the model response and how the browser applies the updates. The saved reply is authoritative and can be rebuilt from a checkpoint. -->
+<!-- Reference. Show where composition/model.ts creates one preview ID per model response. A2uiResult mounts its outlet by surface ID. The Angular selector contains v09 and the messages are v1.0. A changed batch with the same ID skips createSurface and updates the existing nodes and data. Controls stay disabled until the final reply. -->
 
 ---
 class: workshop-code component-walkthrough
