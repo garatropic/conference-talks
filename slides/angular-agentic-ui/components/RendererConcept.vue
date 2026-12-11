@@ -21,7 +21,7 @@ const concepts = {
     title: 'Arrange the report from a JSON spec',
     analogy: 'A shelf plan tells Asha what goes where. The catalog lists what she can put on it.',
     steps: [
-      { label: 'Discover the pieces', source: 'get_ui_catalog', rows: [['Layout', 'Card'], ['Visuals', 'Chart and Table'], ['Controls', 'Form and NumberInput']], result: 'catalog', detail: 'Gemini requests descriptions or exact prop schemas from the catalog.' },
+      { label: 'Pick the pieces', source: 'November sales report', rows: [['Layout', 'Card'], ['Visuals', 'Chart and Table']], result: 'catalog', detail: 'Gemini uses the selected components to lay out the report.' },
       { label: 'Describe the layout', source: 'render_ui', rows: [['Root', 'A Card element'], ['Child IDs', 'Sales chart and table'], ['Source', 'The saved sales dataset']], result: 'outline', detail: 'The spec names the elements, their order and the data source each needs.' },
       { label: 'Bind the data', source: 'JSON Render in Angular', rows: [['$state', 'Resolve the saved dataset'], ['Registry', 'Mount Chart and Table']], result: 'sales', detail: 'Both visuals read the same tool rows. The Angular app supplies the components.' },
     ],

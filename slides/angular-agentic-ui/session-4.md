@@ -35,12 +35,20 @@ fonts:
 <!-- 00–07. Recap that Session 3 approved 25 bags. Open a fresh A2UI chat on shop-a2ui and ask for the budget comparison. If the request is still running, open Shop Pulse to show the tool activity. Point to Stock at KSh 66,000 against KSh 60,000. Keep the month filter for later. Select Inspect on the reply to show its surface messages under Renderer payload. -->
 
 ---
+clicks: 3
+---
+
+<SchemaDiscovery renderer="a2ui" />
+
+<!-- 07–10. Recall the same choice from Session 3. Gemini can answer a request for just the total with text. Since Asha asks for a budget visual and filter, follow the example tool calls. The month filter adds Form and Select. This time the catalog supplies the layout.components schema. Use the final reveal to hand off to the three A2UI surface messages. -->
+
+---
 clicks: 2
 ---
 
 <RendererConcept renderer="a2ui" />
 
-<!-- 07–10. Use the shelf-space analogy. The model describes chart, table and form nodes in layout.components. The server creates a surface and supplies the validated layout and data. These are the three message types used by the demo. -->
+<!-- 10–12. Use the shelf-space analogy. The model describes chart, table and form nodes in layout.components. The server creates a surface and supplies the validated layout and data. These are the three message types used by the demo. -->
 
 ---
 
@@ -54,7 +62,7 @@ clicks: 2
   ]'
 />
 
-<!-- 10–28. Say “We can see November. Let’s follow how choosing October starts a new read.” Pause here and switch to the editor. In compositionWire show createSurface, updateComponents and updateDataModel. Point to @path and the shop_action event context. In A2uiResult show how one preview surface ID is reused while a reply arrives. The filter starts a new turn with a new reply. End at FormElement.activate. Return here and advance to October changes the budget picture. -->
+<!-- 12–28. Say “We can see November. Let’s follow how choosing October starts a new read.” Pause here and switch to the editor. In compositionWire show createSurface, updateComponents and updateDataModel. Point to @path and the shop_action event context. In A2uiResult show how one preview surface ID is reused while a reply arrives. The filter starts a new turn with a new reply. End at FormElement.activate. Return here and advance to October changes the budget picture. -->
 
 
 ---

@@ -35,12 +35,20 @@ fonts:
 <!-- 00–07. Recap the 24-bag Native Angular proposal, which is still waiting in its own chat. Open a fresh JSON Render chat on shop-json-render and send the prompt. Watch the explanation and visual load. Compare the two lines and point out the four sales dates from the seed. Select Inspect on the reply to show its saved data and renderer payload. Later we’ll draft a new order with the same starting quantity. -->
 
 ---
+clicks: 3
+---
+
+<SchemaDiscovery renderer="json" />
+
+<!-- 07–10. Ask what changes if Asha only wants a number. Gemini sees the system instructions and available tools each turn. The instructions favor a brief explanation with a useful visual and honor text-only requests. Show the chart path as an example of Gemini’s choices. Step through the catalog index, the request for specific schemas and render_ui. Point out that the number and dataset come from shop tools. If the audience asks about approvals, a complete write request uses propose_change and the app supplies the approval card. Next, show how the selected pieces fit together. -->
+
+---
 clicks: 2
 ---
 
 <RendererConcept renderer="json" />
 
-<!-- 07–10. Use the shelf-plan analogy. Gemini discovers the available pieces, chooses an arrangement and names the datasets. The same backend owns shop reads and writes. This session uses shop-json-render and its own threads. -->
+<!-- 10–12. Use the shelf-plan analogy. Gemini chooses an arrangement for the pieces and names the datasets. The same backend owns shop reads and writes. This session uses shop-json-render and its own threads. -->
 
 ---
 
@@ -55,7 +63,7 @@ clicks: 2
   ]'
 />
 
-<!-- 10–30. Say “The chart and table share one set of rows. Let’s find where that connection is made.” Switch to the editor. In compositionWire go to the JSON Render branch and point to $state. In JsonResult match the spec, catalog and registry to the live inspector. End at streamPreview and distinguish validated partial layout from the complete saved reply. Return to this slide and advance to A preview arrives before the saved reply. -->
+<!-- 12–30. Say “The chart and table share one set of rows. Let’s find where that connection is made.” Switch to the editor. Start with createCatalogTool and compare an empty list with a request for Chart. In compositionWire go to the JSON Render branch and point to $state. In JsonResult match the spec, catalog and registry to the live inspector. End at streamPreview and distinguish validated partial layout from the complete saved reply. Return to this slide and advance to A preview arrives before the saved reply. -->
 
 
 ---
