@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { onSlideLeave, useSlideContext } from '@slidev/client'
 import { computed, nextTick, ref, watch } from 'vue'
-import { a2uiExcerpts, demoSource } from '../content/a2ui-excerpts'
+import { a2uiExcerpts, demoSource } from '../content/a2ui-excerpts.mjs'
 import BranchDiagram from './BranchDiagram.vue'
 import ShopPreview from './ShopPreview.vue'
 import ShopReport from './ShopReport.vue'

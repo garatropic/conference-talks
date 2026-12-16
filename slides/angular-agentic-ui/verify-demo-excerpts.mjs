@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { createRequire } from 'node:module'
 import { resolve } from 'node:path'
-import { a2uiExcerpts } from './content/a2ui-excerpts.mts'
+import { a2uiExcerpts } from './content/a2ui-excerpts.mjs'
 
 const demoPath = process.argv[2]
 assert.ok(demoPath, 'Pass the path to the angular-a2ui-demo checkout.')

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useSlidePlayback } from '../composables/useSlidePlayback'
-import { a2uiExcerpts, demoSource } from '../content/a2ui-excerpts'
+import { a2uiExcerpts, demoSource } from '../content/a2ui-excerpts.mjs'
 import ShopReport from './ShopReport.vue'
 import StepDiagram from './StepDiagram.vue'
 

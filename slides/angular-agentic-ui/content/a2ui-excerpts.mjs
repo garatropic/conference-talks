@@ -78,4 +78,4 @@ if (existing) {
   return receipt.parse(existing);
 }`,
   },
-} as const
+}
