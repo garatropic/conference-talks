@@ -1,6 +1,6 @@
 <script setup lang="ts">
 defineProps<{
-  scene: 'native-events' | 'calculate' | 'validate' | 'queue' | 'json-spec' | 'surface' | 'report' | 'restart'
+  scene: 'native-events' | 'calculate' | 'validate' | 'queue' | 'json-spec' | 'surface' | 'report'
   active?: number
 }>()
 
@@ -55,14 +55,6 @@ const scenes = {
   report: {
     title: 'November expense entries',
     rows: [['Stock', '3'], ['Rent', '1'], ['Utilities', '1'], ['Wages', '1']],
-  },
-  restart: {
-    title: 'Same chat thread',
-    rows: [
-      ['Checkpoint', 'Proposal and interrupt saved'],
-      ['Reopen thread', 'Pending approval restored'],
-      ['Resume interrupt', 'Write order and receipt'],
-    ],
   },
 } as const
 </script>

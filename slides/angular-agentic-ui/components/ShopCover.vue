@@ -17,9 +17,12 @@ defineProps<{ part: 2 | 3 | 4; title: string }>()
         <SpeakerLinks />
       </div>
     </div>
-    <figure class="shop-cover" aria-label="Asha’s Shop Companion">
+    <figure class="shop-cover" :aria-label="part === 4 ? 'A2UI message flow' : 'Asha’s Shop Companion'">
       <ShopReport v-if="part === 3" kind="sales" />
-      <ShopPreview v-else :view="part === 2 ? 'chart' : 'approval'" />
+      <div v-else-if="part === 4" class="a2ui-cover-flow">
+        <strong>Agent</strong><span>↓ A2UI messages</span><strong>Angular renderer</strong><span>↓</span><strong>Interactive UI</strong>
+      </div>
+      <ShopPreview v-else view="chart" />
       <figcaption>Agentic UI with Angular</figcaption>
     </figure>
   </div>
@@ -39,4 +42,6 @@ defineProps<{ part: 2 | 3 | 4; title: string }>()
   font-size: 17px;
   font-weight: 720;
 }
+.a2ui-cover-flow { display: grid; gap: 11px; text-align: center; color: white; font-size: 17px; }
+.a2ui-cover-flow strong { border: 1px solid #fff9; padding: 11px; border-radius: 8px; font-size: 24px; }
 </style>

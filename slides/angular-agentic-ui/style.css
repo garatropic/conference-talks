@@ -303,6 +303,7 @@ button.flight-button:hover { background: #45136c; }
   line-height: 1.3;
 }
 .slidev-layout .code-box.compact { font-size: 17px; }
+.slidev-layout.catalog-backends .code-box { font-size: 15px; }
 .slidev-layout .code-box.reply-json { padding: 10px 13px; font-size: 14px; line-height: 1.24; white-space: pre; }
 .slidev-layout .model-input-flow {
   grid-template-columns: minmax(0, .85fr) minmax(0, 1.2fr) minmax(0, 1fr);

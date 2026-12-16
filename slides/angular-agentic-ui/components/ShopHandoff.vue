@@ -5,7 +5,7 @@ import ShopFlow from './ShopFlow.vue'
 import ShopPreview from './ShopPreview.vue'
 import ShopReport from './ShopReport.vue'
 
-const props = defineProps<{ part: 2 | 3 | 4; title: string }>()
+const props = defineProps<{ part: 2 | 3; title: string }>()
 const frames = {
   2: [
     ['Native Angular', 'A validated reply selects the chart. Its Angular output sends Stock back to chat.', 'chart'],
@@ -17,15 +17,10 @@ const frames = {
     ['Filter the budget report', 'In a fresh A2UI chat, Asha switches the report to October using the month filter.', 'approval'],
     ['Restart while it waits', 'Asha drafts the original 24-bag order and reopens the saved approval after a restart.', 'approval'],
   ],
-  4: [
-    ['Asha investigates spending', 'Gemini chooses the tools. PostgreSQL supplies the figures.', 'chart'],
-    ['Asha reviews the exact change', 'The agent pauses before writing to the shop database.', 'approval'],
-    ['Asha approves the order', 'The app shows the saved receipt.', 'receipt'],
-  ],
 } as const
 const { index, playing, showControls, togglePlayback, stepForward, stepBack } = useSlidePlayback(2, 1700, 2900)
 const frame = computed(() => frames[props.part][index.value])
-const heading = { 2: 'Coming up · Sessions 3 and 4', 3: 'Next · Session 4 of 4', 4: 'Series wrap-up' }
+const heading = { 2: 'Coming up · Sessions 3 and 4', 3: 'Next · Session 4 of 4' }
 </script>
 
 <template>
